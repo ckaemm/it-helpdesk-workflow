@@ -1,0 +1,37 @@
+package com.uni.helpdesk.dto;
+
+import com.uni.helpdesk.domain.Ticket;
+import com.uni.helpdesk.domain.TicketCategory;
+import com.uni.helpdesk.domain.TicketPriority;
+import com.uni.helpdesk.domain.TicketStatus;
+import java.time.Instant;
+
+/**
+ * API representation of a help desk ticket.
+ */
+public record TicketResponse(
+        Long id,
+        String title,
+        String description,
+        String requesterId,
+        String assigneeId,
+        TicketCategory category,
+        TicketPriority priority,
+        TicketStatus status,
+        Instant createdAt,
+        Instant updatedAt) {
+
+    public static TicketResponse from(Ticket ticket) {
+        return new TicketResponse(
+                ticket.getId(),
+                ticket.getTitle(),
+                ticket.getDescription(),
+                ticket.getRequesterId(),
+                ticket.getAssigneeId(),
+                ticket.getCategory(),
+                ticket.getPriority(),
+                ticket.getStatus(),
+                ticket.getCreatedAt(),
+                ticket.getUpdatedAt());
+    }
+}
