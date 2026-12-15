@@ -1,12 +1,9 @@
 package com.uni.helpdesk.service;
 
-import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketNotFoundException;
-import com.uni.helpdesk.domain.TicketStatus;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,24 +24,7 @@ public class TicketService {
     }
 
     public Ticket createTicket(String title, String description, String requesterId) {
-        if (title == null || title.isBlank()) {
-            throw new InvalidTicketException("Ticket title must not be blank.");
-        }
-        if (description == null || description.isBlank()) {
-            throw new InvalidTicketException("Ticket description must not be blank.");
-        }
-        if (requesterId == null || requesterId.isBlank()) {
-            throw new InvalidTicketException("Ticket requesterId must not be blank.");
-        }
-
-        Instant now = clock.instant();
-        Ticket ticket = new Ticket(
-                title.trim(),
-                description.trim(),
-                requesterId.trim(),
-                TicketStatus.NEW,
-                now,
-                now);
+        Ticket ticket = Ticket.create(title, description, requesterId, clock.instant());
         return ticketRepository.save(ticket);
     }
 

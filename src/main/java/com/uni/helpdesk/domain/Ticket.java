@@ -51,10 +51,10 @@ public class Ticket {
     @Column(nullable = false)
     private Instant updatedAt;
 
-    public Ticket() {
+    protected Ticket() {
     }
 
-    public Ticket(
+    private Ticket(
             String title,
             String description,
             String requesterId,
@@ -67,6 +67,29 @@ public class Ticket {
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    /**
+     * Creates a new ticket in {@link TicketStatus#NEW} after enforcing creation invariants.
+     */
+    public static Ticket create(String title, String description, String requesterId, Instant now) {
+        if (now == null) {
+            throw new InvalidTicketException("Creation timestamp must not be null.");
+        }
+        return new Ticket(
+                requireNonBlank(title, "title"),
+                requireNonBlank(description, "description"),
+                requireNonBlank(requesterId, "requesterId"),
+                TicketStatus.NEW,
+                now,
+                now);
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidTicketException("Ticket " + fieldName + " must not be blank.");
+        }
+        return value.trim();
     }
 
     public Long getId() {
