@@ -132,7 +132,7 @@ Attributes used for every requirement:
 | Status | Proposed (#5) |
 | Version | 1.0 |
 | Verification | Unit and integration test |
-| Boundaries and exceptions | The first assignment changes `NEW` to `ASSIGNED`. Reassignment replaces the old assignee and keeps the status. A requester gets 403. A technician who assigns to somebody else, or takes a ticket that already has an assignee, gets 403. `RESOLVED` and `CLOSED` tickets cannot be assigned (409). |
+| Boundaries and exceptions | The first assignment changes `NEW` to `ASSIGNED`. Reassignment replaces the old assignee and keeps the status. A requester gets 403. A technician who assigns to somebody else gets 403. A technician who takes a ticket that already has an assignee gets 403 with the current version and 409 with an old version, see the check order under DT-1. A supervisor cannot assign `RESOLVED` and `CLOSED` tickets (409). |
 
 ### REQ-03: Resolution deadline and breach
 
@@ -244,7 +244,7 @@ Attributes used for every requirement:
 | Status | Proposed (#6) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Time outside working hours counts from the next working day at 08:30. Example: `HIGH` (8 working hours) classified on Friday 2026-12-18 at 16:30 has its deadline on Monday 2026-12-21 at 16:30. The lunch break 12:30-13:30 is not counted. |
+| Boundaries and exceptions | Time outside working hours counts from the start of the next working interval (08:30 or 13:30). Example for the lunch break: `HIGH` classified on Monday 2026-12-21 at 13:00 starts counting at 13:30 on the same day and has its deadline on Tuesday 2026-12-22 at 12:30. `CRITICAL` counts during the break too. Example for the weekend: `HIGH` (8 working hours) classified on Friday 2026-12-18 at 16:30 has its deadline on Monday 2026-12-21 at 16:30. The lunch break 12:30-13:30 is not counted. |
 
 ### REQ-10: Pause on hold
 
@@ -257,10 +257,10 @@ Attributes used for every requirement:
 | Rationale | Waiting for a part or for the user is not the technician's fault. |
 | Priority | Must |
 | Dependencies | REQ-03, REQ-05, REQ-09 |
-| Status | Proposed (#6, #8) |
+| Status | Proposed (#8, with the time calculation from #6) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Only time that counts under REQ-09 is added. Several pauses are added together. A ticket that was breached before the pause stays breached. |
+| Boundaries and exceptions | Only time that counts under REQ-09 is added, using the priority at the moment when work continues. Several pauses are added together. A pause before the first classification is not counted, because the resolution time has not started. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
 
 ### REQ-11: Automatic closing
 
@@ -337,10 +337,10 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Proposed (no issue yet) |
+| Status | Proposed (#5 for assignment, no issue yet for the other changes) |
 | Version | 1.0 |
 | Verification | Integration test with two parallel requests |
-| Boundaries and exceptions | The rejected user gets 409 and must reload the ticket. The rejected change leaves no partial data. |
+| Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409, a missing version gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
 
 ## 4. Non-functional requirements
 
@@ -373,6 +373,22 @@ Test environment for all values: the application and PostgreSQL run with Docker 
 | T10 | `REOPENED` | `RESOLVED` | Assignee, Supervisor | Resolution note is not blank |
 
 Every other transition is rejected with 409. `CLOSED` is the final state.
+
+**Reassignment** is not a transition. Only a supervisor can replace the assignee, and only when the ticket is not `RESOLVED` or `CLOSED`. The status does not change. For example, a ticket that is `ON_HOLD` stays `ON_HOLD` after a reassignment.
+
+**403 or 409 when a ticket is assigned.** Every ticket response contains a `version` number, and the assign request sends back the `version` that the user has seen. The `version` is not in the code yet and is added with issue #5. The checks run in this order:
+
+| Step | Check | Result if it fails |
+|---|---|---|
+| 1 | The ticket exists | 404 |
+| 2 | The caller is a technician or a supervisor | 403 |
+| 3 | The technician ID and the `version` are in the request | 400 |
+| 4 | A technician assigns only to themselves | 403 |
+| 5 | The sent `version` is the current version | 409 |
+| 6 | A technician takes only a ticket that has no assignee | 403 |
+| 7 | The status is not `RESOLVED` or `CLOSED` | 409 |
+
+So a technician who sees the current ticket and tries to take it from somebody else gets 403. When two technicians take the same `NEW` version at the same time, one succeeds and the other one gets 409 (SC-3).
 
 ### DT-2: Priority and target times
 
@@ -479,6 +495,7 @@ Acceptance criteria:
 Acceptance criteria:
 
 - **Given** a `NEW` ticket, **when** two technicians take the same version at the same time, **then** exactly one request succeeds and the other one gets 409.
+- **Given** a ticket that is assigned to A, **when** B sends the current version and tries to take it, **then** the result is 403 and A is still the assignee.
 - **Given** the same case, **when** both requests are finished, **then** the ticket has exactly one assignee.
 
 ### SC-4: Exception flow, resolving without permission or note

@@ -10,7 +10,7 @@ Records changes to requirements, scope, and process policies. Code changes are t
 | CH-001 | 2026-12-16 | Requirement | The reopening window is 3 business days instead of 7 days | Interview Q6 | REQ-06, #9 | Client representative | Client representative | Approved |
 | CH-002 | 2026-12-16 | Requirement | A technician can assign a ticket only to themselves. Only a supervisor can assign to others and reassign | Interview Q2 | REQ-02, #5 | Client representative | Client representative | Approved |
 | CH-003 | 2026-12-16 | Requirement | Deadlines have fixed values and are counted in working hours without the lunch break. Critical is counted 24/7 | Interview F2, F3, F5, F14 | REQ-03, REQ-09, #6 | Client representative | Client representative | Approved |
-| CH-004 | 2026-12-16 | Requirement | Classifying a closed ticket returns 409 instead of 400. This changes an implemented rule | Same error code for all state conflicts, PR #11 review | REQ-04, #8 | Okay Sezer | Pending (SRS review) | Proposed |
+| CH-004 | 2026-12-16 | Requirement | Classifying a closed ticket returns 409 instead of 400. This changes an implemented rule | Same error code for all state conflicts, PR #11 review | REQ-04, #8 | Okay Sezer | Cemil Koca (PR #15 review) | Approved |
 | CH-005 | 2026-12-16 | Scope | Statistics per building, user satisfaction, monthly average and automatic alerts are not in the first version | Interview Q10, F4, F7 | REQ-07, #10 | Okay Sezer | Client representative | Approved |
 
 ## Notes

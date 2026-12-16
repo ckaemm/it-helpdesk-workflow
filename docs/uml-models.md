@@ -87,11 +87,14 @@ classDiagram
         -Instant firstResponseAt
         -Instant resolvedAt
         -Instant reopenedAt
+        -Instant onHoldSince
+        -Duration pausedTime
         +create(title, description, requesterId, now) Ticket$
         +classify(category, priority, now)
         +assignTo(technicianId, now)
         +startWork(now)
         +putOnHold(now)
+        +continueWork(now, countedPause)
         +resolve(note, now)
         +reopen(now, calendar)
         +close(now)
@@ -108,11 +111,13 @@ classDiagram
         +firstResponseDeadline(ticket) Instant
         +resolutionDeadline(ticket) Instant
         +stateOf(ticket, now) SlaState
+        +countedTime(priority, start, end) Duration
     }
 
     class WorkingHoursCalendar {
         +addWorkingTime(start, duration) Instant
         +addBusinessDays(start, days) Instant
+        +workingTimeBetween(start, end) Duration
     }
 
     class TicketStatus {
@@ -168,13 +173,20 @@ classDiagram
     SlaPolicy --> "1" WorkingHoursCalendar : uses
 ```
 
-**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once, so a later change of the priority does not move the start. The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used to continue after `ON_HOLD` and after `REOPENED`.
+**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once, so a later change of the priority does not move the start. The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `continueWork` is used after `ON_HOLD`.
 
 The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer, so they are not in this domain diagram.
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `version`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt` and `reopenedAt`, and all `Ticket` methods except `create` and `classify`. The data for paused time (REQ-10) will be added with issue #6.
+**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `version`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create` and `classify`.
+
+**Pause (REQ-10), split between two issues:**
+
+| Issue | Adds |
+|---|---|
+| #6 | `WorkingHoursCalendar` and `SlaPolicy`, with the calculations `workingTimeBetween` and `countedTime`. It knows nothing about pauses |
+| #8 | `onHoldSince`, `pausedTime`, `putOnHold` and `continueWork`. When work continues, the counted pause is added to `pausedTime` and the deadline moves by this time |
 
 ## UML-3: Sequence diagram, normal flow
 
@@ -214,11 +226,11 @@ sequenceDiagram
     C-->>T: 200 OK, classified
 
     Note over T,DB: Take (REQ-02)
-    T->>C: assign to myself
+    T->>C: assign to myself (version)
     C->>S: assignTicket(...)
     S->>DB: findById(id)
     DB-->>S: ticket
-    S->>S: check role, no other assignee
+    S->>S: check role, version, no other assignee
     S->>K: instant()
     K-->>S: now
     S->>D: assignTo(technicianId, now)
@@ -347,9 +359,9 @@ Classification is not a state. A ticket can be classified in every state except 
 | REQ-07 Dashboard | UML-1 |
 | REQ-08 First response target | UML-2 |
 | REQ-09 Working hours | UML-2, UML-4 |
-| REQ-10 Pause on hold | UML-5 |
+| REQ-10 Pause on hold | UML-2, UML-5 |
 | REQ-11 Automatic closing | UML-1, UML-5 |
 | REQ-12 At risk state | UML-2 |
 | REQ-13 Viewing tickets | UML-1 |
 | REQ-14 Status history | UML-1, UML-2, UML-3, UML-4 |
-| REQ-15 Simultaneous changes | UML-2 |
+| REQ-15 Simultaneous changes | UML-2, UML-3 |
