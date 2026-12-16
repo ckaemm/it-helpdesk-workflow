@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,6 +16,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.dto.CreateTicketRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,7 +27,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Integration tests verifying ticket creation and retrieval persistence through HTTP endpoints.
+ * Integration tests for ticket creation, retrieval and classification through HTTP endpoints.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -121,6 +124,24 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.id").value(ticketId))
                 .andExpect(jsonPath("$.category").value("HARDWARE"))
                 .andExpect(jsonPath("$.priority").value("HIGH"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category").value("HARDWARE"))
+                .andExpect(jsonPath("$.priority").value("HIGH"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"UNKNOWN, HIGH", "NETWORK, URGENT"})
+    void rejectsInvalidClassificationEnum(String category, String priority) throws Exception {
+        long ticketId = createSampleTicket("Invalid classification", "stu-2026-082");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "%s", "priority": "%s"}
+                        """.formatted(category, priority))
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }
 
     @Test
@@ -144,6 +165,11 @@ class TicketControllerIntegrationTest {
                         .header("X-User-Role", "REQUESTER"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category", nullValue()))
+                .andExpect(jsonPath("$.priority", nullValue()));
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
+import com.uni.helpdesk.domain.TicketStatus;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.repository.TicketRepository;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Unit tests for REQ-04 ticket classification and role checks.
@@ -79,6 +81,8 @@ class TicketClassificationTest {
 
     @Test
     void supervisorCanReclassifyTicket() {
+        existingTicket.classify(TicketCategory.HARDWARE, TicketPriority.LOW, CREATED_AT.plusSeconds(60));
+
         Ticket updated = ticketService.classifyTicket(
                 1L, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
 
@@ -86,6 +90,25 @@ class TicketClassificationTest {
         assertThat(updated.getPriority()).isEqualTo(TicketPriority.CRITICAL);
         assertThat(updated.getUpdatedAt()).isEqualTo(CLASSIFIED_AT);
         assertThat(saveCalls).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsReclassificationOfClosedTicketWithoutChanges() {
+        Instant firstClassification = CREATED_AT.plusSeconds(60);
+        existingTicket.classify(TicketCategory.NETWORK, TicketPriority.LOW, firstClassification);
+        // C4 will provide the domain transition to CLOSED.
+        ReflectionTestUtils.setField(existingTicket, "status", TicketStatus.CLOSED);
+
+        assertThatThrownBy(() -> ticketService.classifyTicket(
+                1L, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN))
+                .isInstanceOf(InvalidTicketException.class)
+                .hasMessageContaining("Closed");
+
+        assertThat(existingTicket.getStatus()).isEqualTo(TicketStatus.CLOSED);
+        assertThat(existingTicket.getCategory()).isEqualTo(TicketCategory.NETWORK);
+        assertThat(existingTicket.getPriority()).isEqualTo(TicketPriority.LOW);
+        assertThat(existingTicket.getUpdatedAt()).isEqualTo(firstClassification);
+        assertThat(saveCalls).isZero();
     }
 
     @Test
