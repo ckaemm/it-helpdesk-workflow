@@ -17,17 +17,21 @@ import java.time.Instant;
 @Table(name = "tickets")
 public class Ticket {
 
+    public static final int MAX_TITLE_LENGTH = 200;
+    public static final int MAX_DESCRIPTION_LENGTH = 2000;
+    public static final int MAX_REQUESTER_ID_LENGTH = 100;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = MAX_TITLE_LENGTH)
     private String title;
 
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
     private String description;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = MAX_REQUESTER_ID_LENGTH)
     private String requesterId;
 
     @Column(length = 100)
@@ -77,19 +81,24 @@ public class Ticket {
             throw new InvalidTicketException("Creation timestamp must not be null.");
         }
         return new Ticket(
-                requireNonBlank(title, "title"),
-                requireNonBlank(description, "description"),
-                requireNonBlank(requesterId, "requesterId"),
+                requireValidField(title, "title", MAX_TITLE_LENGTH),
+                requireValidField(description, "description", MAX_DESCRIPTION_LENGTH),
+                requireValidField(requesterId, "requesterId", MAX_REQUESTER_ID_LENGTH),
                 TicketStatus.NEW,
                 now,
                 now);
     }
 
-    private static String requireNonBlank(String value, String fieldName) {
+    private static String requireValidField(String value, String fieldName, int maxLength) {
         if (value == null || value.isBlank()) {
             throw new InvalidTicketException("Ticket " + fieldName + " must not be blank.");
         }
-        return value.trim();
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw new InvalidTicketException(
+                    "Ticket " + fieldName + " must not exceed " + maxLength + " characters.");
+        }
+        return trimmed;
     }
 
     public Long getId() {

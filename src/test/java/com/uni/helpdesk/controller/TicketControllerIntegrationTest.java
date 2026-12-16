@@ -1,5 +1,6 @@
 package com.uni.helpdesk.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.uni.helpdesk.domain.Ticket;
+import com.uni.helpdesk.dto.CreateTicketRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -80,6 +83,21 @@ class TicketControllerIntegrationTest {
                         .content(payload))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_TICKET"));
+    }
+
+    @Test
+    void rejectsTitleExceedingMaxLengthWithBadRequest() throws Exception {
+        CreateTicketRequest request = new CreateTicketRequest(
+                "x".repeat(Ticket.MAX_TITLE_LENGTH + 1),
+                "Valid description for oversized title test",
+                "stu-2026-011");
+
+        mockMvc.perform(post("/api/tickets")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_TICKET"))
+                .andExpect(jsonPath("$.message", containsString("200")));
     }
 
     @Test

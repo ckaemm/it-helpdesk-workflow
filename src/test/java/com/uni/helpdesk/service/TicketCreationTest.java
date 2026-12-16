@@ -97,4 +97,51 @@ class TicketCreationTest {
 
         assertThat(savedTickets).isEmpty();
     }
+
+    @Test
+    void acceptsFieldsAtExactMaximumLengths() {
+        String maxTitle = "t".repeat(Ticket.MAX_TITLE_LENGTH);
+        String maxDescription = "d".repeat(Ticket.MAX_DESCRIPTION_LENGTH);
+        String maxRequesterId = "r".repeat(Ticket.MAX_REQUESTER_ID_LENGTH);
+
+        Ticket created = ticketService.createTicket(maxTitle, maxDescription, maxRequesterId);
+
+        assertThat(created.getTitle()).hasSize(Ticket.MAX_TITLE_LENGTH);
+        assertThat(created.getDescription()).hasSize(Ticket.MAX_DESCRIPTION_LENGTH);
+        assertThat(created.getRequesterId()).hasSize(Ticket.MAX_REQUESTER_ID_LENGTH);
+        assertThat(savedTickets).hasSize(1);
+    }
+
+    @Test
+    void rejectsTitleExceedingMaxLength() {
+        String oversizedTitle = "t".repeat(Ticket.MAX_TITLE_LENGTH + 1);
+
+        assertThatThrownBy(() -> ticketService.createTicket(oversizedTitle, "Valid description", "stu-01"))
+                .isInstanceOf(InvalidTicketException.class)
+                .hasMessageContaining("200");
+
+        assertThat(savedTickets).isEmpty();
+    }
+
+    @Test
+    void rejectsDescriptionExceedingMaxLength() {
+        String oversizedDescription = "d".repeat(Ticket.MAX_DESCRIPTION_LENGTH + 1);
+
+        assertThatThrownBy(() -> ticketService.createTicket("Valid title", oversizedDescription, "stu-01"))
+                .isInstanceOf(InvalidTicketException.class)
+                .hasMessageContaining("2000");
+
+        assertThat(savedTickets).isEmpty();
+    }
+
+    @Test
+    void rejectsRequesterIdExceedingMaxLength() {
+        String oversizedRequesterId = "r".repeat(Ticket.MAX_REQUESTER_ID_LENGTH + 1);
+
+        assertThatThrownBy(() -> ticketService.createTicket("Valid title", "Valid description", oversizedRequesterId))
+                .isInstanceOf(InvalidTicketException.class)
+                .hasMessageContaining("100");
+
+        assertThat(savedTickets).isEmpty();
+    }
 }
