@@ -125,6 +125,19 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    void rejectsClassificationWithoutRoleWithForbidden() throws Exception {
+        long ticketId = createSampleTicket("Missing caller role", "stu-2026-081");
+
+        mockMvc.perform(patch("/api/tickets/{id}/classify", ticketId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"category": "NETWORK", "priority": "HIGH"}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+    }
+
+    @Test
     void rejectsClassificationByRequesterWithForbidden() throws Exception {
         long ticketId = createSampleTicket("VPN login error", "stu-2026-078");
 
