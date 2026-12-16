@@ -6,7 +6,9 @@ Evidence that business rules were developed test-first (red → green → refact
 
 | ID | Requirement | Rule under test | Test (class#method) | Red commit | Green commit | Refactor commit | Author(s) | Reviewer | PR |
 |---|---|---|---|---|---|---|---|---|---|
-| TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer (pending) | #7 |
+| TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer | #7 |
+| TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested) | #11 |
+| TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Pending re-review | #11 |
 
 ## Cycle details
 
@@ -34,3 +36,52 @@ Evidence that business rules were developed test-first (red → green → refact
   - Moved creation invariant enforcement and field trimming out of `TicketService` into a static `Ticket.create(title, description, requesterId, now)` domain factory with a shared `requireNonBlank(...)` helper, and made the default JPA constructor `protected`.
   - Re-ran `mvn -B clean verify` → `Tests run: 17, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`; JaCoCo line coverage: `service` 100%, `controller` 100%, `domain` ~91.1%).
 - **Notes:** Representative Red revision is permanently retained via Git tag `tdd-red-01`.
+
+### TDD-002 — Ticket classification and role authorization
+
+- **Requirement:** REQ-04
+- **Acceptance criterion:** A Technician or Supervisor can set category and priority on an open ticket, updating `updatedAt` from `Clock`; Requester or missing role calls fail with `UnauthorizedRoleException` (HTTP 403), and missing category or priority fails with `InvalidTicketException` (HTTP 400).
+- **Red (`d72caa1`, tag `tdd-red-02`):**
+  - Command: `mvn -B test -Dtest=TicketClassificationTest`
+  - Observed failure output:
+    ```text
+    [ERROR] Tests run: 7, Failures: 6, Errors: 0, Skipped: 0
+    [ERROR] TicketClassificationTest.technicianClassifiesTicketAndUpdatesTimestamp:73 expected: HARDWARE but was: null
+    [ERROR] TicketClassificationTest.supervisorCanReclassifyTicket:85 expected: NETWORK but was: null
+    [ERROR] TicketClassificationTest.rejectsRequesterRole:93 Expecting code to raise a throwable.
+    [ERROR] TicketClassificationTest.rejectsNullCallerRole:104 Expecting code to raise a throwable.
+    [ERROR] TicketClassificationTest.rejectsNullCategory:113 Expecting code to raise a throwable.
+    [ERROR] TicketClassificationTest.rejectsNullPriority:123 Expecting code to raise a throwable.
+    ```
+  - **Why Red proved missing behavior:** `TicketService.classifyTicket` compiled and returned `getTicket(id)` unchanged, so `rejectsUnknownTicketId` passed while all 6 classification and authorization tests failed directly on missing domain behavior.
+- **Green (`ff474d0`):**
+  - Added role and field validation in `TicketService.classifyTicket`, `ClassifyTicketRequest`, `PATCH /api/tickets/{id}/classify` in `TicketController`, 403/400 handlers in `GlobalExceptionHandler`, and 5 integration tests in `TicketControllerIntegrationTest`.
+  - Command: `mvn -B clean verify` -> `Tests run: 34, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`).
+- **Refactor (`02286a9`):**
+  - Moved classification validation into `Ticket.classify(...)` and role checks into `UserRole.canManageTickets()`, removing temporary raw setters from `Ticket`.
+  - **Deviation:** This commit also introduced the CLOSED guard without a prior failing test. Okay Sezer flagged this in PR #11. Commit `96916e3` adds retrospective regression coverage in `TicketClassificationTest#rejectsReclassificationOfClosedTicketWithoutChanges`. The original Red revision did not cover this rule.
+  - Re-ran `mvn -B clean verify` -> `Tests run: 34, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`; JaCoCo line coverage: `service` 100%, `controller` 100%, `domain` 95.9%).
+- **Notes:** Red commit preserved via Git tag `tdd-red-02`.
+
+### TDD-003 — Missing classification role header (2026-12-16)
+
+REQ-04, issue #4, PR #11, DEF-002. Run `mvn -B -ntp clean verify` at each revision.
+
+- **Red** (`807f482`, tag `tdd-red-03`). A valid PATCH without `X-User-Role` failed at HTTP binding before the service could reject the missing role. The original null-role unit test called the service directly.
+
+  ```text
+  com.uni.helpdesk.controller.TicketControllerIntegrationTest.rejectsClassificationWithoutRoleWithForbidden -- Time elapsed: 0.006 s <<< FAILURE!
+  java.lang.AssertionError: Status expected:<403> but was:<400>
+  [ERROR] Tests run: 35, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`d1ef9bd`). Allow an absent header at binding time so the service rejects a null role with 403. Unknown role names still return 400.
+
+  ```text
+  [INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor** (`2db52b1`). Extracted the MockMvc classification request builder. Each test still controls whether it supplies a role. All 35 tests passed again.
+- **Regression** (`96916e3`). Added the CLOSED test and two invalid enum cases. Strengthened reclassification and GET checks after successful and forbidden requests. All 38 tests passed locally (EV-003).

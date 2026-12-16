@@ -6,7 +6,9 @@ Central index of process and delivery evidence for assessment.
 
 | ID | Date | Category | Description | Location / Link | Related items | Recorded by |
 |---|---|---|---|---|---|---|
-| EV-001 | YYYY-MM-DD | | | | | |
+| EV-001 | 2026-12-16 | Code review | Okay Sezer requested CLOSED coverage, a TDD correction and a missing-header decision at `c927d27`. | [PR #11](https://github.com/ckaemm/it-helpdesk-workflow/pull/11) | #4, DEF-002 | Cemil Koca |
+| EV-002 | 2026-12-16 | CI run | Successful PR build before review fixes. | [Run 49818543310](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49818543310) | #11, `c927d27` | Cemil Koca |
+| EV-003 | 2026-12-16 | Coverage report | Local verification at `96916e3` with 38 passing tests. JaCoCo line coverage for service 14/14, controller 29/29 and domain 72/74. | Run `mvn -B -ntp clean verify` at this revision and open `target/site/jacoco/index.html`. See [test evidence](tdd-evidence.md). | #4, #11, TDD-003 | Cemil Koca |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 

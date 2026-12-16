@@ -6,5 +6,9 @@ package com.uni.helpdesk.domain;
 public enum UserRole {
     REQUESTER,
     TECHNICIAN,
-    SUPERVISOR
+    SUPERVISOR;
+
+    public boolean canManageTickets() {
+        return this == TECHNICIAN || this == SUPERVISOR;
+    }
 }

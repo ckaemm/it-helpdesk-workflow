@@ -4,7 +4,9 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,15 +16,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.dto.CreateTicketRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Integration tests verifying ticket creation and retrieval persistence through HTTP endpoints.
+ * Integration tests for ticket creation, retrieval and classification through HTTP endpoints.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -105,5 +110,120 @@ class TicketControllerIntegrationTest {
         mockMvc.perform(get("/api/tickets/999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("TICKET_NOT_FOUND"));
+    }
+
+    @Test
+    void technicianClassifiesTicketSuccessfully() throws Exception {
+        long ticketId = createSampleTicket("Printer jam in Room C-102", "stu-2026-077");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "HARDWARE", "priority": "HIGH"}
+                        """)
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ticketId))
+                .andExpect(jsonPath("$.category").value("HARDWARE"))
+                .andExpect(jsonPath("$.priority").value("HIGH"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category").value("HARDWARE"))
+                .andExpect(jsonPath("$.priority").value("HIGH"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"UNKNOWN, HIGH", "NETWORK, URGENT"})
+    void rejectsInvalidClassificationEnum(String category, String priority) throws Exception {
+        long ticketId = createSampleTicket("Invalid classification", "stu-2026-082");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "%s", "priority": "%s"}
+                        """.formatted(category, priority))
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void rejectsClassificationWithoutRoleWithForbidden() throws Exception {
+        long ticketId = createSampleTicket("Missing caller role", "stu-2026-081");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "NETWORK", "priority": "HIGH"}
+                        """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+    }
+
+    @Test
+    void rejectsClassificationByRequesterWithForbidden() throws Exception {
+        long ticketId = createSampleTicket("VPN login error", "stu-2026-078");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "NETWORK", "priority": "MEDIUM"}
+                        """)
+                        .header("X-User-Role", "REQUESTER"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category", nullValue()))
+                .andExpect(jsonPath("$.priority", nullValue()));
+    }
+
+    @Test
+    void rejectsClassificationWithMissingPriorityWithBadRequest() throws Exception {
+        long ticketId = createSampleTicket("Lab account locked", "stu-2026-079");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "ACCOUNT"}
+                        """)
+                        .header("X-User-Role", "SUPERVISOR"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_TICKET"));
+    }
+
+    @Test
+    void rejectsClassificationWithInvalidRoleHeaderWithBadRequest() throws Exception {
+        long ticketId = createSampleTicket("Software install request", "stu-2026-080");
+
+        mockMvc.perform(classificationRequest(ticketId, """
+                        {"category": "SOFTWARE", "priority": "LOW"}
+                        """)
+                        .header("X-User-Role", "ADMIN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void returnsNotFoundWhenClassifyingUnknownTicket() throws Exception {
+        mockMvc.perform(classificationRequest(999999L, """
+                        {"category": "NETWORK", "priority": "HIGH"}
+                        """)
+                        .header("X-User-Role", "SUPERVISOR"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("TICKET_NOT_FOUND"));
+    }
+
+    private MockHttpServletRequestBuilder classificationRequest(long ticketId, String payload) {
+        return patch("/api/tickets/{id}/classify", ticketId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload);
+    }
+
+    private long createSampleTicket(String title, String requesterId) throws Exception {
+        CreateTicketRequest request = new CreateTicketRequest(
+                title,
+                "Detailed description for integration test.",
+                requesterId);
+
+        MvcResult result = mockMvc.perform(post("/api/tickets")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
     }
 }
