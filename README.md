@@ -50,23 +50,25 @@ Reports:
 
 ### Run locally
 
-The application needs a PostgreSQL instance. The simplest option is to start only the database from Compose:
+To run Spring Boot on the host, start PostgreSQL and wait for its health check. Run both commands from the repository root in the same terminal.
 
 ```bash
-docker compose up -d db
+docker compose up -d --wait db
 mvn spring-boot:run
 ```
 
-Connection settings are read from environment variables (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`); defaults point to `localhost:5432/helpdesk` with user/password `helpdesk`. See `.env.example`.
+The defaults connect to `localhost:5432/helpdesk` with user and password `helpdesk`. PostgreSQL is published only on the host loopback interface. If port 5432 is busy, run `export DB_PORT=15432` before **both** commands. Use `SERVER_PORT` to change the local application port.
+
+Compose reads `.env` automatically. Maven inherits the shell environment. If you customize `.env`, export the same `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in your terminal. Keep `DB_HOST=localhost` for local Maven. The database image sets its initial credentials only on an empty volume. For an existing volume, use its original credentials.
 
 ### Run with Docker Compose
 
 ```bash
-cp .env.example .env      # optional: adjust values
-docker compose up --build
+cp -n .env.example .env   # optional, preserves an existing .env
+docker compose up --build --wait
 ```
 
-This starts `postgres:16-alpine` and the application. The app waits for the database healthcheck and exposes port `8080`.
+Stop any local Maven server using the same port first. The container connects to `db:5432` even when the host uses another database port. Set `APP_PORT` to change the published application port (default 8080).
 
 ### Verify
 
@@ -75,7 +77,26 @@ curl http://localhost:8080/health
 # {"status":"UP","service":"it-helpdesk"}
 ```
 
-Stop and remove containers with `docker compose down` (add `-v` to also drop the database volume).
+To check persistence, create a synthetic ticket and retrieve it using the returned ID. Adjust the port if you changed it.
+
+```bash
+curl -i -H 'Content-Type: application/json' \
+  -d '{"title":"Lab printer","description":"No output","requesterId":"demo-01"}' \
+  http://localhost:8080/api/tickets
+# Expect 201 and status NEW. Replace <id> with the returned number.
+curl -i 'http://localhost:8080/api/tickets/<id>'
+# Expect 200 and the same ticket.
+```
+
+To verify classification, replace `<id>` below and repeat the GET. Both responses should contain `HARDWARE` and `HIGH`. Omitting the role header should return 403.
+
+```bash
+curl -i -X PATCH -H 'Content-Type: application/json' -H 'X-User-Role: TECHNICIAN' \
+  -d '{"category":"HARDWARE","priority":"HIGH"}' \
+  'http://localhost:8080/api/tickets/<id>/classify'
+```
+
+Stop the local Maven process with Ctrl+C if running. Use `docker compose down` to remove containers and retain the database volume.
 
 ## Documentation
 
