@@ -55,7 +55,7 @@ public class TicketController {
     @PatchMapping("/{id}/classify")
     public TicketResponse classifyTicket(
             @PathVariable Long id,
-            @RequestHeader("X-User-Role") UserRole callerRole,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
             @RequestBody ClassifyTicketRequest request) {
         Ticket updated = ticketService.classifyTicket(
                 id,
