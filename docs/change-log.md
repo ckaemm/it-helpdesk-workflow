@@ -7,8 +7,15 @@ Records changes to requirements, scope, and process policies. Code changes are t
 
 | ID | Date | Type | Description | Reason / Source | Affected items | Requested by | Approved by | Status |
 |---|---|---|---|---|---|---|---|---|
-| CH-001 | YYYY-MM-DD | | | | | | | |
+| CH-001 | 2026-12-16 | Requirement | The reopening window is 3 business days instead of 7 days | Interview Q6 | REQ-06, #9 | Client representative | Client representative | Approved |
+| CH-002 | 2026-12-16 | Requirement | A technician can assign a ticket only to themselves. Only a supervisor can assign to others and reassign | Interview Q2 | REQ-02, #5 | Client representative | Client representative | Approved |
+| CH-003 | 2026-12-16 | Requirement | Deadlines have fixed values and are counted in working hours without the lunch break. Critical is counted 24/7 | Interview F2, F3, F5, F14 | REQ-03, REQ-09, #6 | Client representative | Client representative | Approved |
+| CH-004 | 2026-12-16 | Requirement | Classifying a closed ticket returns 409 instead of 400. This changes an implemented rule | Same error code for all state conflicts, PR #11 review | REQ-04, #8 | Okay Sezer | Pending (SRS review) | Proposed |
+| CH-005 | 2026-12-16 | Scope | Statistics per building, user satisfaction, monthly average and automatic alerts are not in the first version | Interview Q10, F4, F7 | REQ-07, #10 | Okay Sezer | Client representative | Approved |
 
 ## Notes
 
-<!-- Optional details for individual entries, referenced by ID. -->
+- The client representative is role-played by a team member, see [elicitation.md](elicitation.md).
+- CH-001 to CH-003 change the first requirements in the [proposal](proposal.md) and the first versions of the issues. No code existed for these rules, so no tests had to change.
+- CH-004 needs a changed test and a regression run, because PR #11 already returns 400.
+- The escalation policy and the automatic priority are planned changes (SRS section 11). They get their own entries when the work starts.
