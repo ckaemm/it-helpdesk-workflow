@@ -101,6 +101,27 @@ public class Ticket {
         return trimmed;
     }
 
+    /**
+     * Classifies the ticket with category and priority unless it is already closed.
+     */
+    public void classify(TicketCategory category, TicketPriority priority, Instant now) {
+        if (this.status == TicketStatus.CLOSED) {
+            throw new InvalidTicketException("Closed tickets cannot be reclassified.");
+        }
+        if (category == null) {
+            throw new InvalidTicketException("Ticket category is required.");
+        }
+        if (priority == null) {
+            throw new InvalidTicketException("Ticket priority is required.");
+        }
+        if (now == null) {
+            throw new InvalidTicketException("Update timestamp must not be null.");
+        }
+        this.category = category;
+        this.priority = priority;
+        this.updatedAt = now;
+    }
+
     public Long getId() {
         return id;
     }
@@ -139,17 +160,5 @@ public class Ticket {
 
     public Instant getUpdatedAt() {
         return updatedAt;
-    }
-
-    public void setCategory(TicketCategory category) {
-        this.category = category;
-    }
-
-    public void setPriority(TicketPriority priority) {
-        this.priority = priority;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
     }
 }

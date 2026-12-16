@@ -1,6 +1,5 @@
 package com.uni.helpdesk.service;
 
-import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketNotFoundException;
@@ -34,20 +33,12 @@ public class TicketService {
     }
 
     public Ticket classifyTicket(Long id, TicketCategory category, TicketPriority priority, UserRole callerRole) {
-        if (callerRole == null || callerRole == UserRole.REQUESTER) {
+        if (callerRole == null || !callerRole.canManageTickets()) {
             throw new UnauthorizedRoleException("Only technicians or supervisors can classify tickets.");
-        }
-        if (category == null) {
-            throw new InvalidTicketException("Ticket category is required.");
-        }
-        if (priority == null) {
-            throw new InvalidTicketException("Ticket priority is required.");
         }
 
         Ticket ticket = getTicket(id);
-        ticket.setCategory(category);
-        ticket.setPriority(priority);
-        ticket.setUpdatedAt(clock.instant());
+        ticket.classify(category, priority, clock.instant());
         return ticketRepository.save(ticket);
     }
 
