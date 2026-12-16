@@ -12,7 +12,7 @@ Issue: #1. This record is an input for the SRS (#2).
 | Interviewer | Okay Sezer |
 | Client representative | IT unit manager, **role-played by Recep Göktuğ Avcı** (team member) |
 | Date | 2026-12-16 |
-| Form | Messages in four rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm |
+| Form | Messages in five rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 last question |
 | Language | The interview was in Turkish. The answers are summarized here in English. |
 
 The client is simulated. No real IT staff were interviewed and no real university data was used.
@@ -25,7 +25,7 @@ The client is simulated. No real IT staff were interviewed and no real universit
 |---|---|---|
 | Q1 | How do requests arrive today, and what is the biggest problem? | By e-mail, WhatsApp groups and phone. Requests cannot be tracked, it is unclear who works on what, two people sometimes go to the same fault, and there is no record when a user says "I already reported this". |
 | Q2 | Who assigns a ticket to a technician? | Both. Technicians can take tickets from the pool themselves. The manager can assign tickets that nobody took or that need special skills. |
-| Q3 | What are the target resolution times? | Critical 2-4 hours, High 8 hours, Medium 24-48 hours, Low 3-5 business days. |
+| Q3 | What are the target resolution times? | Critical (campus network or student system is down) 2-4 hours. High (classroom or lab hardware fault) 8 hours, one business day. Medium (office computer problem, software installation) 24-48 hours. Low (new equipment, routine maintenance) 3-5 business days. |
 | Q4 | Should there be a separate first response time? | Yes. Critical 15 minutes, High 1 hour, Medium and Low 4 hours. |
 | Q5 | Should the time stop while a ticket is on hold? | Yes, for example when waiting for a part, for information, or for the user to be available. |
 | Q6 | How long and how many times can a resolved ticket be reopened? | Within 3 business days and at most 2 times. At the third attempt the user should open a new ticket, or the manager should be notified. |
@@ -67,6 +67,14 @@ In round 4 the team proposed rules for points that the earlier answers did not c
 | F11 | The supervisor can do every status change of a technician and can close a resolved ticket | Accepted, also without waiting for the user's confirmation. |
 | F12 | Only technicians and the supervisor can see the dashboard | Accepted. Students and academic staff must not see it. |
 | F13 | In the first version a technician raises a classroom fault to Critical by hand, 30 minutes before the lecture | Accepted. The automatic rule can wait for the second version. |
+
+### 2.5 Round 5 (working day)
+
+This question came from the review of this document.
+
+| # | Question | Answer (summary) |
+|---|---|---|
+| F14 | 08:30-17:30 is 9 hours, but 2 business days are counted as 16 hours. Should the lunch break be subtracted? | Yes. Working time is 08:30-12:30 and 13:30-17:30, which is 8 hours per day. A Medium ticket that starts on Monday at 08:30 is due on Tuesday at 17:30. |
 
 ## 3. Technique 2: Analysis of the current workflow
 
@@ -122,6 +130,7 @@ The interview gave the rules and target values (Q2-Q9). The workflow analysis sh
 | C6 | Issue #5 lets a technician assign a ticket to anyone, the client expects technicians to take tickets for themselves | Technicians assign to themselves, the supervisor assigns to anyone (Q2). Issue #5 needs an update | Resolved |
 | C7 | After F2 and F3, Medium (48 working hours) was longer than Low (5 business days) | Medium is 16 working hours, Low is 40 working hours (F5) | Resolved |
 | C8 | F6 asks the system to raise the priority automatically, but the system does not know the lecture timetable | In the first version a technician or the supervisor changes the priority by hand. The automatic rule is planned as a tracked requirement change, together with the escalation policy | Resolved, confirmed in F13 |
+| C9 | The client counted 8 working hours per day, but 08:30-17:30 is 9 hours | The lunch break 12:30-13:30 is not counted (F14) | Resolved |
 
 ## 5. Assumptions
 
@@ -132,7 +141,8 @@ The interview gave the rules and target values (Q2-Q9). The workflow analysis sh
 | A3 | The system does not know the lecture timetable. A technician or the supervisor chooses the priority using the rules in F1 and F6. |
 | A4 | "IT manager" in the interview is the Supervisor role in the system. |
 | A5 | E-mail and SMS are out of scope. Overdue tickets are only highlighted on the dashboard. |
-| A6 | Deadlines are calculated in working hours: High 8, Medium 16, Low 40. The client counts 8 working hours per day, but 08:30-17:30 is 9 hours. A lunch break is not handled in the first version, so "2 business days" can end a little earlier on the calendar. |
+| A6 | High is 8, Medium is 16 and Low is 40 working hours. With the lunch break from F14 this is exactly 1, 2 and 5 business days. Example: a High ticket classified on Friday at 16:30 uses 1 hour on Friday and 7 hours on Monday, so its deadline is Monday at 16:30. |
+| A7 | The 3 business day windows for reopening and automatic closing are the same window. It is counted in days and not in working hours, so it ends at the same time of day. Example: a ticket resolved on Thursday at 10:00 can be reopened until Tuesday at 10:00, and it is closed automatically after that. |
 
 ## 6. Dependencies
 
@@ -154,8 +164,8 @@ These are candidates. Final IDs and wording will be set in the SRS (#2).
 | EC-05 | A ticket has a category and a priority (Low, Medium, High, Critical) | Q3, W7 | #4 | Confirmed |
 | EC-06 | A classroom fault is Critical if there is a lecture now or within 30 minutes, otherwise High | Q9, F1, F6 | #4 | Confirmed |
 | EC-07 | Resolution targets: Critical 4 hours, High 8, Medium 16 and Low 40 working hours | Q3, F2, F5 | #6 | Confirmed |
-| EC-08 | First response targets: Critical 15 minutes, High 1 hour, Medium and Low 4 hours | Q4 | No issue yet | Confirmed |
-| EC-09 | Time runs 24/7 for Critical and in working hours (08:30-17:30) for the others | F3 | #6 | Confirmed |
+| EC-08 | First response targets: Critical 15 minutes, High 1 hour, Medium and Low 4 hours. The first assignment to a technician counts as the response | Q4, F8 | New issue, opened after the SRS review (#2) | Confirmed |
+| EC-09 | Time runs 24/7 for Critical and in working hours (08:30-12:30 and 13:30-17:30, Monday to Friday) for the others | F3, F14 | #6 | Confirmed |
 | EC-10 | Time stops while a ticket is `ON_HOLD` | Q5, W6 | #6, #8 | Confirmed |
 | EC-11 | The requester can reopen a resolved ticket within 3 business days, at most 2 times | Q6, W5 | #9 | Confirmed |
 | EC-12 | After 2 reopenings the request is rejected and the user is told to open a new ticket | Q6 | #9 | Confirmed |
@@ -165,6 +175,9 @@ These are candidates. Final IDs and wording will be set in the SRS (#2).
 | EC-16 | The dashboard shows open critical tickets, overdue tickets and open tickets per technician | Q10, F4 | #10 | Confirmed |
 | EC-17 | Overdue urgent tickets are shown in red on the dashboard | Q8, F7 | #10 | Confirmed |
 | EC-18 | An unsolved classroom fault is raised from High to Critical 30 minutes before the lecture | F6 | No issue yet | Planned as a requirement change (C8) |
+| EC-19 | The resolution time starts at classification and starts again when a ticket is reopened | F9, F10 | #6, #9 | Confirmed |
+| EC-20 | The supervisor can do every status change of a technician and can close a resolved ticket without the requester's confirmation | F11 | #8 | Confirmed |
+| EC-21 | Only technicians and the supervisor can see the dashboard | F12 | #10 | Confirmed |
 
 **Deferred:** faults per building, user satisfaction and monthly average resolution time (Q10, F4), automatic alerts for overdue tickets (Q8, F7).
 
