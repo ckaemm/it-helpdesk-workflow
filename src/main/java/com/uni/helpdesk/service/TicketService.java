@@ -1,9 +1,11 @@
 package com.uni.helpdesk.service;
 
+import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
+import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.time.Clock;
@@ -32,7 +34,21 @@ public class TicketService {
     }
 
     public Ticket classifyTicket(Long id, TicketCategory category, TicketPriority priority, UserRole callerRole) {
-        return getTicket(id);
+        if (callerRole == null || callerRole == UserRole.REQUESTER) {
+            throw new UnauthorizedRoleException("Only technicians or supervisors can classify tickets.");
+        }
+        if (category == null) {
+            throw new InvalidTicketException("Ticket category is required.");
+        }
+        if (priority == null) {
+            throw new InvalidTicketException("Ticket priority is required.");
+        }
+
+        Ticket ticket = getTicket(id);
+        ticket.setCategory(category);
+        ticket.setPriority(priority);
+        ticket.setUpdatedAt(clock.instant());
+        return ticketRepository.save(ticket);
     }
 
     @Transactional(readOnly = true)

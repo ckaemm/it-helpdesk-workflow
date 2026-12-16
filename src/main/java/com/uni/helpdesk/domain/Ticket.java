@@ -140,4 +140,16 @@ public class Ticket {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public void setCategory(TicketCategory category) {
+        this.category = category;
+    }
+
+    public void setPriority(TicketPriority priority) {
+        this.priority = priority;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 }
