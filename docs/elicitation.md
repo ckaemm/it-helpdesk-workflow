@@ -12,7 +12,7 @@ Issue: #1. This record is an input for the SRS (#2).
 | Interviewer | Okay Sezer |
 | Client representative | IT unit manager, **role-played by Recep Göktuğ Avcı** (team member) |
 | Date | 2026-12-16 |
-| Form | Messages in three rounds: 10 questions, then 4 and 3 follow-up questions |
+| Form | Messages in four rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm |
 | Language | The interview was in Turkish. The answers are summarized here in English. |
 
 The client is simulated. No real IT staff were interviewed and no real university data was used.
@@ -54,6 +54,19 @@ Round 3 was used for the questions that were still open after round 2.
 | F5 | Medium is 48 working hours, which is longer than Low. Can Medium be 2 business days? | Yes. Medium is 2 business days (16 working hours). Low stays at 5 business days (40 working hours). |
 | F6 | Which priority is used when the room has a lecture later that day, but not within 30 minutes? Can it start as High and become Critical 30 minutes before the lecture? | Yes. It starts as High. If it is not solved 30 minutes before the lecture, the system raises it to Critical automatically. |
 | F7 | Can the alerts for overdue urgent tickets be added after the first version? | Yes. Showing the most critical tickets in red on the dashboard is enough for the first version. Automatic e-mail and SMS alerts can wait for the second version. |
+
+### 2.4 Round 4 (confirmation)
+
+In round 4 the team proposed rules for points that the earlier answers did not cover. The client representative accepted all of them.
+
+| # | Proposed rule | Answer (summary) |
+|---|---|---|
+| F8 | The first response is the first assignment to a technician | Accepted. The user should see that the request was assigned. |
+| F9 | The resolution time starts when the ticket is classified | Accepted. |
+| F10 | The resolution time starts again when a ticket is reopened | Accepted. This gives the technician a fair time. |
+| F11 | The supervisor can do every status change of a technician and can close a resolved ticket | Accepted, also without waiting for the user's confirmation. |
+| F12 | Only technicians and the supervisor can see the dashboard | Accepted. Students and academic staff must not see it. |
+| F13 | In the first version a technician raises a classroom fault to Critical by hand, 30 minutes before the lecture | Accepted. The automatic rule can wait for the second version. |
 
 ## 3. Technique 2: Analysis of the current workflow
 
@@ -108,7 +121,7 @@ The interview gave the rules and target values (Q2-Q9). The workflow analysis sh
 | C5 | The proposal allows reopening for 7 days, the client wants 3 business days and at most 2 times | The client's rule is used. The proposal example and issue #9 need an update | Resolved |
 | C6 | Issue #5 lets a technician assign a ticket to anyone, the client expects technicians to take tickets for themselves | Technicians assign to themselves, the supervisor assigns to anyone (Q2). Issue #5 needs an update | Resolved |
 | C7 | After F2 and F3, Medium (48 working hours) was longer than Low (5 business days) | Medium is 16 working hours, Low is 40 working hours (F5) | Resolved |
-| C8 | F6 asks the system to raise the priority automatically, but the system does not know the lecture timetable | In the first version a technician or the supervisor changes the priority by hand. The automatic rule is planned as a tracked requirement change, together with the escalation policy | Team decision, to be confirmed at the next client review |
+| C8 | F6 asks the system to raise the priority automatically, but the system does not know the lecture timetable | In the first version a technician or the supervisor changes the priority by hand. The automatic rule is planned as a tracked requirement change, together with the escalation policy | Resolved, confirmed in F13 |
 
 ## 5. Assumptions
 
