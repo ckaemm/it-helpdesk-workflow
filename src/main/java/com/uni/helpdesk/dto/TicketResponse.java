@@ -19,7 +19,8 @@ public record TicketResponse(
         TicketPriority priority,
         TicketStatus status,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        long version) {
 
     public static TicketResponse from(Ticket ticket) {
         return new TicketResponse(
@@ -32,6 +33,7 @@ public record TicketResponse(
                 ticket.getPriority(),
                 ticket.getStatus(),
                 ticket.getCreatedAt(),
-                ticket.getUpdatedAt());
+                ticket.getUpdatedAt(),
+                ticket.getVersion());
     }
 }

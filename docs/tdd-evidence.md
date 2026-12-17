@@ -9,6 +9,9 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer | #7 |
 | TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested) | #11 |
 | TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Pending re-review | #11 |
+| TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` (`tdd-red-04`) | `3ee5333` | `6969eb0` | Okay Sezer | Cemil Koca (changes requested) | #18 |
+| TDD-005 | REQ-02, REQ-15 | Assign endpoint, error codes and parallel assignment | `TicketAssignmentIntegrationTest`, `ParallelAssignmentIntegrationTest` | `1c0ad16` (`tdd-red-05`) | `9423d15` | `63af855` | Okay Sezer | Cemil Koca (changes requested) | #18 |
+| TDD-006 | REQ-02, REQ-15 / DEF-004 | A fractional version is rejected and the ticket does not change | `TicketAssignmentIntegrationTest#rejectsFractionalVersionWithoutChangingTicket` | `60f7ae1` (`tdd-red-06`) | `1ae433e` | Not needed | Okay Sezer | Cemil Koca (pending) | #18 |
 
 ## Cycle details
 
@@ -85,3 +88,80 @@ REQ-04, issue #4, PR #11, DEF-002. Run `mvn -B -ntp clean verify` at each revisi
 
 - **Refactor** (`2db52b1`). Extracted the MockMvc classification request builder. Each test still controls whether it supplies a role. All 35 tests passed again.
 - **Regression** (`96916e3`). Added the CLOSED test and two invalid enum cases. Strengthened reclassification and GET checks after successful and forbidden requests. All 38 tests passed locally (EV-003).
+
+### TDD-004 — Ticket assignment rules (2026-12-17)
+
+REQ-02, issue #5. The rules were clarified in `ef29d19` after the independent requirement review (CH-006), before any test or code was written.
+
+- **Red** (`15d89be`). Command: `mvn -B -ntp test`. The commit has 23 tests and a scaffold that only makes them compile: an `assignTicket` method that returns the ticket unchanged, a plain `version` field and the `TicketConflictException` class. It has no assignment rule.
+
+  ```text
+  [ERROR] TicketAssignmentTest.technicianTakesNewTicket:71
+  expected: "tech-a"
+   but was: null
+  [ERROR] TicketAssignmentTest.rejectsTechnicianTakingAssignedTicketWithCurrentVersion:112
+  Expecting code to raise a throwable.
+  [ERROR] Tests run: 61, Failures: 22, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+  The 22 failures come from missing rules, not from compile errors. `rejectsUnknownTicketId` already passed, because `getTicket` had this check. The 38 older tests passed.
+- **Green** (`3ee5333`). Added the checks in the order of the SRS (section 5, DT-1) and `Ticket.assignTo`. The tests were not changed. Command: `mvn -B -ntp clean verify`.
+
+  ```text
+  [INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor** (`6969eb0`). Moved the permission and version checks into small methods and reused the field validation of `Ticket` for the technician ID. All 61 tests passed again. JaCoCo line coverage: service 35/35, controller 29/29, domain 83/85.
+- **Notes.** All assignment rules were written as one cycle, so the step is larger than usual. The REST endpoint and the database check for parallel requests are not part of this cycle.
+
+### TDD-005 — Assign endpoint and parallel assignment (2026-12-17)
+
+REQ-02 and REQ-15, issue #5, PR #18.
+
+- **Red** (`1c0ad16`). Command: `mvn -B -ntp test`. The commit has only tests. There was no assign endpoint, and the database did not check the version.
+
+  ```text
+  [ERROR] ParallelAssignmentIntegrationTest.savesOnlyOneOfTwoParallelAssignments:72
+  Expecting actual:
+    ["tech-a", "tech-b"]
+  to contain only once:
+    ["rejected"]
+  [ERROR] TicketAssignmentIntegrationTest.rejectsOldVersionWithConflict:90 Status expected:<409> but was:<404>
+  [ERROR] Tests run: 70, Failures: 9, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+  The first failure shows a real problem. Two technicians took the same version at the same time and both got a success answer, but only one of them was saved. The other 8 tests failed because the endpoint or the `version` field in the response was missing.
+- **Green** (`9423d15`). Added `PATCH /api/tickets/{id}/assign`, `version` in the ticket response, `@Version` on the ticket and the 409 answers. The tests were not changed. Command: `mvn -B -ntp clean verify`.
+
+  ```text
+  [INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor** (`63af855`). The two 409 handlers now share one method and one message. All 70 tests passed again, also after merging `main`. JaCoCo line coverage: service 35/35, controller 37/37, domain 83/85.
+- **Notes.** The parallel test does not depend on luck. The test clock makes both requests wait for each other after the version check and before saving. The tests of this repository run on H2. In the PR #18 review Cemil Koca also ran all 70 tests on PostgreSQL 16 and repeated each parallel test 20 times, all passed. After the review, commit `4e706c6` lets the test accept only the optimistic locking exception. With `@Version` removed for a local check, both parallel tests failed as expected.
+
+### TDD-006 — Fractional version (2026-12-17)
+
+REQ-02 and REQ-15, issue #5, PR #18, DEF-004. Cemil Koca found this defect in the review.
+
+- **Red** (`60f7ae1`, tag `tdd-red-06`). Command: `mvn -B -ntp test`. The test sends the versions 0.9 and 1.5 for a ticket with version 0. They were cut to 0 and 1, so the first one was accepted and the second one was seen as an old version.
+
+  ```text
+  [ERROR] rejectsFractionalVersionWithoutChangingTicket:122 Status expected:<400> but was:<200>
+  [ERROR] rejectsFractionalVersionWithoutChangingTicket:122 Status expected:<400> but was:<409>
+  [ERROR] Tests run: 72, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`1ae433e`). `JsonConfig` rejects decimal numbers in integer fields with 400. The test also reads the ticket again and compares the whole answer, so status, assignee, version and `updatedAt` did not change.
+
+  ```text
+  [INFO] Tests run: 72, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor.** Not needed, the fix is one small configuration class.

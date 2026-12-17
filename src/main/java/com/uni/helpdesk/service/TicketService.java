@@ -1,7 +1,9 @@
 package com.uni.helpdesk.service;
 
+import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
+import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
@@ -40,6 +42,44 @@ public class TicketService {
         Ticket ticket = getTicket(id);
         ticket.classify(category, priority, clock.instant());
         return ticketRepository.save(ticket);
+    }
+
+    /**
+     * Assigns or reassigns a ticket. The checks run in the order of the SRS (section 5, DT-1).
+     */
+    public Ticket assignTicket(
+            Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
+        Ticket ticket = getTicket(id);
+        requireAssignPermission(callerId, callerRole);
+        String newAssigneeId = Ticket.requireValidAssigneeId(technicianId);
+        if (expectedVersion == null) {
+            throw new InvalidTicketException("Ticket version is required.");
+        }
+        boolean isTechnician = callerRole == UserRole.TECHNICIAN;
+        if (isTechnician && !newAssigneeId.equals(callerId.trim())) {
+            throw new UnauthorizedRoleException("Technicians can assign tickets only to themselves.");
+        }
+        requireCurrentVersion(ticket, expectedVersion);
+        if (isTechnician && ticket.getAssigneeId() != null) {
+            throw new UnauthorizedRoleException("Only supervisors can reassign a ticket.");
+        }
+        ticket.assignTo(newAssigneeId, clock.instant());
+        return ticketRepository.save(ticket);
+    }
+
+    private static void requireAssignPermission(String callerId, UserRole callerRole) {
+        if (callerRole == null || !callerRole.canManageTickets()) {
+            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
+        }
+        if (callerId == null || callerId.isBlank()) {
+            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
+        }
+    }
+
+    private static void requireCurrentVersion(Ticket ticket, long expectedVersion) {
+        if (expectedVersion != ticket.getVersion()) {
+            throw new TicketConflictException(TicketConflictException.CHANGED_BY_ANOTHER_USER);
+        }
     }
 
     @Transactional(readOnly = true)

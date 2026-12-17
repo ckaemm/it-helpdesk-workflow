@@ -12,6 +12,7 @@ Records changes to requirements, scope, and process policies. Code changes are t
 | CH-003 | 2026-12-16 | Requirement | Deadlines have fixed values and are counted in working hours without the lunch break. Critical is counted 24/7 | Interview F2, F3, F5, F14 | REQ-03, REQ-09, #6 | Client representative | Client representative | Approved |
 | CH-004 | 2026-12-16 | Requirement | Classifying a closed ticket returns 409 instead of 400. This changes an implemented rule | Same error code for all state conflicts, PR #11 review | REQ-04, #8 | Okay Sezer | Cemil Koca (PR #15 review) | Approved |
 | CH-005 | 2026-12-16 | Scope | Statistics per building, user satisfaction, monthly average and automatic alerts are not in the first version | Interview Q10, F4, F7 | REQ-07, #10 | Okay Sezer | Client representative | Approved |
+| CH-006 | 2026-12-17 | Requirement | Three points of ticket assignment are now clear: a technician ID is checked only for its format (400), a missing user ID gives 403, and simultaneous changes are tested in unit and integration tests | Independent requirement review | REQ-02, REQ-15, AS-6, #5 | Student from another team | Pending (PR #18 review) | Proposed |
 
 ## Notes
 

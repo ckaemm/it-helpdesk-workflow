@@ -2,6 +2,7 @@ package com.uni.helpdesk.controller;
 
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.UserRole;
+import com.uni.helpdesk.dto.AssignTicketRequest;
 import com.uni.helpdesk.dto.ClassifyTicketRequest;
 import com.uni.helpdesk.dto.CreateTicketRequest;
 import com.uni.helpdesk.dto.TicketResponse;
@@ -61,6 +62,21 @@ public class TicketController {
                 id,
                 request.category(),
                 request.priority(),
+                callerRole);
+        return TicketResponse.from(updated);
+    }
+
+    @PatchMapping("/{id}/assign")
+    public TicketResponse assignTicket(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
+            @RequestBody AssignTicketRequest request) {
+        Ticket updated = ticketService.assignTicket(
+                id,
+                request.technicianId(),
+                request.version(),
+                callerId,
                 callerRole);
         return TicketResponse.from(updated);
     }
