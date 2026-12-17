@@ -2,6 +2,7 @@ package com.uni.helpdesk.service;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.SlaPolicy;
+import com.uni.helpdesk.domain.SlaState;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketConflictException;
@@ -89,6 +90,13 @@ public class TicketService {
     public Ticket getTicket(Long id) {
         return ticketRepository.findById(id)
                 .orElseThrow(() -> new TicketNotFoundException(id));
+    }
+
+    /**
+     * Returns the SLA state of the ticket at this moment, or null when it has no deadline yet.
+     */
+    public SlaState slaStateOf(Ticket ticket) {
+        return slaPolicy.stateOf(ticket, clock.instant());
     }
 
     @Transactional(readOnly = true)
