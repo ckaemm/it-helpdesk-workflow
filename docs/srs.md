@@ -142,14 +142,14 @@ Attributes used for every requirement:
 | ID | REQ-03 |
 | Statement | The system shall calculate a resolution deadline from the priority when a ticket is classified, and shall mark an unresolved ticket as breached when the deadline is reached. |
 | Classification | Functional, business rule |
-| Source | UR-04, EC-07, EC-19, proposal §10 |
+| Source | UR-04, EC-07, EC-19, EC-22, proposal §10 |
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
 | Status | In review (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. After a reopening the time starts again from the reopening time (TD-3). |
+| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, but it never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
 
 ### REQ-04: Classification
 
@@ -559,7 +559,7 @@ Direction of calls: controller → service → domain and repository → databas
 
 ## 9. Team decisions
 
-The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4.
+The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6.
 
 | ID | Decision | Used in | Status |
 |---|---|---|---|
@@ -570,7 +570,7 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-5 | Only technicians and supervisors can open the dashboard | REQ-07 | Confirmed (F12) |
 | TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | To be confirmed |
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
-| TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification. A passed deadline does not move | REQ-03 | To be confirmed |
+| TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
 
 ## 10. Differences from earlier documents
 

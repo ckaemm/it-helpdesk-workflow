@@ -11,8 +11,8 @@ Issue: #1. This record is an input for the SRS (#2).
 | Technique 2 | Analysis of the current e-mail and spreadsheet workflow, using synthetic records |
 | Interviewer | Okay Sezer |
 | Client representative | IT unit manager, **role-played by Recep Göktuğ Avcı** (team member) |
-| Date | 2026-12-16 |
-| Form | Messages in five rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 last question |
+| Date | 2026-12-16 (rounds 1 to 5), 2026-12-17 (round 6) |
+| Form | Messages in six rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 question about the working day, then 3 rules about priority changes |
 | Language | The interview was in Turkish. The answers are summarized here in English. |
 
 The client is simulated. No real IT staff were interviewed and no real university data was used.
@@ -75,6 +75,16 @@ This question came from the review of this document.
 | # | Question | Answer (summary) |
 |---|---|---|
 | F14 | 08:30-17:30 is 9 hours, but 2 business days are counted as 16 hours. Should the lunch break be subtracted? | Yes. Working time is 08:30-12:30 and 13:30-17:30, which is 8 hours per day. A Medium ticket that starts on Monday at 08:30 is due on Tuesday at 17:30. |
+
+### 2.6 Round 6 (priority changes)
+
+These rules came from the independent review of #6 and from the review of PR #19. The client representative accepted all three.
+
+| # | Proposed rule | Answer (summary) |
+|---|---|---|
+| F15 | When the priority is raised, the new time starts at the moment of the change, but the deadline never moves later | Accepted. A High ticket with 1 hour left must not win 3 extra hours when it becomes Critical. |
+| F16 | When the priority is lowered, the deadline never moves earlier. Example: a ticket due on Thursday at 10:00 keeps this deadline when it is lowered to Medium on Wednesday | Accepted. A lowered ticket must not become overdue for no reason. |
+| F17 | A ticket whose deadline has passed stays overdue when its priority changes | Accepted. Reports must not show an overdue ticket as on time. |
 
 ## 3. Technique 2: Analysis of the current workflow
 
@@ -178,6 +188,7 @@ These are candidates. Final IDs and wording will be set in the SRS (#2).
 | EC-19 | The resolution time starts at classification and starts again when a ticket is reopened | F9, F10 | #6, #9 | Confirmed |
 | EC-20 | The supervisor can do every status change of a technician and can close a resolved ticket without the requester's confirmation | F11 | #8 | Confirmed |
 | EC-21 | Only technicians and the supervisor can see the dashboard | F12 | #10 | Confirmed |
+| EC-22 | Raising the priority never moves the deadline later, lowering it never moves the deadline earlier, and a passed deadline does not move | F15, F16, F17 | #6 | Confirmed |
 
 **Deferred:** faults per building, user satisfaction and monthly average resolution time (Q10, F4), automatic alerts for overdue tickets (Q8, F7).
 

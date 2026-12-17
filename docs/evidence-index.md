@@ -38,6 +38,7 @@ Each run returned UP (200), created a NEW ticket (201) and retrieved it (200). O
 |---|---|---|---|---|---|
 | 2026-12-17 | Independent requirement review | Student from another team (name not published), Okay Sezer | #5 (REQ-02) | Before any code was written. The rules were clear in general, with three open points: (1) the result for an invalid technician ID, (2) whether simultaneous assignment is checked in a unit or an integration test, (3) the result for a missing `X-User-Id`. All three are now answered in the SRS and in #5 | CH-006 |
 | 2026-12-17 | Independent requirement review | Student from another team (name not published), Okay Sezer | #6 (REQ-03, REQ-09, REQ-12) | Before any code was written. The reviewer checked all example dates and found them correct. Three open points: (1) whether the 30 minutes of the at risk rule are working minutes, (2) a ticket raised from High to Critical could be overdue at once, (3) whether public holidays are skipped. (1) and (3) are now written clearly, (2) changed the rule | CH-007 |
+| 2026-12-17 | Client review (written) | Recep Göktuğ Avcı (client representative, role-played), Okay Sezer | Priority change rules (REQ-03) | All three rules accepted, see [elicitation](elicitation.md) round 6 (F15 to F17) | CH-007 |
 
 ## Releases
 
