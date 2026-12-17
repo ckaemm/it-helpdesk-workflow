@@ -127,6 +127,13 @@ public class Ticket {
     }
 
     /**
+     * Returns the trimmed technician ID, or rejects it when it is blank or too long.
+     */
+    public static String requireValidAssigneeId(String technicianId) {
+        return requireValidField(technicianId, "technicianId", MAX_ASSIGNEE_ID_LENGTH);
+    }
+
+    /**
      * Sets the single assignee. Only the first assignment changes the status.
      */
     public void assignTo(String technicianId, Instant now) {

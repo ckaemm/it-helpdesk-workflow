@@ -44,23 +44,14 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
+    /**
+     * Assigns or reassigns a ticket. The checks run in the order of the SRS (section 5, DT-1).
+     */
     public Ticket assignTicket(
             Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
         Ticket ticket = getTicket(id);
-        if (callerRole == null || !callerRole.canManageTickets()) {
-            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
-        }
-        if (callerId == null || callerId.isBlank()) {
-            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
-        }
-        if (technicianId == null || technicianId.isBlank()) {
-            throw new InvalidTicketException("Technician ID must not be blank.");
-        }
-        String newAssigneeId = technicianId.trim();
-        if (newAssigneeId.length() > Ticket.MAX_ASSIGNEE_ID_LENGTH) {
-            throw new InvalidTicketException(
-                    "Technician ID must not exceed " + Ticket.MAX_ASSIGNEE_ID_LENGTH + " characters.");
-        }
+        requireAssignPermission(callerId, callerRole);
+        String newAssigneeId = Ticket.requireValidAssigneeId(technicianId);
         if (expectedVersion == null) {
             throw new InvalidTicketException("Ticket version is required.");
         }
@@ -68,14 +59,27 @@ public class TicketService {
         if (isTechnician && !newAssigneeId.equals(callerId.trim())) {
             throw new UnauthorizedRoleException("Technicians can assign tickets only to themselves.");
         }
-        if (expectedVersion != ticket.getVersion()) {
-            throw new TicketConflictException("The ticket was changed by another user. Reload it and try again.");
-        }
+        requireCurrentVersion(ticket, expectedVersion);
         if (isTechnician && ticket.getAssigneeId() != null) {
             throw new UnauthorizedRoleException("Only supervisors can reassign a ticket.");
         }
         ticket.assignTo(newAssigneeId, clock.instant());
         return ticketRepository.save(ticket);
+    }
+
+    private static void requireAssignPermission(String callerId, UserRole callerRole) {
+        if (callerRole == null || !callerRole.canManageTickets()) {
+            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
+        }
+        if (callerId == null || callerId.isBlank()) {
+            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
+        }
+    }
+
+    private static void requireCurrentVersion(Ticket ticket, long expectedVersion) {
+        if (expectedVersion != ticket.getVersion()) {
+            throw new TicketConflictException("The ticket was changed by another user. Reload it and try again.");
+        }
     }
 
     @Transactional(readOnly = true)
