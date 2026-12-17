@@ -30,8 +30,11 @@ public class SlaPolicy {
             return oldDeadline;
         }
         if (change < 0) {
-            return resolutionDeadline(newPriority, ticket.getFirstClassifiedAt());
+            // Lowered: never earlier than the current deadline.
+            Instant fromStart = resolutionDeadline(newPriority, ticket.getFirstClassifiedAt());
+            return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
         }
+        // Raised: never later than the current deadline.
         Instant newDeadline = resolutionDeadline(newPriority, now);
         return newDeadline.isBefore(oldDeadline) ? newDeadline : oldDeadline;
     }
