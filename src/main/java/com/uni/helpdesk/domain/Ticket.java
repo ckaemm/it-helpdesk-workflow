@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 
 /**
@@ -56,6 +57,7 @@ public class Ticket {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version;
 

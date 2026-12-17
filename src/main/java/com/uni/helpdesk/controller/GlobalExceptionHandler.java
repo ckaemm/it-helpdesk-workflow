@@ -1,10 +1,12 @@
 package com.uni.helpdesk.controller;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.dto.ErrorResponse;
 import java.time.Clock;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -41,6 +43,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(TicketNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse("TICKET_NOT_FOUND", ex.getMessage(), clock.instant()));
+    }
+
+    @ExceptionHandler(TicketConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(TicketConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("TICKET_CONFLICT", ex.getMessage(), clock.instant()));
+    }
+
+    /**
+     * The database found that a parallel request has already changed the same version.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleParallelChange(OptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        "TICKET_CONFLICT",
+                        "The ticket was changed by another user. Reload it and try again.",
+                        clock.instant()));
     }
 
     @ExceptionHandler({
