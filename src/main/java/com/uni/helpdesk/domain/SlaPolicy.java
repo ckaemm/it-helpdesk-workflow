@@ -64,11 +64,18 @@ public class SlaPolicy {
     }
 
     private Instant resolutionDeadline(TicketPriority priority, Instant start) {
+        Duration target = resolutionTarget(priority);
+        return priority == TicketPriority.CRITICAL
+                ? start.plus(target)
+                : calendar.addWorkingTime(start, target);
+    }
+
+    private static Duration resolutionTarget(TicketPriority priority) {
         return switch (priority) {
-            case CRITICAL -> start.plus(Duration.ofHours(4));
-            case HIGH -> calendar.addWorkingTime(start, Duration.ofHours(8));
-            case MEDIUM -> calendar.addWorkingTime(start, Duration.ofHours(16));
-            case LOW -> calendar.addWorkingTime(start, Duration.ofHours(40));
+            case CRITICAL -> Duration.ofHours(4);
+            case HIGH -> Duration.ofHours(8);
+            case MEDIUM -> Duration.ofHours(16);
+            case LOW -> Duration.ofHours(40);
         };
     }
 }
