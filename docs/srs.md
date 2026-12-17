@@ -71,7 +71,7 @@ The first version does not include:
 |---|---|
 | AS-1 | The caller's role and user ID are sent with each request. There is no real login in the first version. |
 | AS-2 | The system does not know the lecture timetable. A person chooses the priority. |
-| AS-3 | Public holidays are not handled. |
+| AS-3 | Public holidays are not handled. Only Saturday and Sunday are skipped. |
 | AS-4 | All working hours use one time zone, Europe/Istanbul. Times are stored in UTC. |
 | AS-5 | Only synthetic data is used. |
 | AS-6 | The first version has no list of users. The system cannot check that a technician ID belongs to a real technician, so it accepts every ID with a valid format. |
@@ -130,7 +130,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians sometimes work on the same fault today. |
 | Priority | Must |
 | Dependencies | REQ-01, REQ-15 |
-| Status | In review (#5, PR #18) |
+| Status | Implemented (#5, PR #18) |
 | Version | 1.0 |
 | Verification | Unit and integration test |
 | Boundaries and exceptions | The first assignment changes `NEW` to `ASSIGNED`. Reassignment replaces the old assignee and keeps the status. A requester gets 403. A technician who assigns to somebody else gets 403. A technician who takes a ticket that already has an assignee gets 403 with the current version and 409 with an old version, see the check order under DT-1. A supervisor cannot assign `RESOLVED` and `CLOSED` tickets (409). |
@@ -149,7 +149,7 @@ Attributes used for every requirement:
 | Status | Proposed (#6) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority changes, the deadline is calculated again from the first classification time. After a reopening the time starts again from the reopening time (TD-3). |
+| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. After a reopening the time starts again from the reopening time (TD-3). |
 
 ### REQ-04: Classification
 
@@ -293,7 +293,7 @@ Attributes used for every requirement:
 | Status | Proposed (#6, #10) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted with the same clock as the deadline (REQ-09). |
+| Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
 
 ### REQ-13: Viewing tickets
 
@@ -338,7 +338,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | In review for assignment (#5, PR #18), no issue yet for the other changes |
+| Status | Implemented for assignment (#5, PR #18), no issue yet for the other changes |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -540,12 +540,12 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets/{id}` | Read one ticket | Implemented |
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
-| `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | In review (PR #18) |
+| `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | Implemented (PR #18) |
 | Change status and reopen a ticket | REQ-05, REQ-06 | Planned, paths are decided in the issues |
 | `GET /api/dashboard/summary` | Dashboard numbers | Planned (#10) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | In review for assignment (PR #18), planned for the other actions |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), planned for the other actions |
 
 ### 8.3 Architecture decisions
 
@@ -570,6 +570,7 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-5 | Only technicians and supervisors can open the dashboard | REQ-07 | Confirmed (F12) |
 | TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | To be confirmed |
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
+| TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification. A passed deadline does not move | REQ-03 | To be confirmed |
 
 ## 10. Differences from earlier documents
 
