@@ -16,31 +16,25 @@ public class WorkingHoursCalendar {
 
     private static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
 
-    private static final List<Interval> WORKING_INTERVALS = List.of(
-            new Interval(LocalTime.of(8, 30), LocalTime.of(12, 30)),
-            new Interval(LocalTime.of(13, 30), LocalTime.of(17, 30)));
+    private static final LocalTime MORNING_START = LocalTime.of(8, 30);
+    private static final LocalTime MORNING_END = LocalTime.of(12, 30);
+    private static final LocalTime AFTERNOON_START = LocalTime.of(13, 30);
+    private static final LocalTime AFTERNOON_END = LocalTime.of(17, 30);
 
     /**
      * Returns the moment when the given amount of working time has passed since the start.
      */
     public Instant addWorkingTime(Instant start, Duration duration) {
         Duration remaining = duration;
-        LocalDate day = start.atZone(ZONE).toLocalDate();
-        while (true) {
-            if (isWorkingDay(day)) {
-                for (Interval interval : WORKING_INTERVALS) {
-                    Instant from = later(start, interval.startOn(day));
-                    Instant to = interval.endOn(day);
-                    if (from.isBefore(to)) {
-                        Duration available = Duration.between(from, to);
-                        if (remaining.compareTo(available) <= 0) {
-                            return from.plus(remaining);
-                        }
-                        remaining = remaining.minus(available);
-                    }
+        for (LocalDate day = dayOf(start); ; day = day.plusDays(1)) {
+            for (Interval interval : workingIntervalsOf(day)) {
+                Instant from = later(start, interval.start());
+                Duration available = timeBetween(from, interval.end());
+                if (!available.isZero() && remaining.compareTo(available) <= 0) {
+                    return from.plus(remaining);
                 }
+                remaining = remaining.minus(available);
             }
-            day = day.plusDays(1);
         }
     }
 
@@ -49,38 +43,45 @@ public class WorkingHoursCalendar {
      */
     public Duration workingTimeBetween(Instant start, Instant end) {
         Duration total = Duration.ZERO;
-        LocalDate lastDay = end.atZone(ZONE).toLocalDate();
-        for (LocalDate day = start.atZone(ZONE).toLocalDate(); !day.isAfter(lastDay); day = day.plusDays(1)) {
-            if (isWorkingDay(day)) {
-                for (Interval interval : WORKING_INTERVALS) {
-                    Instant from = later(start, interval.startOn(day));
-                    Instant intervalEnd = interval.endOn(day);
-                    Instant to = end.isBefore(intervalEnd) ? end : intervalEnd;
-                    if (from.isBefore(to)) {
-                        total = total.plus(Duration.between(from, to));
-                    }
-                }
+        LocalDate lastDay = dayOf(end);
+        for (LocalDate day = dayOf(start); !day.isAfter(lastDay); day = day.plusDays(1)) {
+            for (Interval interval : workingIntervalsOf(day)) {
+                total = total.plus(timeBetween(later(start, interval.start()), earlier(end, interval.end())));
             }
         }
         return total;
     }
 
-    private static boolean isWorkingDay(LocalDate day) {
-        return day.getDayOfWeek() != DayOfWeek.SATURDAY && day.getDayOfWeek() != DayOfWeek.SUNDAY;
+    private static List<Interval> workingIntervalsOf(LocalDate day) {
+        if (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            return List.of();
+        }
+        return List.of(
+                new Interval(at(day, MORNING_START), at(day, MORNING_END)),
+                new Interval(at(day, AFTERNOON_START), at(day, AFTERNOON_END)));
+    }
+
+    /** Returns zero when the start is not before the end. */
+    private static Duration timeBetween(Instant start, Instant end) {
+        return start.isBefore(end) ? Duration.between(start, end) : Duration.ZERO;
+    }
+
+    private static LocalDate dayOf(Instant moment) {
+        return moment.atZone(ZONE).toLocalDate();
+    }
+
+    private static Instant at(LocalDate day, LocalTime time) {
+        return day.atTime(time).atZone(ZONE).toInstant();
     }
 
     private static Instant later(Instant first, Instant second) {
         return first.isAfter(second) ? first : second;
     }
 
-    private record Interval(LocalTime start, LocalTime end) {
+    private static Instant earlier(Instant first, Instant second) {
+        return first.isBefore(second) ? first : second;
+    }
 
-        Instant startOn(LocalDate day) {
-            return day.atTime(start).atZone(ZONE).toInstant();
-        }
-
-        Instant endOn(LocalDate day) {
-            return day.atTime(end).atZone(ZONE).toInstant();
-        }
+    private record Interval(Instant start, Instant end) {
     }
 }
