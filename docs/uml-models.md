@@ -179,7 +179,7 @@ The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer,
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `version`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create` and `classify`.
+**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`.
 
 **Pause (REQ-10), split between two issues:**
 

@@ -9,7 +9,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer | #7 |
 | TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested) | #11 |
 | TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Pending re-review | #11 |
-| TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` | `3ee5333` | `6969eb0` | Okay Sezer | Pending | Pending (#5) |
+| TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` | `3ee5333` | `6969eb0` | Okay Sezer | Cemil Koca (pending) | #18 |
+| TDD-005 | REQ-02, REQ-15 | Assign endpoint, error codes and parallel assignment | `TicketAssignmentIntegrationTest`, `ParallelAssignmentIntegrationTest` | `1c0ad16` | `9423d15` | `63af855` | Okay Sezer | Cemil Koca (pending) | #18 |
 
 ## Cycle details
 
@@ -113,3 +114,31 @@ REQ-02, issue #5. The rules were clarified in `ef29d19` after the independent re
 
 - **Refactor** (`6969eb0`). Moved the permission and version checks into small methods and reused the field validation of `Ticket` for the technician ID. All 61 tests passed again. JaCoCo line coverage: service 35/35, controller 29/29, domain 83/85.
 - **Notes.** All assignment rules were written as one cycle, so the step is larger than usual. The REST endpoint and the database check for parallel requests are not part of this cycle.
+
+### TDD-005 — Assign endpoint and parallel assignment (2026-12-17)
+
+REQ-02 and REQ-15, issue #5, PR #18.
+
+- **Red** (`1c0ad16`). Command: `mvn -B -ntp test`. The commit has only tests. There was no assign endpoint, and the database did not check the version.
+
+  ```text
+  [ERROR] ParallelAssignmentIntegrationTest.savesOnlyOneOfTwoParallelAssignments:72
+  Expecting actual:
+    ["tech-a", "tech-b"]
+  to contain only once:
+    ["rejected"]
+  [ERROR] TicketAssignmentIntegrationTest.rejectsOldVersionWithConflict:90 Status expected:<409> but was:<404>
+  [ERROR] Tests run: 70, Failures: 9, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+  The first failure shows a real problem. Two technicians took the same version at the same time and both got a success answer, but only one of them was saved. The other 8 tests failed because the endpoint or the `version` field in the response was missing.
+- **Green** (`9423d15`). Added `PATCH /api/tickets/{id}/assign`, `version` in the ticket response, `@Version` on the ticket and the 409 answers. The tests were not changed. Command: `mvn -B -ntp clean verify`.
+
+  ```text
+  [INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor** (`63af855`). The two 409 handlers now share one method and one message. All 70 tests passed again, also after merging `main`. JaCoCo line coverage: service 35/35, controller 37/37, domain 83/85.
+- **Notes.** The parallel test does not depend on luck. The test clock makes both requests wait for each other after the version check and before saving. The test runs on H2, not on PostgreSQL.

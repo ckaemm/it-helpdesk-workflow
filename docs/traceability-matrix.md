@@ -9,7 +9,7 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | Req ID | Requirement (short) | Capability | Source | Design / UML | Issue(s) | Implementation | Test(s) | Status |
 |---|---|---|---|---|---|---|---|---|
 | REQ-01 | Requester creates ticket; status `NEW` | C1 | Proposal §10, EC-01 | UML-1, 2, 3, 5 | #3 | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketCreationTest`, `TicketControllerIntegrationTest` | Verified |
-| REQ-02 | Technician assigns only to themselves, Supervisor to anyone; single assignee | C3 | Proposal §10, EC-02, EC-03, EC-04, CH-002 | UML-1, 2, 3, 5 | #5 | | | Planned |
+| REQ-02 | Technician assigns only to themselves, Supervisor to anyone; single assignee | C3 | Proposal §10, EC-02, EC-03, EC-04, CH-002 | UML-1, 2, 3, 5 | #5 | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `TicketAssignmentIntegrationTest` ([TDD-004/005](tdd-evidence.md)) | Implemented |
 | REQ-03 | Resolution deadline from priority; breach detection | C5 | Proposal §10, EC-07, EC-19, CH-003 | UML-2 | #6 | | | Planned |
 | REQ-04 | Technician/Supervisor may classify non-closed tickets. Missing role or Requester → 403. Invalid enum names → 400. Closed ticket → 409 (CH-004, code returns 400 today) | C2 | Proposal §6, EC-05, EC-06, #4, PR #11 review | UML-1, 2, 3 | #4, #8 | `Ticket`, `UserRole`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketClassificationTest`, `TicketControllerIntegrationTest` ([TDD-002/003](tdd-evidence.md), [DEF-002](defect-log.md)) | Implemented |
 | REQ-05 | Only allowed status transitions; resolution note is required | C4 | Proposal §6, EC-13, EC-20 | UML-1, 2, 3, 5 | #8 | | | Planned |
@@ -22,7 +22,7 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | REQ-12 | At risk when 30 minutes or less are left | C5 | EC-15 | UML-2 | #6, #10 | | | Planned |
 | REQ-13 | Read one ticket and the ticket list | C1 | Proposal §4 | UML-1 | #3 | `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketControllerIntegrationTest` | Implemented |
 | REQ-14 | History entry for every status change | C4 | Proposal §4 | UML-1, 2, 3, 4 | No issue yet | | | Planned |
-| REQ-15 | Second of two simultaneous changes is rejected | C3 | Q1, EC-04 | UML-2, 3 | #5 for assignment, no issue yet for other changes | | | Planned |
+| REQ-15 | Second of two simultaneous changes is rejected | C3 | Q1, EC-04 | UML-2, 3 | #5 for assignment, no issue yet for other changes | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `ParallelAssignmentIntegrationTest` ([TDD-005](tdd-evidence.md)) | In Progress |
 
 REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 
@@ -32,7 +32,7 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 |---|---|---|
 | C1 Ticket creation | REQ-01, REQ-13 | No, REQ-13 needs a test for an empty list |
 | C2 Classification | REQ-04 | No, merged in PR #11 but CH-004 is open |
-| C3 Assignment | REQ-02, REQ-15 | No |
+| C3 Assignment | REQ-02, REQ-15 | No, REQ-02 is in review (PR #18) and REQ-15 covers only assignment |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | No |
 | C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No |
 

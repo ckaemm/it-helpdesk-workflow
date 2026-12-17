@@ -130,7 +130,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians sometimes work on the same fault today. |
 | Priority | Must |
 | Dependencies | REQ-01, REQ-15 |
-| Status | Proposed (#5) |
+| Status | In review (#5, PR #18) |
 | Version | 1.0 |
 | Verification | Unit and integration test |
 | Boundaries and exceptions | The first assignment changes `NEW` to `ASSIGNED`. Reassignment replaces the old assignee and keeps the status. A requester gets 403. A technician who assigns to somebody else gets 403. A technician who takes a ticket that already has an assignee gets 403 with the current version and 409 with an old version, see the check order under DT-1. A supervisor cannot assign `RESOLVED` and `CLOSED` tickets (409). |
@@ -338,7 +338,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Proposed (#5 for assignment, no issue yet for the other changes) |
+| Status | In review for assignment (#5, PR #18), no issue yet for the other changes |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409, a missing version gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -377,7 +377,7 @@ Every other transition is rejected with 409. `CLOSED` is the final state.
 
 **Reassignment** is not a transition. Only a supervisor can replace the assignee, and only when the ticket is not `RESOLVED` or `CLOSED`. The status does not change. For example, a ticket that is `ON_HOLD` stays `ON_HOLD` after a reassignment.
 
-**403 or 409 when a ticket is assigned.** Every ticket response contains a `version` number, and the assign request sends back the `version` that the user has seen. The `version` is not in the code yet and is added with issue #5. The checks run in this order:
+**403 or 409 when a ticket is assigned.** Every ticket response contains a `version` number, and the assign request sends back the `version` that the user has seen. The checks run in this order:
 
 | Step | Check | Result if it fails |
 |---|---|---|
@@ -540,11 +540,12 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets/{id}` | Read one ticket | Implemented |
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
-| Assign, change status and reopen a ticket | REQ-02, REQ-05, REQ-06 | Planned, paths are decided in the issues |
+| `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | In review (PR #18) |
+| Change status and reopen a ticket | REQ-05, REQ-06 | Planned, paths are decided in the issues |
 | `GET /api/dashboard/summary` | Dashboard numbers | Planned (#10) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Planned |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | In review for assignment (PR #18), planned for the other actions |
 
 ### 8.3 Architecture decisions
 
