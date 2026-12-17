@@ -61,7 +61,7 @@ An AI assistant drafted the evidence summaries and shell instructions and checke
 
 | Date | Type (client / independent requirement review) | Participants | Items reviewed | Outcome | Change-log refs |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-17 | Independent requirement review | Student from another team (name not published), Okay Sezer | #5 (REQ-02) | Before any code was written. The rules were clear in general, with three open points: (1) the result for an invalid technician ID, (2) whether simultaneous assignment is checked in a unit or an integration test, (3) the result for a missing `X-User-Id`. All three are now answered in the SRS and in #5 | CH-006 |
 
 ## Releases
 

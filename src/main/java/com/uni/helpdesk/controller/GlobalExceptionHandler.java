@@ -1,10 +1,12 @@
 package com.uni.helpdesk.controller;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.dto.ErrorResponse;
 import java.time.Clock;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -43,6 +45,19 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("TICKET_NOT_FOUND", ex.getMessage(), clock.instant()));
     }
 
+    @ExceptionHandler(TicketConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(TicketConflictException ex) {
+        return conflict(ex.getMessage());
+    }
+
+    /**
+     * The database found that a parallel request has already changed the same version.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleParallelChange(OptimisticLockingFailureException ex) {
+        return conflict(TicketConflictException.CHANGED_BY_ANOTHER_USER);
+    }
+
     @ExceptionHandler({
             MissingRequestHeaderException.class,
             MethodArgumentTypeMismatchException.class,
@@ -51,5 +66,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse("INVALID_REQUEST", ex.getMessage(), clock.instant()));
+    }
+
+    private ResponseEntity<ErrorResponse> conflict(String message) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("TICKET_CONFLICT", message, clock.instant()));
     }
 }
