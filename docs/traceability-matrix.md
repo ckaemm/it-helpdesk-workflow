@@ -10,16 +10,16 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 |---|---|---|---|---|---|---|---|---|
 | REQ-01 | Requester creates ticket; status `NEW` | C1 | Proposal §10, EC-01 | UML-1, 2, 3, 5 | #3 | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketCreationTest`, `TicketControllerIntegrationTest` | Verified |
 | REQ-02 | Technician assigns only to themselves, Supervisor to anyone; single assignee | C3 | Proposal §10, EC-02, EC-03, EC-04, CH-002 | UML-1, 2, 3, 5 | #5 | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `TicketAssignmentIntegrationTest` ([TDD-004/005/006](tdd-evidence.md), [DEF-004](defect-log.md)) | Implemented |
-| REQ-03 | Resolution deadline from priority; breach detection | C5 | Proposal §10, EC-07, EC-19, CH-003 | UML-2 | #6 | | | Planned |
+| REQ-03 | Resolution deadline from priority; breach detection | C5 | Proposal §10, EC-07, EC-19, EC-22, CH-003, CH-007 | UML-2 | #6 | `SlaPolicy`, `Ticket`, `TicketService`, `TicketResponse` | `SlaPolicyTest`, `TicketSlaIntegrationTest` ([TDD-008/009](tdd-evidence.md), [DEF-005](defect-log.md)) | Implemented |
 | REQ-04 | Technician/Supervisor may classify non-closed tickets. Missing role or Requester → 403. Invalid enum names → 400. Closed ticket → 409 (CH-004, code returns 400 today) | C2 | Proposal §6, EC-05, EC-06, #4, PR #11 review | UML-1, 2, 3 | #4, #8 | `Ticket`, `UserRole`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketClassificationTest`, `TicketControllerIntegrationTest` ([TDD-002/003](tdd-evidence.md), [DEF-002](defect-log.md)) | Implemented |
 | REQ-05 | Only allowed status transitions; resolution note is required | C4 | Proposal §6, EC-13, EC-20 | UML-1, 2, 3, 5 | #8 | | | Planned |
 | REQ-06 | Owner reopens within 3 business days, at most 2 times | C4 | Proposal §6, EC-11, EC-12, CH-001 | UML-1, 2, 4, 5 | #9 | | | Planned |
 | REQ-07 | Dashboard for Technician and Supervisor | C5 | Proposal §6, EC-16, EC-17, EC-21 | UML-1 | #10 | | | Planned |
 | REQ-08 | First response deadline; first assignment is the response | C5 | EC-08 | UML-2 | No issue yet | | | Planned |
-| REQ-09 | Critical counts 24/7, other priorities in working hours | C5 | EC-09, CH-003 | UML-2, 4 | #6 | | | Planned |
+| REQ-09 | Critical counts 24/7, other priorities in working hours | C5 | EC-09, CH-003 | UML-2, 4 | #6 | `WorkingHoursCalendar`, `SlaPolicy` | `WorkingHoursCalendarTest`, `SlaPolicyTest` ([TDD-007/008](tdd-evidence.md)) | Implemented |
 | REQ-10 | Resolution time stops while `ON_HOLD` | C5 | EC-10 | UML-2, 5 | #8 (uses the calculation from #6) | | | Planned |
 | REQ-11 | Automatic closing after the reopening window | C4 | EC-14 | UML-1, 5 | #8 | | | Planned |
-| REQ-12 | At risk when 30 minutes or less are left | C5 | EC-15 | UML-2 | #6, #10 | | | Planned |
+| REQ-12 | At risk when 30 minutes or less are left | C5 | EC-15 | UML-2 | #6, #10 | `SlaPolicy`, `SlaState` | `SlaPolicyTest` ([TDD-008](tdd-evidence.md)) | Implemented |
 | REQ-13 | Read one ticket and the ticket list | C1 | Proposal §4 | UML-1 | #3 | `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketControllerIntegrationTest` | Implemented |
 | REQ-14 | History entry for every status change | C4 | Proposal §4 | UML-1, 2, 3, 4 | No issue yet | | | Planned |
 | REQ-15 | Second of two simultaneous changes is rejected | C3 | Q1, EC-04 | UML-2, 3 | #5 for assignment, no issue yet for other changes | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `ParallelAssignmentIntegrationTest` ([TDD-005](tdd-evidence.md)) | In Progress |
@@ -34,6 +34,6 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 | C2 Classification | REQ-04 | No, merged in PR #11 but CH-004 is open |
 | C3 Assignment | REQ-02, REQ-15 | No, REQ-02 is in review (PR #18) and REQ-15 covers only assignment |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | No |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, REQ-03, REQ-09 and REQ-12 are in review (PR #19) |
 
 The non-functional requirements are checked with the methods in SRS section 4. None of them is verified yet.

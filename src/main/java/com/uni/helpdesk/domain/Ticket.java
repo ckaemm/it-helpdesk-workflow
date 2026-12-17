@@ -57,6 +57,12 @@ public class Ticket {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    private Instant firstClassifiedAt;
+
+    private Instant resolutionDeadline;
+
+    private Instant resolvedAt;
+
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version;
@@ -108,9 +114,9 @@ public class Ticket {
     }
 
     /**
-     * Classifies the ticket with category and priority unless it is already closed.
+     * Classifies the ticket with category and priority unless it is already closed, and sets its deadline.
      */
-    public void classify(TicketCategory category, TicketPriority priority, Instant now) {
+    public void classify(TicketCategory category, TicketPriority priority, Instant now, SlaPolicy slaPolicy) {
         if (this.status == TicketStatus.CLOSED) {
             throw new InvalidTicketException("Closed tickets cannot be reclassified.");
         }
@@ -122,6 +128,10 @@ public class Ticket {
         }
         if (now == null) {
             throw new InvalidTicketException("Update timestamp must not be null.");
+        }
+        this.resolutionDeadline = slaPolicy.deadlineAfterClassification(this, priority, now);
+        if (firstClassifiedAt == null) {
+            this.firstClassifiedAt = now;
         }
         this.category = category;
         this.priority = priority;
@@ -139,7 +149,7 @@ public class Ticket {
      * Sets the single assignee. Only the first assignment changes the status.
      */
     public void assignTo(String technicianId, Instant now) {
-        if (status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED) {
+        if (isFinished()) {
             throw new TicketConflictException("Resolved or closed tickets cannot be assigned.");
         }
         this.assigneeId = technicianId;
@@ -147,6 +157,10 @@ public class Ticket {
             this.status = TicketStatus.ASSIGNED;
         }
         this.updatedAt = now;
+    }
+
+    public boolean isFinished() {
+        return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;
     }
 
     public Long getId() {
@@ -183,6 +197,18 @@ public class Ticket {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getFirstClassifiedAt() {
+        return firstClassifiedAt;
+    }
+
+    public Instant getResolutionDeadline() {
+        return resolutionDeadline;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
     }
 
     public long getVersion() {

@@ -1,5 +1,6 @@
 package com.uni.helpdesk.dto;
 
+import com.uni.helpdesk.domain.SlaState;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketPriority;
@@ -20,9 +21,11 @@ public record TicketResponse(
         TicketStatus status,
         Instant createdAt,
         Instant updatedAt,
-        long version) {
+        long version,
+        Instant resolutionDeadline,
+        SlaState slaState) {
 
-    public static TicketResponse from(Ticket ticket) {
+    public static TicketResponse from(Ticket ticket, SlaState slaState) {
         return new TicketResponse(
                 ticket.getId(),
                 ticket.getTitle(),
@@ -34,6 +37,8 @@ public record TicketResponse(
                 ticket.getStatus(),
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
-                ticket.getVersion());
+                ticket.getVersion(),
+                ticket.getResolutionDeadline(),
+                slaState);
     }
 }

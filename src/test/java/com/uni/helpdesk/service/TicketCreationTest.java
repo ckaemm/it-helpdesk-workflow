@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketStatus;
+import com.uni.helpdesk.domain.WorkingHoursCalendar;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -45,7 +47,8 @@ class TicketCreationTest {
                 });
 
         Clock fixedClock = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
-        ticketService = new TicketService(stubRepository, fixedClock);
+        ticketService = new TicketService(
+                stubRepository, fixedClock, new SlaPolicy(new WorkingHoursCalendar()));
     }
 
     @Test

@@ -38,18 +38,18 @@ public class TicketController {
                 request.title(),
                 request.description(),
                 request.requesterId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(TicketResponse.from(created));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(created));
     }
 
     @GetMapping("/{id}")
     public TicketResponse getTicket(@PathVariable Long id) {
-        return TicketResponse.from(ticketService.getTicket(id));
+        return toResponse(ticketService.getTicket(id));
     }
 
     @GetMapping
     public List<TicketResponse> listTickets() {
         return ticketService.listTickets().stream()
-                .map(TicketResponse::from)
+                .map(this::toResponse)
                 .toList();
     }
 
@@ -63,7 +63,7 @@ public class TicketController {
                 request.category(),
                 request.priority(),
                 callerRole);
-        return TicketResponse.from(updated);
+        return toResponse(updated);
     }
 
     @PatchMapping("/{id}/assign")
@@ -78,6 +78,10 @@ public class TicketController {
                 request.version(),
                 callerId,
                 callerRole);
-        return TicketResponse.from(updated);
+        return toResponse(updated);
+    }
+
+    private TicketResponse toResponse(Ticket ticket) {
+        return TicketResponse.from(ticket, ticketService.slaStateOf(ticket));
     }
 }

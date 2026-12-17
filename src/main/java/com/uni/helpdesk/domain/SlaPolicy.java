@@ -1,0 +1,84 @@
+package com.uni.helpdesk.domain;
+
+import java.time.Duration;
+import java.time.Instant;
+
+/**
+ * Calculates resolution deadlines and the SLA state of a ticket (SRS section 5, DT-2).
+ */
+public class SlaPolicy {
+
+    private static final Duration AT_RISK_LIMIT = Duration.ofMinutes(30);
+
+    private final WorkingHoursCalendar calendar;
+
+    public SlaPolicy(WorkingHoursCalendar calendar) {
+        this.calendar = calendar;
+    }
+
+    /**
+     * Returns the deadline of a ticket that gets the given priority now. The ticket itself is not changed.
+     */
+    public Instant deadlineAfterClassification(Ticket ticket, TicketPriority newPriority, Instant now) {
+        Instant oldDeadline = ticket.getResolutionDeadline();
+        if (oldDeadline == null) {
+            return resolutionDeadline(newPriority, now);
+        }
+        int change = newPriority.compareTo(ticket.getPriority());
+        boolean deadlinePassed = !now.isBefore(oldDeadline);
+        if (change == 0 || deadlinePassed) {
+            return oldDeadline;
+        }
+        if (change < 0) {
+            // Lowered: never earlier than the current deadline.
+            Instant fromStart = resolutionDeadline(newPriority, ticket.getFirstClassifiedAt());
+            return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
+        }
+        // Raised: never later than the current deadline.
+        Instant newDeadline = resolutionDeadline(newPriority, now);
+        return newDeadline.isBefore(oldDeadline) ? newDeadline : oldDeadline;
+    }
+
+    /**
+     * Returns the time that counts for the priority: all time for CRITICAL, working time for the others.
+     */
+    public Duration countedTime(TicketPriority priority, Instant start, Instant end) {
+        return priority == TicketPriority.CRITICAL
+                ? Duration.between(start, end)
+                : calendar.workingTimeBetween(start, end);
+    }
+
+    /**
+     * Returns the SLA state, or null when the ticket has no deadline yet.
+     */
+    public SlaState stateOf(Ticket ticket, Instant now) {
+        Instant deadline = ticket.getResolutionDeadline();
+        if (deadline == null) {
+            return null;
+        }
+        if (ticket.isFinished()) {
+            return ticket.getResolvedAt().isBefore(deadline) ? SlaState.ON_TRACK : SlaState.BREACHED;
+        }
+        if (!now.isBefore(deadline)) {
+            return SlaState.BREACHED;
+        }
+        Duration remaining = countedTime(ticket.getPriority(), now, deadline);
+        return remaining.compareTo(AT_RISK_LIMIT) <= 0 ? SlaState.AT_RISK : SlaState.ON_TRACK;
+    }
+
+    private Instant resolutionDeadline(TicketPriority priority, Instant start) {
+        Duration target = resolutionTarget(priority);
+        return priority == TicketPriority.CRITICAL
+                ? start.plus(target)
+                : calendar.addWorkingTime(start, target);
+    }
+
+    private static Duration resolutionTarget(TicketPriority priority) {
+        return switch (priority) {
+            case CRITICAL -> Duration.ofHours(4);
+            case HIGH -> Duration.ofHours(8);
+            case MEDIUM -> Duration.ofHours(16);
+            case LOW -> Duration.ofHours(40);
+        };
+    }
+}

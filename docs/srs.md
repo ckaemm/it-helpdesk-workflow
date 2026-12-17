@@ -71,7 +71,7 @@ The first version does not include:
 |---|---|
 | AS-1 | The caller's role and user ID are sent with each request. There is no real login in the first version. |
 | AS-2 | The system does not know the lecture timetable. A person chooses the priority. |
-| AS-3 | Public holidays are not handled. |
+| AS-3 | Public holidays are not handled. Only Saturday and Sunday are skipped. |
 | AS-4 | All working hours use one time zone, Europe/Istanbul. Times are stored in UTC. |
 | AS-5 | Only synthetic data is used. |
 | AS-6 | The first version has no list of users. The system cannot check that a technician ID belongs to a real technician, so it accepts every ID with a valid format. |
@@ -130,7 +130,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians sometimes work on the same fault today. |
 | Priority | Must |
 | Dependencies | REQ-01, REQ-15 |
-| Status | In review (#5, PR #18) |
+| Status | Implemented (#5, PR #18) |
 | Version | 1.0 |
 | Verification | Unit and integration test |
 | Boundaries and exceptions | The first assignment changes `NEW` to `ASSIGNED`. Reassignment replaces the old assignee and keeps the status. A requester gets 403. A technician who assigns to somebody else gets 403. A technician who takes a ticket that already has an assignee gets 403 with the current version and 409 with an old version, see the check order under DT-1. A supervisor cannot assign `RESOLVED` and `CLOSED` tickets (409). |
@@ -142,14 +142,14 @@ Attributes used for every requirement:
 | ID | REQ-03 |
 | Statement | The system shall calculate a resolution deadline from the priority when a ticket is classified, and shall mark an unresolved ticket as breached when the deadline is reached. |
 | Classification | Functional, business rule |
-| Source | UR-04, EC-07, EC-19, proposal §10 |
+| Source | UR-04, EC-07, EC-19, EC-22, proposal §10 |
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
-| Status | Proposed (#6) |
+| Status | In review (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority changes, the deadline is calculated again from the first classification time. After a reopening the time starts again from the reopening time (TD-3). |
+| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, but it never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
 
 ### REQ-04: Classification
 
@@ -242,7 +242,7 @@ Attributes used for every requirement:
 | Rationale | A fault reported in the evening must not be overdue in the morning. |
 | Priority | Must |
 | Dependencies | None |
-| Status | Proposed (#6) |
+| Status | In review (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Time outside working hours counts from the start of the next working interval (08:30 or 13:30). Example for the lunch break: `HIGH` classified on Monday 2026-12-21 at 13:00 starts counting at 13:30 on the same day and has its deadline on Tuesday 2026-12-22 at 12:30. `CRITICAL` counts during the break too. Example for the weekend: `HIGH` (8 working hours) classified on Friday 2026-12-18 at 16:30 has its deadline on Monday 2026-12-21 at 16:30. The lunch break 12:30-13:30 is not counted. |
@@ -290,10 +290,10 @@ Attributes used for every requirement:
 | Rationale | The team can react before the deadline is missed. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-09 |
-| Status | Proposed (#6, #10) |
+| Status | In review (#6, PR #19), shown on the dashboard in #10 |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted with the same clock as the deadline (REQ-09). |
+| Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
 
 ### REQ-13: Viewing tickets
 
@@ -338,7 +338,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | In review for assignment (#5, PR #18), no issue yet for the other changes |
+| Status | Implemented for assignment (#5, PR #18), no issue yet for the other changes |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -540,12 +540,12 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets/{id}` | Read one ticket | Implemented |
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
-| `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | In review (PR #18) |
+| `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | Implemented (PR #18) |
 | Change status and reopen a ticket | REQ-05, REQ-06 | Planned, paths are decided in the issues |
 | `GET /api/dashboard/summary` | Dashboard numbers | Planned (#10) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | In review for assignment (PR #18), planned for the other actions |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), planned for the other actions |
 
 ### 8.3 Architecture decisions
 
@@ -554,12 +554,12 @@ Direction of calls: controller → service → domain and repository → databas
 | AD-1 | One Spring Boot application with layers | Microservices | Three people and a short deadline. One application is easier to test and deploy | Parts cannot be scaled or deployed separately |
 | AD-2 | The time comes from an injected `Clock` | Reading the system time directly | Deadlines and limits can be tested at the exact second | Every class that needs time must receive the clock |
 | AD-3 | Version number on the ticket (optimistic locking) | Locking the row in the database | Conflicts are rare, and nobody has to wait for a lock | The second user must reload and try again |
-| AD-4 | The SLA state is calculated when a ticket is read | Saving the state with a regular job | The state is always correct and cannot be out of date | More calculation for the dashboard, checked by NFR-02 |
+| AD-4 | The deadline is saved on the ticket, the SLA state is calculated when a ticket is read | Saving the state with a regular job | The state is always correct and cannot be out of date | More calculation for the dashboard, checked by NFR-02 |
 | AD-5 | Role and user ID come from request headers | Real login (SSO) | SSO is out of scope, and the role rules can still be tested | Not safe for real use, because a caller can send any role |
 
 ## 9. Team decisions
 
-The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4.
+The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6.
 
 | ID | Decision | Used in | Status |
 |---|---|---|---|
@@ -570,6 +570,7 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-5 | Only technicians and supervisors can open the dashboard | REQ-07 | Confirmed (F12) |
 | TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | To be confirmed |
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
+| TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
 
 ## 10. Differences from earlier documents
 

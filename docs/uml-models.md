@@ -84,13 +84,14 @@ classDiagram
         -Instant createdAt
         -Instant updatedAt
         -Instant firstClassifiedAt
+        -Instant resolutionDeadline
         -Instant firstResponseAt
         -Instant resolvedAt
         -Instant reopenedAt
         -Instant onHoldSince
         -Duration pausedTime
         +create(title, description, requesterId, now) Ticket$
-        +classify(category, priority, now)
+        +classify(category, priority, now, slaPolicy)
         +assignTo(technicianId, now)
         +startWork(now)
         +putOnHold(now)
@@ -109,7 +110,7 @@ classDiagram
 
     class SlaPolicy {
         +firstResponseDeadline(ticket) Instant
-        +resolutionDeadline(ticket) Instant
+        +deadlineAfterClassification(ticket, newPriority, now) Instant
         +stateOf(ticket, now) SlaState
         +countedTime(priority, start, end) Duration
     }
@@ -173,13 +174,13 @@ classDiagram
     SlaPolicy --> "1" WorkingHoursCalendar : uses
 ```
 
-**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once, so a later change of the priority does not move the start. The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `continueWork` is used after `ON_HOLD`.
+**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once. When the priority is raised, the new time counts from the moment of the change. Raising never moves the deadline later and lowering never moves it earlier (REQ-03). The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `continueWork` is used after `ON_HOLD`.
 
 The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer, so they are not in this domain diagram.
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`.
+**Not in the code yet:** `StatusChange`, `firstResponseDeadline`, `addBusinessDays`, the fields `resolutionNote`, `reopenCount`, `firstResponseAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`. The field `resolvedAt` exists, but it is set with issue #8.
 
 **Pause (REQ-10), split between two issues:**
 
@@ -221,7 +222,7 @@ sequenceDiagram
     DB-->>S: ticket
     S->>K: instant()
     K-->>S: now
-    S->>D: classify(HARDWARE, HIGH, now)
+    S->>D: classify(HARDWARE, HIGH, now, slaPolicy)
     S->>DB: save(ticket)
     C-->>T: 200 OK, classified
 
