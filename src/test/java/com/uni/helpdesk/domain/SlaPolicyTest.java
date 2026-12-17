@@ -71,6 +71,19 @@ class SlaPolicyTest {
     }
 
     @Test
+    void loweredPriorityNeverMovesTheDeadlineEarlier() {
+        classify(TicketPriority.LOW, "2026-12-21T08:30");
+        assertThat(ticket.getResolutionDeadline()).isEqualTo(at("2026-12-25T17:30"));
+
+        classify(TicketPriority.HIGH, "2026-12-23T10:00");
+        assertThat(ticket.getResolutionDeadline()).isEqualTo(at("2026-12-24T10:00"));
+
+        classify(TicketPriority.MEDIUM, "2026-12-23T11:00");
+        assertThat(ticket.getResolutionDeadline()).isEqualTo(at("2026-12-24T10:00"));
+        assertThat(policy.stateOf(ticket, at("2026-12-23T11:00"))).isEqualTo(SlaState.ON_TRACK);
+    }
+
+    @Test
     void passedDeadlineDoesNotMove() {
         classify(TicketPriority.CRITICAL, "2026-12-21T09:00");
 

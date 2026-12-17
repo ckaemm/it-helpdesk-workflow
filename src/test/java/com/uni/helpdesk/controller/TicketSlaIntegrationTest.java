@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * Integration tests for REQ-03: the deadline is saved and the SLA state follows the clock.
@@ -49,13 +50,7 @@ class TicketSlaIntegrationTest {
 
     @Test
     void savesDeadlineAndShowsBreachWhenTheClockReachesIt() throws Exception {
-        mockMvc.perform(patch("/api/tickets/{id}/classify", ticketId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"category": "HARDWARE", "priority": "HIGH"}
-                                """)
-                        .header("X-User-Role", "TECHNICIAN"))
-                .andExpect(status().isOk())
+        classify("HIGH")
                 .andExpect(jsonPath("$.resolutionDeadline").value(DEADLINE.toString()))
                 .andExpect(jsonPath("$.slaState").value("ON_TRACK"));
 
@@ -68,10 +63,39 @@ class TicketSlaIntegrationTest {
     }
 
     @Test
+    void keepsSavedDeadlineWhenRaisedPriorityIsLoweredAgain() throws Exception {
+        // Monday 08:30 LOW, Wednesday 10:00 HIGH and Wednesday 11:00 MEDIUM in Istanbul.
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T05:30:00Z"));
+        classify("LOW").andExpect(jsonPath("$.resolutionDeadline").value("2026-12-25T14:30:00Z"));
+
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-23T07:00:00Z"));
+        classify("HIGH").andExpect(jsonPath("$.resolutionDeadline").value("2026-12-24T07:00:00Z"));
+
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-23T08:00:00Z"));
+        classify("MEDIUM");
+
+        mockMvc.perform(get("/api/tickets/{id}", ticketId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.priority").value("MEDIUM"))
+                .andExpect(jsonPath("$.resolutionDeadline").value("2026-12-24T07:00:00Z"))
+                .andExpect(jsonPath("$.slaState").value("ON_TRACK"));
+    }
+
+    @Test
     void showsNoDeadlineBeforeClassification() throws Exception {
         mockMvc.perform(get("/api/tickets/{id}", ticketId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resolutionDeadline").value(nullValue()))
                 .andExpect(jsonPath("$.slaState").value(nullValue()));
+    }
+
+    private ResultActions classify(String priority) throws Exception {
+        return mockMvc.perform(patch("/api/tickets/{id}/classify", ticketId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"category": "HARDWARE", "priority": "%s"}
+                                """.formatted(priority))
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isOk());
     }
 }
