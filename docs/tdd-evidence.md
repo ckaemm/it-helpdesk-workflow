@@ -12,6 +12,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` (`tdd-red-04`) | `3ee5333` | `6969eb0` | Okay Sezer | Cemil Koca (changes requested) | #18 |
 | TDD-005 | REQ-02, REQ-15 | Assign endpoint, error codes and parallel assignment | `TicketAssignmentIntegrationTest`, `ParallelAssignmentIntegrationTest` | `1c0ad16` (`tdd-red-05`) | `9423d15` | `63af855` | Okay Sezer | Cemil Koca (changes requested) | #18 |
 | TDD-006 | REQ-02, REQ-15 / DEF-004 | A fractional version is rejected and the ticket does not change | `TicketAssignmentIntegrationTest#rejectsFractionalVersionWithoutChangingTicket` | `60f7ae1` (`tdd-red-06`) | `1ae433e` | Not needed | Okay Sezer | Cemil Koca (pending) | #18 |
+| TDD-007 | REQ-09 | Working hours calendar | `WorkingHoursCalendarTest` | `9a50855` (`tdd-red-07`) | `6c5f0dd` | `d89a0d3` | Okay Sezer | Cemil Koca (pending) | #19 |
+| TDD-008 | REQ-03, REQ-09, REQ-12 | Resolution deadline, priority change, breach and at risk state | `SlaPolicyTest`, `TicketSlaIntegrationTest` | `b803ee8` (`tdd-red-08`) | `6d751b2` | `183207b` | Okay Sezer | Cemil Koca (pending) | #19 |
 
 ## Cycle details
 
@@ -165,3 +167,48 @@ REQ-02 and REQ-15, issue #5, PR #18, DEF-004. Cemil Koca found this defect in th
   ```
 
 - **Refactor.** Not needed, the fix is one small configuration class.
+
+### TDD-007 — Working hours calendar (2026-12-17)
+
+REQ-09, issue #6. The rules were clarified in `581f8b6` after the independent requirement review (CH-007), before any test or code was written.
+
+- **Red** (`9a50855`, tag `tdd-red-07`). Command: `mvn -B -ntp test`. The commit has 21 tests and a scaffold: `addWorkingTime` returns the start and `workingTimeBetween` returns zero.
+
+  ```text
+  [ERROR] WorkingHoursCalendarTest.addsOnlyWorkingTime:39
+  expected: 2026-12-22T05:30:01Z
+   but was: 2026-12-21T14:29:59Z
+  [ERROR] Tests run: 93, Failures: 18, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+  Three examples passed already, because their correct answer is zero: only the lunch break, only the weekend and no time at all.
+- **Green** (`6c5f0dd`). Every working day has two intervals, and the calendar takes the time from one interval after the other. The tests were not changed. All 93 tests passed.
+- **Refactor** (`d89a0d3`). Both methods now use the same list of intervals for a day. All 93 tests passed again.
+
+### TDD-008 — Resolution deadline and SLA state (2026-12-17)
+
+REQ-03, REQ-09 and REQ-12, issue #6.
+
+- **Red** (`b803ee8`, tag `tdd-red-08`). Command: `mvn -B -ntp test`. The commit has 29 new tests and a scaffold: empty fields on the ticket, `SlaPolicy` without rules and its configuration. Three older test classes only got the new constructor and method parameter.
+
+  ```text
+  [ERROR] SlaPolicyTest.raisedPriorityCountsFromTheChange:52
+  expected: 2026-12-21T14:30:00Z
+   but was: null
+  [ERROR] SlaPolicyTest.countsTheLast30MinutesInWorkingTime:110
+  expected: AT_RISK
+   but was: ON_TRACK
+  [ERROR] Tests run: 122, Failures: 25, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+  Four examples passed already, because the scaffold always answers `ON_TRACK`.
+- **Green** (`6d751b2`). Added the deadline rules, the SLA state and the two new response fields. The tests were not changed.
+
+  ```text
+  [INFO] Tests run: 122, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor** (`183207b`). Moved the target times into their own method. All 122 tests passed again. JaCoCo line coverage: service 37/37, controller 38/38, domain 163/165.

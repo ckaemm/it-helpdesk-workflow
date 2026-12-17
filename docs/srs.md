@@ -146,7 +146,7 @@ Attributes used for every requirement:
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
-| Status | Proposed (#6) |
+| Status | In review (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. After a reopening the time starts again from the reopening time (TD-3). |
@@ -242,7 +242,7 @@ Attributes used for every requirement:
 | Rationale | A fault reported in the evening must not be overdue in the morning. |
 | Priority | Must |
 | Dependencies | None |
-| Status | Proposed (#6) |
+| Status | In review (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Time outside working hours counts from the start of the next working interval (08:30 or 13:30). Example for the lunch break: `HIGH` classified on Monday 2026-12-21 at 13:00 starts counting at 13:30 on the same day and has its deadline on Tuesday 2026-12-22 at 12:30. `CRITICAL` counts during the break too. Example for the weekend: `HIGH` (8 working hours) classified on Friday 2026-12-18 at 16:30 has its deadline on Monday 2026-12-21 at 16:30. The lunch break 12:30-13:30 is not counted. |
@@ -290,7 +290,7 @@ Attributes used for every requirement:
 | Rationale | The team can react before the deadline is missed. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-09 |
-| Status | Proposed (#6, #10) |
+| Status | In review (#6, PR #19), shown on the dashboard in #10 |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
@@ -554,7 +554,7 @@ Direction of calls: controller → service → domain and repository → databas
 | AD-1 | One Spring Boot application with layers | Microservices | Three people and a short deadline. One application is easier to test and deploy | Parts cannot be scaled or deployed separately |
 | AD-2 | The time comes from an injected `Clock` | Reading the system time directly | Deadlines and limits can be tested at the exact second | Every class that needs time must receive the clock |
 | AD-3 | Version number on the ticket (optimistic locking) | Locking the row in the database | Conflicts are rare, and nobody has to wait for a lock | The second user must reload and try again |
-| AD-4 | The SLA state is calculated when a ticket is read | Saving the state with a regular job | The state is always correct and cannot be out of date | More calculation for the dashboard, checked by NFR-02 |
+| AD-4 | The deadline is saved on the ticket, the SLA state is calculated when a ticket is read | Saving the state with a regular job | The state is always correct and cannot be out of date | More calculation for the dashboard, checked by NFR-02 |
 | AD-5 | Role and user ID come from request headers | Real login (SSO) | SSO is out of scope, and the role rules can still be tested | Not safe for real use, because a caller can send any role |
 
 ## 9. Team decisions

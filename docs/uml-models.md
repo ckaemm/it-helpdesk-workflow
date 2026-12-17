@@ -84,13 +84,14 @@ classDiagram
         -Instant createdAt
         -Instant updatedAt
         -Instant firstClassifiedAt
+        -Instant resolutionDeadline
         -Instant firstResponseAt
         -Instant resolvedAt
         -Instant reopenedAt
         -Instant onHoldSince
         -Duration pausedTime
         +create(title, description, requesterId, now) Ticket$
-        +classify(category, priority, now)
+        +classify(category, priority, now, slaPolicy)
         +assignTo(technicianId, now)
         +startWork(now)
         +putOnHold(now)
@@ -109,7 +110,7 @@ classDiagram
 
     class SlaPolicy {
         +firstResponseDeadline(ticket) Instant
-        +resolutionDeadline(ticket) Instant
+        +deadlineAfterClassification(ticket, newPriority, now) Instant
         +stateOf(ticket, now) SlaState
         +countedTime(priority, start, end) Duration
     }
@@ -179,7 +180,7 @@ The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer,
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `SlaPolicy`, `SlaState`, `WorkingHoursCalendar`, the fields `resolutionNote`, `reopenCount`, `firstClassifiedAt`, `firstResponseAt`, `resolvedAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`.
+**Not in the code yet:** `StatusChange`, `firstResponseDeadline`, `addBusinessDays`, the fields `resolutionNote`, `reopenCount`, `firstResponseAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`. The field `resolvedAt` exists, but it is set with issue #8.
 
 **Pause (REQ-10), split between two issues:**
 
@@ -221,7 +222,7 @@ sequenceDiagram
     DB-->>S: ticket
     S->>K: instant()
     K-->>S: now
-    S->>D: classify(HARDWARE, HIGH, now)
+    S->>D: classify(HARDWARE, HIGH, now, slaPolicy)
     S->>DB: save(ticket)
     C-->>T: 200 OK, classified
 
