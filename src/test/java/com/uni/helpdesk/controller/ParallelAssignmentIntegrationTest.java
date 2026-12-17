@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -88,7 +89,7 @@ class ParallelAssignmentIntegrationTest {
             try {
                 ticketService.assignTicket(ticketId, technicianId, 0L, technicianId, UserRole.TECHNICIAN);
                 return technicianId;
-            } catch (RuntimeException ex) {
+            } catch (OptimisticLockingFailureException ex) {
                 return "rejected";
             }
         };
