@@ -55,6 +55,9 @@ public class Ticket {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
+
     protected Ticket() {
     }
 
@@ -156,6 +159,10 @@ public class Ticket {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public long getVersion() {
+        return version;
     }
 
     public Instant getUpdatedAt() {

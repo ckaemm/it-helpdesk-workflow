@@ -42,6 +42,12 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
+    public Ticket assignTicket(
+            Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
+        // Scaffold for the REQ-02 red step: no assignment rule is implemented yet.
+        return getTicket(id);
+    }
+
     @Transactional(readOnly = true)
     public Ticket getTicket(Long id) {
         return ticketRepository.findById(id)
