@@ -7,8 +7,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | ID | Requirement | Rule under test | Test (class#method) | Red commit | Green commit | Refactor commit | Author(s) | Reviewer | PR |
 |---|---|---|---|---|---|---|---|---|---|
 | TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer | #7 |
-| TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested) | #11 |
-| TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Pending re-review | #11 |
+| TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested, then approved, EV-005) | #11 |
+| TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Okay Sezer (approved, EV-005) | #11 |
 
 ## Cycle details
 
