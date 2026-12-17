@@ -341,7 +341,7 @@ Attributes used for every requirement:
 | Status | In review for assignment (#5, PR #18), no issue yet for the other changes |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
-| Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409, a missing version gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
+| Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
 
 ## 4. Non-functional requirements
 
@@ -383,7 +383,7 @@ Every other transition is rejected with 409. `CLOSED` is the final state.
 |---|---|---|
 | 1 | The ticket exists | 404 |
 | 2 | The caller is a technician or a supervisor and the request has an `X-User-Id` | 403 |
-| 3 | The technician ID and the `version` are in the request. The ID is not blank and has at most 100 characters | 400 |
+| 3 | The technician ID and the `version` are in the request. The ID is not blank and has at most 100 characters, and the `version` is a whole number | 400 |
 | 4 | A technician assigns only to themselves | 403 |
 | 5 | The sent `version` is the current version | 409 |
 | 6 | A technician takes only a ticket that has no assignee | 403 |

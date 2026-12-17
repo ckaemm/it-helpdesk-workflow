@@ -9,8 +9,9 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-001 | REQ-01 | Ticket creation invariants (`NEW` status, non-blank fields, controlled `Clock` timestamp) | `TicketCreationTest#createsTicketWithNewStatusAndFixedClockTimestamp` & validation tests | `90f0363` (`tdd-red-01`) | `b40af5c` | `6d714db` | Cemil Koca | Okay Sezer | #7 |
 | TDD-002 | REQ-04 | Ticket classification (category, priority, role checks, timestamp update) | `TicketClassificationTest#technicianClassifiesTicketAndUpdatesTimestamp` & auth/validation tests | `d72caa1` (`tdd-red-02`) | `ff474d0` | `02286a9` (see deviation below) | Cemil Koca | Okay Sezer (changes requested) | #11 |
 | TDD-003 | REQ-04 / DEF-002 | Missing role header returns 403 | `TicketControllerIntegrationTest#rejectsClassificationWithoutRoleWithForbidden` | `807f482` (`tdd-red-03`) | `d1ef9bd` | `2db52b1` | Cemil Koca | Pending re-review | #11 |
-| TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` | `3ee5333` | `6969eb0` | Okay Sezer | Cemil Koca (pending) | #18 |
-| TDD-005 | REQ-02, REQ-15 | Assign endpoint, error codes and parallel assignment | `TicketAssignmentIntegrationTest`, `ParallelAssignmentIntegrationTest` | `1c0ad16` | `9423d15` | `63af855` | Okay Sezer | Cemil Koca (pending) | #18 |
+| TDD-004 | REQ-02 | Ticket assignment (roles, single assignee, version and status rules) | `TicketAssignmentTest` | `15d89be` (`tdd-red-04`) | `3ee5333` | `6969eb0` | Okay Sezer | Cemil Koca (changes requested) | #18 |
+| TDD-005 | REQ-02, REQ-15 | Assign endpoint, error codes and parallel assignment | `TicketAssignmentIntegrationTest`, `ParallelAssignmentIntegrationTest` | `1c0ad16` (`tdd-red-05`) | `9423d15` | `63af855` | Okay Sezer | Cemil Koca (changes requested) | #18 |
+| TDD-006 | REQ-02, REQ-15 / DEF-004 | A fractional version is rejected and the ticket does not change | `TicketAssignmentIntegrationTest#rejectsFractionalVersionWithoutChangingTicket` | `60f7ae1` (`tdd-red-06`) | `1ae433e` | Not needed | Okay Sezer | Cemil Koca (pending) | #18 |
 
 ## Cycle details
 
@@ -141,4 +142,26 @@ REQ-02 and REQ-15, issue #5, PR #18.
   ```
 
 - **Refactor** (`63af855`). The two 409 handlers now share one method and one message. All 70 tests passed again, also after merging `main`. JaCoCo line coverage: service 35/35, controller 37/37, domain 83/85.
-- **Notes.** The parallel test does not depend on luck. The test clock makes both requests wait for each other after the version check and before saving. The test runs on H2, not on PostgreSQL.
+- **Notes.** The parallel test does not depend on luck. The test clock makes both requests wait for each other after the version check and before saving. The tests of this repository run on H2. In the PR #18 review Cemil Koca also ran all 70 tests on PostgreSQL 16 and repeated each parallel test 20 times, all passed. After the review, commit `4e706c6` lets the test accept only the optimistic locking exception. With `@Version` removed for a local check, both parallel tests failed as expected.
+
+### TDD-006 — Fractional version (2026-12-17)
+
+REQ-02 and REQ-15, issue #5, PR #18, DEF-004. Cemil Koca found this defect in the review.
+
+- **Red** (`60f7ae1`, tag `tdd-red-06`). Command: `mvn -B -ntp test`. The test sends the versions 0.9 and 1.5 for a ticket with version 0. They were cut to 0 and 1, so the first one was accepted and the second one was seen as an old version.
+
+  ```text
+  [ERROR] rejectsFractionalVersionWithoutChangingTicket:122 Status expected:<400> but was:<200>
+  [ERROR] rejectsFractionalVersionWithoutChangingTicket:122 Status expected:<400> but was:<409>
+  [ERROR] Tests run: 72, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`1ae433e`). `JsonConfig` rejects decimal numbers in integer fields with 400. The test also reads the ticket again and compares the whole answer, so status, assignee, version and `updatedAt` did not change.
+
+  ```text
+  [INFO] Tests run: 72, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+  ```
+
+- **Refactor.** Not needed, the fix is one small configuration class.
