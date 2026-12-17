@@ -74,6 +74,7 @@ The first version does not include:
 | AS-3 | Public holidays are not handled. |
 | AS-4 | All working hours use one time zone, Europe/Istanbul. Times are stored in UTC. |
 | AS-5 | Only synthetic data is used. |
+| AS-6 | The first version has no list of users. The system cannot check that a technician ID belongs to a real technician, so it accepts every ID with a valid format. |
 
 ### 1.6 Change history
 
@@ -339,7 +340,7 @@ Attributes used for every requirement:
 | Dependencies | REQ-01 |
 | Status | Proposed (#5 for assignment, no issue yet for the other changes) |
 | Version | 1.0 |
-| Verification | Integration test with two parallel requests |
+| Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409, a missing version gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
 
 ## 4. Non-functional requirements
@@ -381,8 +382,8 @@ Every other transition is rejected with 409. `CLOSED` is the final state.
 | Step | Check | Result if it fails |
 |---|---|---|
 | 1 | The ticket exists | 404 |
-| 2 | The caller is a technician or a supervisor | 403 |
-| 3 | The technician ID and the `version` are in the request | 400 |
+| 2 | The caller is a technician or a supervisor and the request has an `X-User-Id` | 403 |
+| 3 | The technician ID and the `version` are in the request. The ID is not blank and has at most 100 characters | 400 |
 | 4 | A technician assigns only to themselves | 403 |
 | 5 | The sent `version` is the current version | 409 |
 | 6 | A technician takes only a ticket that has no assignee | 403 |
