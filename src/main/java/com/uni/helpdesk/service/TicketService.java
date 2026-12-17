@@ -1,7 +1,9 @@
 package com.uni.helpdesk.service;
 
+import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
+import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
@@ -44,8 +46,36 @@ public class TicketService {
 
     public Ticket assignTicket(
             Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
-        // Scaffold for the REQ-02 red step: no assignment rule is implemented yet.
-        return getTicket(id);
+        Ticket ticket = getTicket(id);
+        if (callerRole == null || !callerRole.canManageTickets()) {
+            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
+        }
+        if (callerId == null || callerId.isBlank()) {
+            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
+        }
+        if (technicianId == null || technicianId.isBlank()) {
+            throw new InvalidTicketException("Technician ID must not be blank.");
+        }
+        String newAssigneeId = technicianId.trim();
+        if (newAssigneeId.length() > Ticket.MAX_ASSIGNEE_ID_LENGTH) {
+            throw new InvalidTicketException(
+                    "Technician ID must not exceed " + Ticket.MAX_ASSIGNEE_ID_LENGTH + " characters.");
+        }
+        if (expectedVersion == null) {
+            throw new InvalidTicketException("Ticket version is required.");
+        }
+        boolean isTechnician = callerRole == UserRole.TECHNICIAN;
+        if (isTechnician && !newAssigneeId.equals(callerId.trim())) {
+            throw new UnauthorizedRoleException("Technicians can assign tickets only to themselves.");
+        }
+        if (expectedVersion != ticket.getVersion()) {
+            throw new TicketConflictException("The ticket was changed by another user. Reload it and try again.");
+        }
+        if (isTechnician && ticket.getAssigneeId() != null) {
+            throw new UnauthorizedRoleException("Only supervisors can reassign a ticket.");
+        }
+        ticket.assignTo(newAssigneeId, clock.instant());
+        return ticketRepository.save(ticket);
     }
 
     @Transactional(readOnly = true)

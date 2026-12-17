@@ -20,6 +20,7 @@ public class Ticket {
     public static final int MAX_TITLE_LENGTH = 200;
     public static final int MAX_DESCRIPTION_LENGTH = 2000;
     public static final int MAX_REQUESTER_ID_LENGTH = 100;
+    public static final int MAX_ASSIGNEE_ID_LENGTH = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +35,7 @@ public class Ticket {
     @Column(nullable = false, length = MAX_REQUESTER_ID_LENGTH)
     private String requesterId;
 
-    @Column(length = 100)
+    @Column(length = MAX_ASSIGNEE_ID_LENGTH)
     private String assigneeId;
 
     @Enumerated(EnumType.STRING)
@@ -122,6 +123,20 @@ public class Ticket {
         }
         this.category = category;
         this.priority = priority;
+        this.updatedAt = now;
+    }
+
+    /**
+     * Sets the single assignee. Only the first assignment changes the status.
+     */
+    public void assignTo(String technicianId, Instant now) {
+        if (status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED) {
+            throw new TicketConflictException("Resolved or closed tickets cannot be assigned.");
+        }
+        this.assigneeId = technicianId;
+        if (status == TicketStatus.NEW) {
+            this.status = TicketStatus.ASSIGNED;
+        }
         this.updatedAt = now;
     }
 
