@@ -78,7 +78,7 @@ public class TicketService {
 
     private static void requireCurrentVersion(Ticket ticket, long expectedVersion) {
         if (expectedVersion != ticket.getVersion()) {
-            throw new TicketConflictException("The ticket was changed by another user. Reload it and try again.");
+            throw new TicketConflictException(TicketConflictException.CHANGED_BY_ANOTHER_USER);
         }
     }
 

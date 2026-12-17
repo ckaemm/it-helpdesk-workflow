@@ -47,8 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TicketConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(TicketConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse("TICKET_CONFLICT", ex.getMessage(), clock.instant()));
+        return conflict(ex.getMessage());
     }
 
     /**
@@ -56,11 +55,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleParallelChange(OptimisticLockingFailureException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse(
-                        "TICKET_CONFLICT",
-                        "The ticket was changed by another user. Reload it and try again.",
-                        clock.instant()));
+        return conflict(TicketConflictException.CHANGED_BY_ANOTHER_USER);
     }
 
     @ExceptionHandler({
@@ -71,5 +66,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse("INVALID_REQUEST", ex.getMessage(), clock.instant()));
+    }
+
+    private ResponseEntity<ErrorResponse> conflict(String message) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("TICKET_CONFLICT", message, clock.instant()));
     }
 }
