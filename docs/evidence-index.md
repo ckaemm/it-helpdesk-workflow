@@ -9,8 +9,22 @@ Central index of process and delivery evidence for assessment.
 | EV-001 | 2026-12-16 | Code review | Okay Sezer requested CLOSED coverage, a TDD correction and a missing-header decision at `c927d27`. | [PR #11](https://github.com/ckaemm/it-helpdesk-workflow/pull/11) | #4, DEF-002 | Cemil Koca |
 | EV-002 | 2026-12-16 | CI run | Successful PR build before review fixes. | [Run 49818543310](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49818543310) | #11, `c927d27` | Cemil Koca |
 | EV-003 | 2026-12-16 | Coverage report | Local verification at `96916e3` with 38 passing tests. JaCoCo line coverage for service 14/14, controller 29/29 and domain 72/74. | Run `mvn -B -ntp clean verify` at this revision and open `target/site/jacoco/index.html`. See [test evidence](tdd-evidence.md). | #4, #11, TDD-003 | Cemil Koca |
+| EV-004 | 2026-12-16 | Demo | PostgreSQL 16 smoke checks on fresh volumes with the configuration in `8ea860d`. | [Verification steps](../README.md#verify) and results below | #13, DEF-003, REQ-01, REQ-04 | Cemil Koca |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
+
+### EV-004 — Local and container startup
+
+Before the fix, the database passed its health check but `docker compose port db 5432` returned `invalid IP:0`. After the fix, the mapping returned `127.0.0.1:5432` or `127.0.0.1:15432` with the override.
+
+| Launch path | Host DB / HTTP ports | Application revision | Result |
+|---|---|---|---|
+| Host Maven, alternate ports | 15432 / 18080 | `414c5b1` | C1 passed |
+| Compose, example environment | 5432 / 8080 | `414c5b1` | C1 passed |
+| Host Maven, defaults | 5432 / 8080 | `41d55da` | C1 and C2 passed |
+| Compose, example environment with port overrides | 15432 / 18080 | `41d55da` | C1 and C2 passed |
+
+Each run returned UP (200), created a NEW ticket (201) and retrieved it (200). On both C2 runs, an absent role returned 403 and a technician PATCH returned 200. GET and a direct PostgreSQL query both confirmed ticket 1 held HARDWARE and HIGH. These were manual local checks, separate from the 38 passing Maven tests.
 
 ## Flow metrics
 
