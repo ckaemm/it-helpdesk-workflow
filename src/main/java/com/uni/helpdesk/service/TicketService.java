@@ -1,6 +1,7 @@
 package com.uni.helpdesk.service;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketConflictException;
@@ -23,10 +24,12 @@ public class TicketService {
 
     private final TicketRepository ticketRepository;
     private final Clock clock;
+    private final SlaPolicy slaPolicy;
 
-    public TicketService(TicketRepository ticketRepository, Clock clock) {
+    public TicketService(TicketRepository ticketRepository, Clock clock, SlaPolicy slaPolicy) {
         this.ticketRepository = ticketRepository;
         this.clock = clock;
+        this.slaPolicy = slaPolicy;
     }
 
     public Ticket createTicket(String title, String description, String requesterId) {
@@ -40,7 +43,7 @@ public class TicketService {
         }
 
         Ticket ticket = getTicket(id);
-        ticket.classify(category, priority, clock.instant());
+        ticket.classify(category, priority, clock.instant(), slaPolicy);
         return ticketRepository.save(ticket);
     }
 

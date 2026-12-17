@@ -57,6 +57,12 @@ public class Ticket {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    private Instant firstClassifiedAt;
+
+    private Instant resolutionDeadline;
+
+    private Instant resolvedAt;
+
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version;
@@ -110,7 +116,7 @@ public class Ticket {
     /**
      * Classifies the ticket with category and priority unless it is already closed.
      */
-    public void classify(TicketCategory category, TicketPriority priority, Instant now) {
+    public void classify(TicketCategory category, TicketPriority priority, Instant now, SlaPolicy slaPolicy) {
         if (this.status == TicketStatus.CLOSED) {
             throw new InvalidTicketException("Closed tickets cannot be reclassified.");
         }
@@ -183,6 +189,18 @@ public class Ticket {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getFirstClassifiedAt() {
+        return firstClassifiedAt;
+    }
+
+    public Instant getResolutionDeadline() {
+        return resolutionDeadline;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
     }
 
     public long getVersion() {

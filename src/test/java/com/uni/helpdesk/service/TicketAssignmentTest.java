@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketStatus;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.domain.UserRole;
+import com.uni.helpdesk.domain.WorkingHoursCalendar;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -61,7 +63,10 @@ class TicketAssignmentTest {
                     }
                     throw new UnsupportedOperationException("Unexpected repository call: " + method.getName());
                 });
-        ticketService = new TicketService(stubRepository, Clock.fixed(ASSIGNED_AT, ZoneOffset.UTC));
+        ticketService = new TicketService(
+                stubRepository,
+                Clock.fixed(ASSIGNED_AT, ZoneOffset.UTC),
+                new SlaPolicy(new WorkingHoursCalendar()));
     }
 
     @Test

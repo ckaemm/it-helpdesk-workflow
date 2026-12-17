@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.uni.helpdesk.domain.InvalidTicketException;
+import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketNotFoundException;
@@ -11,6 +12,7 @@ import com.uni.helpdesk.domain.TicketPriority;
 import com.uni.helpdesk.domain.TicketStatus;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.domain.UserRole;
+import com.uni.helpdesk.domain.WorkingHoursCalendar;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -30,6 +32,8 @@ class TicketClassificationTest {
 
     private static final Instant CREATED_AT = Instant.parse("2026-12-16T10:00:00Z");
     private static final Instant CLASSIFIED_AT = Instant.parse("2026-12-16T12:00:00Z");
+
+    private static final SlaPolicy SLA_POLICY = new SlaPolicy(new WorkingHoursCalendar());
 
     private Map<Long, Ticket> store;
     private int saveCalls;
@@ -64,7 +68,8 @@ class TicketClassificationTest {
                 });
 
         Clock fixedClock = Clock.fixed(CLASSIFIED_AT, ZoneOffset.UTC);
-        ticketService = new TicketService(stubRepository, fixedClock);
+        ticketService = new TicketService(
+                stubRepository, fixedClock, SLA_POLICY);
     }
 
     @Test
@@ -81,7 +86,7 @@ class TicketClassificationTest {
 
     @Test
     void supervisorCanReclassifyTicket() {
-        existingTicket.classify(TicketCategory.HARDWARE, TicketPriority.LOW, CREATED_AT.plusSeconds(60));
+        existingTicket.classify(TicketCategory.HARDWARE, TicketPriority.LOW, CREATED_AT.plusSeconds(60), SLA_POLICY);
 
         Ticket updated = ticketService.classifyTicket(
                 1L, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
@@ -95,7 +100,7 @@ class TicketClassificationTest {
     @Test
     void rejectsReclassificationOfClosedTicketWithoutChanges() {
         Instant firstClassification = CREATED_AT.plusSeconds(60);
-        existingTicket.classify(TicketCategory.NETWORK, TicketPriority.LOW, firstClassification);
+        existingTicket.classify(TicketCategory.NETWORK, TicketPriority.LOW, firstClassification, SLA_POLICY);
         // C4 will provide the domain transition to CLOSED.
         ReflectionTestUtils.setField(existingTicket, "status", TicketStatus.CLOSED);
 
