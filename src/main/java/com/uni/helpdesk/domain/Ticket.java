@@ -279,7 +279,11 @@ public class Ticket {
         return resolutionNote;
     }
 
-    public void closeIfExpired(Instant now, WorkingHoursCalendar calendar) {}
+    public void closeIfExpired(Instant now, WorkingHoursCalendar calendar) {
+        if (status == TicketStatus.RESOLVED && now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
+            transition(TicketStatus.CLOSED, "SYSTEM", now, null);
+        }
+    }
 
     public boolean isFinished() {
         return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;

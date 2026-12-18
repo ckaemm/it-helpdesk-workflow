@@ -12,7 +12,12 @@ import org.springframework.context.annotation.Configuration;
 public class SlaConfig {
 
     @Bean
-    public SlaPolicy slaPolicy() {
-        return new SlaPolicy(new WorkingHoursCalendar());
+    public WorkingHoursCalendar workingHoursCalendar() {
+        return new WorkingHoursCalendar();
+    }
+
+    @Bean
+    public SlaPolicy slaPolicy(WorkingHoursCalendar calendar) {
+        return new SlaPolicy(calendar);
     }
 }

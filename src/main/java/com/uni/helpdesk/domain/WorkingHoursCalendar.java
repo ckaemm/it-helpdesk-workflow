@@ -53,11 +53,23 @@ public class WorkingHoursCalendar {
     }
 
     public Instant reopeningCutoff(Instant resolvedAt) {
-        return resolvedAt;
+        var cutoff = resolvedAt.atZone(ZONE);
+        int remaining = 3;
+        while (remaining > 0) {
+            cutoff = cutoff.plusDays(1);
+            if (isWeekday(cutoff.toLocalDate())) {
+                remaining--;
+            }
+        }
+        return cutoff.toInstant();
+    }
+
+    private static boolean isWeekday(LocalDate day) {
+        return day.getDayOfWeek() != DayOfWeek.SATURDAY && day.getDayOfWeek() != DayOfWeek.SUNDAY;
     }
 
     private static List<Interval> workingIntervalsOf(LocalDate day) {
-        if (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+        if (!isWeekday(day)) {
             return List.of();
         }
         return List.of(

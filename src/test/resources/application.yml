@@ -10,3 +10,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: create-drop
+
+# Tests run the job explicitly with a controlled clock.
+helpdesk:
+  scheduling:
+    enabled: false
