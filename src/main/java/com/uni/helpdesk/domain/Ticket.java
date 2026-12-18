@@ -222,7 +222,7 @@ public class Ticket {
         Duration credit = policy.countedTime(priority, segmentStart, now);
         pausedTime = getPausedTime().plus(credit);
         if (frozenState != SlaState.BREACHED) {
-            resolutionDeadline = policy.addTime(priority, resolutionDeadline, credit);
+            resolutionDeadline = policy.deadlineAfterHold(priority, resolutionDeadline, segmentStart, now, credit);
         }
         segmentStart = now;
     }

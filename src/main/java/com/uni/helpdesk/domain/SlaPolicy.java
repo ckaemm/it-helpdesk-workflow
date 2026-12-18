@@ -74,7 +74,17 @@ public class SlaPolicy {
         return addTime(priority, start, resolutionTarget(priority));
     }
 
-    Instant addTime(TicketPriority priority, Instant start, Duration target) {
+    Instant deadlineAfterHold(TicketPriority priority, Instant deadline, Instant start, Instant end,
+            Duration credit) {
+        // CH-007 can preserve a future deadline lying entirely outside the working calendar.
+        // Freeze its remaining wall-clock interval even when the hold earns no working-time credit.
+        if (start.isBefore(deadline) && countedTime(priority, start, deadline).isZero()) {
+            return end.plus(Duration.between(start, deadline));
+        }
+        return addTime(priority, deadline, credit);
+    }
+
+    private Instant addTime(TicketPriority priority, Instant start, Duration target) {
         if (target.isZero()) {
             return start;
         }
