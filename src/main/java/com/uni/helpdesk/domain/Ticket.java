@@ -118,7 +118,7 @@ public class Ticket {
      */
     public void classify(TicketCategory category, TicketPriority priority, Instant now, SlaPolicy slaPolicy) {
         if (this.status == TicketStatus.CLOSED) {
-            throw new InvalidTicketException("Closed tickets cannot be reclassified.");
+            throw new TicketConflictException("Closed tickets cannot be reclassified.");
         }
         if (category == null) {
             throw new InvalidTicketException("Ticket category is required.");
