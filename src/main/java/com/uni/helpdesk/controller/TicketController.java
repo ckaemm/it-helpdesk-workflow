@@ -5,6 +5,7 @@ import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.dto.AssignTicketRequest;
 import com.uni.helpdesk.dto.ClassifyTicketRequest;
 import com.uni.helpdesk.dto.CreateTicketRequest;
+import com.uni.helpdesk.dto.StartWorkRequest;
 import com.uni.helpdesk.dto.TicketResponse;
 import com.uni.helpdesk.service.TicketService;
 import java.util.List;
@@ -79,6 +80,15 @@ public class TicketController {
                 callerId,
                 callerRole);
         return toResponse(updated);
+    }
+
+    @PatchMapping("/{id}/start")
+    public TicketResponse startWork(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
+            @RequestBody StartWorkRequest request) {
+        return toResponse(ticketService.startWork(id, request.version(), callerId, callerRole));
     }
 
     private TicketResponse toResponse(Ticket ticket) {

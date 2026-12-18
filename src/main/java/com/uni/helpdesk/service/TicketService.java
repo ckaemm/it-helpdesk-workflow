@@ -71,6 +71,22 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
+    public Ticket startWork(Long id, Long expectedVersion, String callerId, UserRole callerRole) {
+        Ticket ticket = getTicket(id);
+        if (callerRole == null || !callerRole.canManageTickets() || callerId == null || callerId.isBlank()) {
+            throw new UnauthorizedRoleException("Starting work requires a technician or supervisor with a user ID.");
+        }
+        if (callerRole == UserRole.TECHNICIAN && !callerId.trim().equals(ticket.getAssigneeId())) {
+            throw new UnauthorizedRoleException("Only the assignee or a supervisor can start work.");
+        }
+        if (expectedVersion == null) {
+            throw new InvalidTicketException("Ticket version is required.");
+        }
+        requireCurrentVersion(ticket, expectedVersion);
+        ticket.startWork(clock.instant());
+        return ticketRepository.save(ticket);
+    }
+
     private static void requireAssignPermission(String callerId, UserRole callerRole) {
         if (callerRole == null || !callerRole.canManageTickets()) {
             throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");

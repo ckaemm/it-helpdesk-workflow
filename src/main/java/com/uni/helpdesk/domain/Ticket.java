@@ -160,7 +160,14 @@ public class Ticket {
     }
 
     public void startWork(Instant now) {
-        // Compile-only scaffold for the first T2 tests.
+        if (status != TicketStatus.ASSIGNED) {
+            throw new TicketConflictException("Only an assigned ticket can start work.");
+        }
+        if (category == null || priority == null) {
+            throw new TicketConflictException("Classify the ticket before starting work.");
+        }
+        this.status = TicketStatus.IN_PROGRESS;
+        this.updatedAt = now;
     }
 
     public boolean isFinished() {
