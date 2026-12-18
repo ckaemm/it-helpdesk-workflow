@@ -50,16 +50,25 @@ Reports:
 
 ### Run locally
 
-To run Spring Boot on the host, start PostgreSQL and wait for its health check. Run both commands from the repository root in the same terminal.
+Spring Boot on the host connects to `localhost:5432/helpdesk` by default. The default user and password are both `helpdesk`. PostgreSQL is published only on the loopback interface.
+
+If port 5432 is busy, set the host port **before starting either process**. Choose the command for your shell.
+
+| Shell | Command |
+|---|---|
+| Bash, Git Bash or Zsh | `export DB_PORT=15432` |
+| PowerShell | `$env:DB_PORT = "15432"` |
+
+From the repository root in the same terminal, start PostgreSQL, wait for its health check and launch Spring Boot.
 
 ```bash
 docker compose up -d --wait db
 mvn spring-boot:run
 ```
 
-The defaults connect to `localhost:5432/helpdesk` with user and password `helpdesk`. PostgreSQL is published only on the host loopback interface. If port 5432 is busy, run `export DB_PORT=15432` before **both** commands. Use `SERVER_PORT` to change the local application port.
+The override changes the published host port and the port used by local Maven. The application container still connects to `db:5432`. Use `SERVER_PORT` to change the local application port.
 
-Compose reads `.env` automatically. Maven inherits the shell environment. If you customize `.env`, export the same `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in your terminal. Keep `DB_HOST=localhost` for local Maven. The database image sets its initial credentials only on an empty volume. For an existing volume, use its original credentials.
+Compose reads `.env` automatically. Maven inherits the shell environment. If you customize `.env`, set the same `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in your terminal. Keep `DB_HOST=localhost` for local Maven. The database image sets its initial credentials only on an empty volume. For an existing volume, use its original credentials.
 
 ### Run with Docker Compose
 
