@@ -62,7 +62,7 @@ flowchart LR
 
 Mermaid has no special use case diagram, so the actors are boxes, the use cases are rounded shapes and the large box is the system boundary.
 
-**Rules.** A requester can create, view, confirm and reopen, but cannot classify, assign or resolve (REQ-02, REQ-04, REQ-05). A technician takes tickets only for themselves, while a supervisor can assign a ticket to any technician (REQ-02). Resolving always includes a resolution note (REQ-05). The closing job is an actor because it starts an action without a user (REQ-11).
+**Rules.** A requester can create, view, confirm and reopen, but cannot classify, assign or resolve (REQ-02, REQ-04, REQ-05). A technician takes tickets only for themselves, while a supervisor can assign a ticket to any technician (REQ-02). Resolving always includes a 15–2,000 character resolution note (REQ-05). The closing job is an actor because it starts an action without a user (REQ-11).
 
 The department or lab coordinator is not in the diagram, because this stakeholder does not use the system.
 
@@ -94,11 +94,11 @@ classDiagram
         +classify(category, priority, now, slaPolicy)
         +assignTo(technicianId, now)
         +startWork(now)
-        +putOnHold(now)
+        +putOnHold(reason, now)
         +continueWork(now, countedPause)
         +resolve(note, now)
         +reopen(now, calendar)
-        +close(now)
+        +close(reason, now)
     }
 
     class StatusChange {
@@ -106,6 +106,7 @@ classDiagram
         -TicketStatus newStatus
         -String changedBy
         -Instant changedAt
+        -String reason
     }
 
     class SlaPolicy {
@@ -187,7 +188,7 @@ Users are not stored in version 1.0. A user is only an ID and a `UserRole` that 
 | Issue | Adds |
 |---|---|
 | #6 | `WorkingHoursCalendar` and `SlaPolicy`, with the calculations `workingTimeBetween` and `countedTime`. It knows nothing about pauses |
-| #8 | `onHoldSince`, `pausedTime`, `putOnHold` and `continueWork`. When work continues, the counted pause is added to `pausedTime` and the deadline moves by this time |
+| #8 | `onHoldSince`, `pausedTime`, `putOnHold` and `continueWork`. Split at priority changes. Count each segment once, preserve risk during the hold and use the accumulated credit on resume |
 
 ## UML-3: Sequence diagram, normal flow
 
@@ -240,7 +241,7 @@ sequenceDiagram
     C-->>T: 200 OK, ASSIGNED
 
     Note over T,DB: Work and resolve (REQ-05)
-    T->>C: start work
+    T->>C: start work (version)
     C->>S: startWork(...)
     S->>DB: findById(id)
     DB-->>S: ticket
@@ -248,10 +249,10 @@ sequenceDiagram
     S->>K: instant()
     K-->>S: now
     S->>D: startWork(now)
-    D->>D: check status, add history entry
+    D->>D: check status and classification, add history entry
     S->>DB: save(ticket)
     C-->>T: 200 OK, IN_PROGRESS
-    T->>C: resolve (note "Lamp replaced")
+    T->>C: resolve (note "Lamp replaced and tested")
     C->>S: resolveTicket(...)
     S->>DB: findById(id)
     DB-->>S: ticket
@@ -331,15 +332,15 @@ stateDiagram-v2
     direction TB
     [*] --> NEW : ticket created
     NEW --> ASSIGNED : T1 take or assign
-    ASSIGNED --> IN_PROGRESS : T2 start work
-    IN_PROGRESS --> ON_HOLD : T3 pause
+    ASSIGNED --> IN_PROGRESS : T2 start work [classified]
+    IN_PROGRESS --> ON_HOLD : T3 pause [reason]
     ON_HOLD --> IN_PROGRESS : T4 continue
-    IN_PROGRESS --> RESOLVED : T5 resolve [note is not blank]
-    RESOLVED --> CLOSED : T6 owner or supervisor closes
-    RESOLVED --> CLOSED : T7 window ended
+    IN_PROGRESS --> RESOLVED : T5 resolve [note 15–2000 characters]
+    RESOLVED --> CLOSED : T6 owner confirms or supervisor gives reason
+    RESOLVED --> CLOSED : T7 after cutoff within 10 minutes
     RESOLVED --> REOPENED : T8 reopen [in window, count below 2]
     REOPENED --> IN_PROGRESS : T9 start work
-    REOPENED --> RESOLVED : T10 resolve [note is not blank]
+    REOPENED --> RESOLVED : T10 resolve [note 15–2000 characters]
     CLOSED --> [*]
 ```
 

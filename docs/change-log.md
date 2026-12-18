@@ -14,8 +14,13 @@ Records changes to requirements, scope, and process policies. Code changes are t
 | CH-005 | 2026-12-16 | Scope | Statistics per building, user satisfaction, monthly average and automatic alerts are not in the first version | Interview Q10, F4, F7 | REQ-07, #10 | Okay Sezer | Client representative | Approved |
 | CH-006 | 2026-12-17 | Requirement | Three points of ticket assignment are now clear: a technician ID is checked only for its format (400), a missing user ID gives 403, and simultaneous changes are tested in unit and integration tests | Independent requirement review | REQ-02, REQ-15, AS-6, #5 | Student from another team | Cemil Koca (PR #18 review) | Implemented |
 | CH-007 | 2026-12-17 | Requirement | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority never moves it earlier (added after the PR #19 review). A passed deadline does not move. Before, every priority change was counted from the first classification, so a ticket raised to Critical could be overdue at once | Independent requirement review, PR #19 review, interview F15 to F17 | REQ-03, TD-8, EC-22, #6 | Student from another team, Cemil Koca | Client representative (2026-12-17) | Approved |
+| CH-008 | 2026-12-18 | Requirement | Replace final-priority accounting with per-interval credit. Freeze remaining time and risk during holds and show held status separately. | Avoid retroactive weekend credit (2 h vs 65 h), F18, F21 | REQ-07, REQ-10, REQ-12, #8, #10 | Independent reviewer, Cemil Koca | Client representative | Approved |
+| CH-009 | 2026-12-18 | Requirement | Require classification before work but not assignment, a 15–2,000 character note on both resolution paths and recorded reasons for holds and supervisor closure. | Prevent unexplained delays and early closure, F19, F20, F24–F26 | REQ-02, REQ-05, REQ-14, #8 | Independent reviewer, Cemil Koca | Client representative | Approved |
+| CH-010 | 2026-12-18 | Requirement | Use the same local time after three business days, even for weekend resolutions. Close within ten minutes after expiry. | Keep reopening independent of job timing, F22, F23 | REQ-06, REQ-11, #8, #9 | Independent reviewer, Cemil Koca | Client representative | Approved |
 
 ## Notes
+
+See [round 7](elicitation.md#27-round-7) for the source of CH-008 through CH-010. Approval records the client decision. Delivery is tracked separately in the [matrix](traceability-matrix.md).
 
 - The client representative is role-played by a team member, see [elicitation.md](elicitation.md).
 - CH-001 to CH-003 change the first requirements in the [proposal](proposal.md) and the first versions of the issues. No code existed for these rules, so no tests had to change.
