@@ -159,6 +159,10 @@ public class Ticket {
         this.updatedAt = now;
     }
 
+    public void startWork(Instant now) {
+        // Compile-only scaffold for the first T2 tests.
+    }
+
     public boolean isFinished() {
         return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;
     }
