@@ -1,6 +1,10 @@
 package com.uni.helpdesk.domain;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,6 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Core domain entity representing an IT help desk service request.
@@ -62,6 +68,14 @@ public class Ticket {
     private Instant resolutionDeadline;
 
     private Instant resolvedAt;
+
+    @Column(length = 2000)
+    private String resolutionNote;
+
+    @ElementCollection
+    @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
+    @OrderColumn(name = "sequence_number")
+    private List<StatusChange> history = new ArrayList<>();
 
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
@@ -148,26 +162,66 @@ public class Ticket {
     /**
      * Sets the single assignee. Only the first assignment changes the status.
      */
-    public void assignTo(String technicianId, Instant now) {
+    public void assignTo(String technicianId, String actor, Instant now) {
         if (isFinished()) {
             throw new TicketConflictException("Resolved or closed tickets cannot be assigned.");
         }
         this.assigneeId = technicianId;
         if (status == TicketStatus.NEW) {
-            this.status = TicketStatus.ASSIGNED;
+            transition(TicketStatus.ASSIGNED, actor, now, null);
         }
         this.updatedAt = now;
     }
 
-    public void startWork(Instant now) {
-        if (status != TicketStatus.ASSIGNED) {
-            throw new TicketConflictException("Only an assigned ticket can start work.");
+    public void startWork(String actor, Instant now) {
+        if (status != TicketStatus.ASSIGNED && status != TicketStatus.REOPENED) {
+            throw new TicketConflictException("Work requires an assigned or reopened ticket.");
         }
         if (category == null || priority == null) {
             throw new TicketConflictException("Classify the ticket before starting work.");
         }
-        this.status = TicketStatus.IN_PROGRESS;
-        this.updatedAt = now;
+        transition(TicketStatus.IN_PROGRESS, actor, now, null);
+    }
+
+    public void resolve(String note, String actor, Instant now) {
+        if (status != TicketStatus.IN_PROGRESS && status != TicketStatus.REOPENED) {
+            throw new TicketConflictException("Only active or reopened tickets can be resolved.");
+        }
+        String trimmed = requireValidField(note, "resolutionNote", 2000);
+        if (trimmed.length() < 15) {
+            throw new InvalidTicketException("Resolution note must contain at least 15 characters.");
+        }
+        resolutionNote = trimmed;
+        resolvedAt = now;
+        transition(TicketStatus.RESOLVED, actor, now, null);
+    }
+
+    public void close(String actor, boolean supervisor, String reason, Instant now) {
+        if (status != TicketStatus.RESOLVED) {
+            throw new TicketConflictException("Only resolved tickets can be closed.");
+        }
+        transition(TicketStatus.CLOSED, actor, now, supervisor ? requireReason(reason) : null);
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new InvalidTicketException("A reason is required.");
+        }
+        return reason.strip();
+    }
+
+    private void transition(TicketStatus next, String actor, Instant now, String reason) {
+        history.add(new StatusChange(status, next, actor, now, reason));
+        status = next;
+        updatedAt = now;
+    }
+
+    public List<StatusChange> getHistory() {
+        return List.copyOf(history);
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
     }
 
     public boolean isFinished() {

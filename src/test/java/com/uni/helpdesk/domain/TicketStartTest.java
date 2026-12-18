@@ -13,11 +13,11 @@ class TicketStartTest {
 
     @Test
     void startingWorkPreservesClassificationDeadlineAndAssignee() {
-        ticket.assignTo("tech-a", CREATED);
+        ticket.assignTo("tech-a", "tech-a", CREATED);
         ticket.classify(TicketCategory.HARDWARE, TicketPriority.HIGH, CREATED, policy);
         Instant deadline = ticket.getResolutionDeadline();
 
-        ticket.startWork(CREATED.plusSeconds(90));
+        ticket.startWork("tech-a", CREATED.plusSeconds(90));
 
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
         assertThat(ticket.getUpdatedAt()).isEqualTo(CREATED.plusSeconds(90));
@@ -28,7 +28,7 @@ class TicketStartTest {
     @Test
     void classificationAloneDoesNotAllowWork() {
         ticket.classify(TicketCategory.HARDWARE, TicketPriority.HIGH, CREATED, policy);
-        assertThatThrownBy(() -> ticket.startWork(CREATED.plusSeconds(30)))
+        assertThatThrownBy(() -> ticket.startWork("tech-a", CREATED.plusSeconds(30)))
                 .isInstanceOf(TicketConflictException.class);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.NEW);
         assertThat(ticket.getUpdatedAt()).isEqualTo(CREATED);
@@ -36,8 +36,8 @@ class TicketStartTest {
 
     @Test
     void assignmentAloneDoesNotAllowWork() {
-        ticket.assignTo("tech-a", CREATED);
-        assertThatThrownBy(() -> ticket.startWork(CREATED.plusSeconds(30)))
+        ticket.assignTo("tech-a", "tech-a", CREATED);
+        assertThatThrownBy(() -> ticket.startWork("tech-a", CREATED.plusSeconds(30)))
                 .isInstanceOf(TicketConflictException.class);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.ASSIGNED);
         assertThat(ticket.getUpdatedAt()).isEqualTo(CREATED);

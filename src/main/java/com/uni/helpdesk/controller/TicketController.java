@@ -1,5 +1,6 @@
 package com.uni.helpdesk.controller;
 
+import com.uni.helpdesk.domain.StatusChange;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.dto.AssignTicketRequest;
@@ -89,6 +90,32 @@ public class TicketController {
             @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
             @RequestBody StartWorkRequest request) {
         return toResponse(ticketService.startWork(id, request.version(), callerId, callerRole));
+    }
+
+    public record ResolveRequest(Long version, String resolutionNote) {}
+    public record ReasonRequest(Long version, String reason) {}
+
+    @PatchMapping("/{id}/resolve")
+    public TicketResponse resolve(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ResolveRequest request) {
+        return toResponse(ticketService.resolve(id, request.version(), callerId, role, request.resolutionNote()));
+    }
+
+    @PatchMapping("/{id}/close")
+    public TicketResponse close(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ReasonRequest request) {
+        return toResponse(ticketService.close(id, request.version(), callerId, role, request.reason()));
+    }
+
+    @GetMapping("/{id}/history")
+    public List<StatusChange> history(@PathVariable Long id) {
+        return ticketService.history(id);
     }
 
     private TicketResponse toResponse(Ticket ticket) {
