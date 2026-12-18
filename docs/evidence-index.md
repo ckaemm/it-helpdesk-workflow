@@ -30,9 +30,13 @@ Each run returned UP (200), created a NEW ticket (201) and retrieved it (200). O
 
 On 18 December 2026 at `9019560`, `mvn -B -ntp clean verify` passed 140 tests on H2 and then 140 on an isolated PostgreSQL 16.14 cluster. Neither run had failures, errors or skipped tests. The PostgreSQL run used the Spring datasource overrides for URL, username, password and driver with a disposable test database. The test profile creates and drops tables. Never use a shared database for this check.
 
-JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for service and 39/39 for controller. Counts exclude DTOs, configuration and bootstrap code. [TDD-010 and TDD-011](tdd-evidence.md) cover CH-004 and T2. History, holds, resolution, closure and transitions out of REOPENED still need implementation and tests.
+JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for service and 39/39 for controller. Counts exclude DTOs, configuration and bootstrap code. [TDD-010 and TDD-011](tdd-evidence.md) cover CH-004 and T2. The later runs below cover the remaining #8 transitions.
 
-**Assistance for #8.** An AI assistant translated the review and client reply, updated the specifications and drafted tests and Java changes. The changes were checked against the nine answers and exercised on both databases. The earlier 65-hour pause example was replaced by the client's two-hour rule in the requirements. It is not a passing implementation test yet.
+- At `caf7538` all 163 tests passed on both databases. With the packaged JAR on loopback and a disposable PostgreSQL 16.14 database, two simultaneous HTTP resolutions returned 200 and 409. The synthetic ticket had five transitions before closure. The first manual assertion incorrectly counted classification as a transition. The repeated check verified the ordered states ASSIGNED, IN_PROGRESS, ON_HOLD, IN_PROGRESS and RESOLVED. After backdating only the synthetic resolution timestamp by seven days via SQL, the live scheduler added one SYSTEM closure after 58 seconds.
+- At `6ecb70b` the suite also included a concurrent hold versus resolution test. Both databases passed all 164 tests with zero failures, errors or skips. PostgreSQL JaCoCo line counts were 237/239 in domain, 85/87 in service and 44/44 in controller, with the exclusions above. Automated tests invoke the job with a controlled Clock. The separate packaged run verified scheduling.
+- The [TDD record](tdd-evidence.md) includes the three additional Red revisions. T9 and T10 use a seeded REOPENED state. Entry into that state remains #9.
+
+**Assistance for #8.** An AI assistant translated the review and client reply, updated the specifications and drafted tests and Java changes. The changes were checked against the nine answers and exercised on both databases. The earlier 65-hour pause example was replaced by the client's two-hour rule in the requirements. The PostgreSQL integration test verifies two hours of pause credit and a 13:30 Istanbul deadline after resumption.
 
 ## Flow metrics
 

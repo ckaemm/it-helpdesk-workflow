@@ -17,6 +17,9 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-009 | REQ-03 / DEF-005 | Lowering the priority never moves the deadline earlier | `SlaPolicyTest#loweredPriorityNeverMovesTheDeadlineEarlier`, `TicketSlaIntegrationTest#keepsSavedDeadlineWhenRaisedPriorityIsLoweredAgain` | `b4670a2` (`tdd-red-09`) | `f7aba36` | Not needed | Okay Sezer | Cemil Koca (pending) | #19 |
 | TDD-010 | REQ-04 / CH-004 | CLOSED classification returns 409 without changes | TicketClassificationTest, TicketControllerIntegrationTest | `2b500dc` (`tdd-red-10`) | `209162e` | Existing handler reused | Cemil Koca | Pending | Issue #8 |
 | TDD-011 | REQ-05 / REQ-15 | Start classified work (DT-1 T2) | TicketStartTest, TicketStartIntegrationTest | `4a98e46` (`tdd-red-11`) | `aa39168` | `9019560` | Cemil Koca | Pending | Issue #8 |
+| TDD-012 | REQ-05, REQ-14 | Resolve, close and record status changes | TicketLifecycleIntegrationTest | `f8150e0` (`tdd-red-12`) | `08a2596` | `6ecb70b` | Cemil Koca | Pending | Issue #8 |
+| TDD-013 | REQ-10, REQ-12 | Hold and resume across priority changes | TicketLifecycleTest, TicketLifecycleIntegrationTest | `bee5501` (`tdd-red-13`) | `6243cb3` | See notes | Cemil Koca | Pending | Issue #8 |
+| TDD-014 | REQ-11, REQ-14 | Close strictly after the third weekday | WorkingHoursCalendarTest, TicketLifecycleTest, TicketLifecycleIntegrationTest | `0ac0560` (`tdd-red-14`) | `caf7538` | See notes | Cemil Koca | Pending | Issue #8 |
 
 ## Cycle details
 
@@ -280,3 +283,60 @@ Green at `aa39168`, using `mvn -B -ntp clean verify`. The domain enforces the so
 ```
 
 Refactor at `9019560`. Assignment and work start now share staff identity and missing-version checks. The assignment check order is preserved. All 140 tests passed separately on H2 and PostgreSQL 16.14. See [local verification](evidence-index.md#issue-8-local-verification).
+
+### TDD-012 — Resolve, close and record status changes (2026-12-18)
+
+Issue #8, REQ-05, REQ-14. Red at `f8150e0` with `mvn -B -ntp test`. The existing start endpoint rejected REOPENED with 409. History and manual resolution and closure had no endpoints. All seven new HTTP cases failed.
+
+```text
+[ERROR]   TicketLifecycleIntegrationTest.reopenedTicketHasTwoValidPaths:138->tech:74->act:70 Response status expected:<200> but was:<409>
+[ERROR] Tests run: 147, Failures: 7, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+Green at `08a2596` with `mvn -B -ntp clean verify`. Validate actor, note and supervisor reason, allow T9 and T10 and persist ordered changes with the ticket. Reassignment leaves status history alone.
+
+```text
+[INFO] Tests run: 147, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+### TDD-013 — Hold and resume across priority changes (2026-12-18)
+
+Issue #8, REQ-10, REQ-12. Red at `bee5501` with `mvn -B -ntp test`. Empty domain methods compiled but left the deadline unchanged and accepted illegal holds. Five HTTP cases also lacked hold and resume routes.
+
+```text
+[ERROR]   TicketLifecycleTest.resumeCreditsOnlyWorkingTimeAndRepeatingItFails:37
+expected: 2026-12-22T06:30:00Z
+ but was: 2026-12-21T13:30:00Z
+[ERROR] Tests run: 155, Failures: 7, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+Green at `6243cb3` with `mvn -B -ntp clean verify`. Freeze the SLA state, record the reason and settle each segment once. The Friday HIGH to Monday CRITICAL case counts 7,200 seconds. An already breached ticket stays breached. No separate refactor was needed for the time arithmetic because both paths share creditSegment.
+
+```text
+[INFO] Tests run: 155, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+### TDD-014 — Close strictly after the third weekday (2026-12-18)
+
+Issue #8, REQ-11, REQ-14. Red at `0ac0560` with `mvn -B -ntp test`. The calendar scaffold returned the input timestamp. The empty closing methods left expired tickets RESOLVED. Five calendar, one domain and two database cases failed.
+
+```text
+[ERROR]   TicketLifecycleTest.systemClosesOnlyAfterTheCutoffAndOnlyOnce:69
+expected: CLOSED
+ but was: RESOLVED
+[ERROR] Tests run: 163, Failures: 8, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+Green at `caf7538` with `mvn -B -ntp clean verify`. Share the weekday check, preserve Istanbul time and recheck the cutoff inside an individual transaction. The job records SYSTEM once and skips later attempts. The calendar and job operate independently, so no further scheduling refactor was needed.
+
+```text
+[INFO] Tests run: 163, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+**Combined regression and refactor.** At `3af8dc5` a follow-up regression test synchronized a hold and a resolution after both version checks. Only the winner changed the row and history. This additional test passed immediately and is not counted as another Red cycle. At `6ecb70b` request records moved into the DTO package, start and resume shared a version request and the owner check became explicit. All 164 tests passed on each database. See [verification details](evidence-index.md#issue-8-local-verification).

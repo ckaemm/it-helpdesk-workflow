@@ -179,7 +179,7 @@ Attributes used for every requirement:
 | Rationale | Free text statuses and missing explanations make the current list useless. |
 | Priority | Must |
 | Dependencies | REQ-02 |
-| Status | Approved (#8) |
+| Status | In review (#8) |
 | Version | 1.1 |
 | Verification | Unit test for every row of DT-1, integration test |
 | Boundaries and exceptions | Missing or blank required reasons and invalid notes give 400 with no change. A wrong role, or a technician who is not the assignee, gets 403. A transition that is not in DT-1 gets 409. Count note length after trimming. Starting work without classification gives 409. |
@@ -259,7 +259,7 @@ Attributes used for every requirement:
 | Rationale | Waiting for a part or for the user is not the technician's fault. |
 | Priority | Must |
 | Dependencies | REQ-03, REQ-05, REQ-09 |
-| Status | Approved (#8, with the time calculation from #6) |
+| Status | In review (#8, using the calendar from #6) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Split each hold at priority changes and count each segment under REQ-09 using its own priority. Sum each segment once, including across repeated holds. HIGH from Friday 16:30 to Monday 08:30 plus CRITICAL to 09:30 gives 2 hours. Freeze remaining time and SLA state during the hold. Elapsed time alone cannot trigger a breach. Apply CH-007 without crediting an interval twice. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
@@ -275,7 +275,7 @@ Attributes used for every requirement:
 | Rationale | Many users do not confirm the solution. |
 | Priority | Should |
 | Dependencies | REQ-05, REQ-06 |
-| Status | Approved (#8) |
+| Status | In review (#8) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock, integration test |
 | Boundaries and exceptions | For automatic closure and reopening, count the next three weekdays after resolution, keeping the Europe/Istanbul local time. Friday or Saturday at 20:00 gives Wednesday 20:00. A ticket is not automatically closed before or exactly at the cutoff. Reopening after it fails even before the job runs. It is closed at most 10 minutes after it. Running the closing job twice has no extra effect. |
@@ -291,7 +291,7 @@ Attributes used for every requirement:
 | Rationale | The team can react before the deadline is missed. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-09 |
-| Status | Base calculation implemented in #6. Hold behavior approved for #8, dashboard planned in #10 |
+| Status | Base calculation implemented in #6. Hold behavior in review for #8, dashboard planned in #10 |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | During ON_HOLD retain the entry state, including AT_RISK or BREACHED. Outside a hold, 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
@@ -323,7 +323,7 @@ Attributes used for every requirement:
 | Rationale | The unit needs proof when a user says a request was ignored. |
 | Priority | Should |
 | Dependencies | REQ-05 |
-| Status | Approved (#8 for transitions, #9 for reopening) |
+| Status | In review for #8 transitions, reopening pending in #9 |
 | Version | 1.1 |
 | Verification | Integration test |
 | Boundaries and exceptions | History must show hold and supervisor closure reasons. A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |
@@ -339,7 +339,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Implemented for assignment (#5, PR #18), no issue yet for the other changes |
+| Status | Implemented for assignment (#5), in review for #8 transitions. Classification still lacks a client version. |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -421,11 +421,11 @@ Y = yes, N = no, - = not important. The conditions are checked from top to botto
 |---|---|
 | Function | Resolve a ticket |
 | Description | Marks the work as finished and stores how the problem was solved |
-| Inputs | Ticket ID, resolution note, user ID, role |
+| Inputs | Ticket ID, resolution note, version, user ID, role |
 | Source | The assignee or a supervisor, through the REST API |
 | Outputs | The updated ticket, or an error |
 | Destination | Caller and database |
-| Action | 1. Find the ticket (404 if unknown). 2. Check the role and the assignee (403). 3. Check that the status is `IN_PROGRESS` or `REOPENED` (409). 4. Check that the trimmed note has 15–2,000 characters (400). 5. Set the status to `RESOLVED`, store the note and the time from the clock. 6. Add a history entry. |
+| Action | 1. Find the ticket (404 if unknown). 2. Check the role and the assignee (403), then the version (400 if missing, 409 if stale). 3. Check that the status is `IN_PROGRESS` or `REOPENED` (409). 4. Check that the trimmed note has 15–2,000 characters (400). 5. Set the status to `RESOLVED`, store the note and the time from the clock. 6. Add a history entry. |
 | Requires | Clock, ticket repository |
 | Precondition | The ticket has an assignee and is `IN_PROGRESS` or `REOPENED` |
 | Postcondition | The status is `RESOLVED` and the note and the resolution time are stored. After an error nothing is changed |
@@ -542,12 +542,15 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
 | `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | Implemented (PR #18) |
-| `PATCH /api/tickets/{id}/start` with version and caller headers | Start assigned work (#8) | In development |
-| Other status changes and reopening | REQ-05, REQ-06 | Planned, paths are decided in the issues |
+| `PATCH /api/tickets/{id}/start` with version and caller headers | Start assigned or reopened work | In review (#8) |
+| `PATCH /api/tickets/{id}/hold` and `/resume` | Pause with a reason or resume work | In review (#8) |
+| `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | In review (#8) |
+| `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | In review (#8) |
+| Reopen a ticket | REQ-06 | Planned (#9) |
 | `GET /api/dashboard/summary` | Dashboard numbers | Planned (#10) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), planned for the other actions |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), in review for #8 transitions |
 
 ### 8.3 Architecture decisions
 
@@ -584,7 +587,7 @@ The first three interview rounds did not answer these points, so the team propos
 | Error codes | 400/403 and 400/409 (first versions of issues #8 and #9) | 400, 403, 404 and 409 with one meaning each | Needed for clear tests |
 | Classifying a closed ticket | 400 (PR #11) | 409 | Same rule for all state errors |
 
-Issues #5, #6, #8 and #9 already use the new rules. The decisions are recorded in the [change log](change-log.md). The code still returns 400 for classifying a closed ticket. This will be changed with issue #8.
+Issues #5, #6, #8 and #9 already use the new rules. The decisions are recorded in the [change log](change-log.md). Issue #8 changes the classification of a closed ticket from 400 to 409 (CH-004).
 
 ## 11. Planned requirement changes
 
