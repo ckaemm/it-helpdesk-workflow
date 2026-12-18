@@ -5,6 +5,9 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 import com.uni.helpdesk.domain.Ticket;
+import com.uni.helpdesk.domain.TicketCategory;
+import com.uni.helpdesk.domain.TicketPriority;
+import com.uni.helpdesk.domain.TicketStatus;
 import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.service.TicketService;
 import java.time.Clock;
@@ -29,7 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Integration tests for REQ-15: two technicians take the same version of a ticket at the same time.
+ * Integration tests for REQ-15: two callers change the same ticket version concurrently.
  *
  * <p>The service reads the clock after the version check and before saving. The clock of this test
  * makes both requests wait there for each other, so both have passed the check before one is saved.
@@ -52,10 +55,12 @@ class ParallelAssignmentIntegrationTest {
     private long ticketId;
 
     @BeforeEach
-    void createTicketAndPrepareClock() {
+    void createTicket() {
         when(clock.instant()).thenReturn(NOW);
         ticketId = ticketService.createTicket("Projector fault", "No picture in B-104.", "staff-12").getId();
+    }
 
+    private void synchronizeAfterVersionCheck() {
         CyclicBarrier bothPassedTheCheck = new CyclicBarrier(2);
         AtomicInteger calls = new AtomicInteger();
         when(clock.instant()).thenAnswer(invocation -> {
@@ -68,6 +73,7 @@ class ParallelAssignmentIntegrationTest {
 
     @Test
     void savesOnlyOneOfTwoParallelAssignments() throws Exception {
+        synchronizeAfterVersionCheck();
         List<String> results = runInParallel(takeWithService("tech-a"), takeWithService("tech-b"));
 
         assertThat(results).containsOnlyOnce("rejected");
@@ -79,9 +85,46 @@ class ParallelAssignmentIntegrationTest {
 
     @Test
     void answersOneOfTwoParallelRequestsWithConflict() throws Exception {
+        synchronizeAfterVersionCheck();
         List<Integer> statuses = runInParallel(takeWithHttp("tech-a"), takeWithHttp("tech-b"));
 
         assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+    }
+
+    @Test
+    void concurrentHoldAndResolutionRecordOnlyTheWinningTransition() throws Exception {
+        ticketService.assignTicket(ticketId, "tech-a", 0L, "tech-a", UserRole.TECHNICIAN);
+        ticketService.classifyTicket(ticketId, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN);
+        ticketService.startWork(ticketId, 2L, "tech-a", UserRole.TECHNICIAN);
+        synchronizeAfterVersionCheck();
+
+        List<Integer> statuses = runInParallel(
+                () -> mockMvc.perform(patch("/api/tickets/{id}/hold", ticketId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"reason":"Waiting for parts","version":3}
+                                        """)
+                                .header("X-User-Id", "tech-a").header("X-User-Role", "TECHNICIAN"))
+                        .andReturn().getResponse().getStatus(),
+                () -> mockMvc.perform(patch("/api/tickets/{id}/resolve", ticketId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"resolutionNote":"Installed a replacement","version":3}
+                                        """)
+                                .header("X-User-Id", "boss").header("X-User-Role", "SUPERVISOR"))
+                        .andReturn().getResponse().getStatus());
+
+        assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        boolean held = statuses.get(0) == 200;
+        Ticket ticket = ticketService.getTicket(ticketId);
+        assertThat(ticket.getVersion()).isEqualTo(4);
+        assertThat(ticket.getStatus()).isEqualTo(held ? TicketStatus.ON_HOLD : TicketStatus.RESOLVED);
+        assertThat(ticket.getResolvedAt()).isEqualTo(held ? null : NOW);
+        assertThat(ticket.getOnHoldSince()).isEqualTo(held ? NOW : null);
+        var history = ticketService.history(ticketId);
+        assertThat(history).hasSize(3);
+        assertThat(history.get(2).newStatus()).isEqualTo(ticket.getStatus());
+        assertThat(history.get(2).changedBy()).isEqualTo(held ? "tech-a" : "boss");
     }
 
     private Callable<String> takeWithService(String technicianId) {
