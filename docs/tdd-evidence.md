@@ -20,6 +20,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-012 | REQ-05, REQ-14 | Resolve, close and record status changes | TicketLifecycleIntegrationTest | `f8150e0` (`tdd-red-12`) | `08a2596` | `6ecb70b` | Cemil Koca | Pending | Issue #8 |
 | TDD-013 | REQ-10, REQ-12 | Hold and resume across priority changes | TicketLifecycleTest, TicketLifecycleIntegrationTest | `bee5501` (`tdd-red-13`) | `6243cb3` | See notes | Cemil Koca | Pending | Issue #8 |
 | TDD-014 | REQ-11, REQ-14 | Close strictly after the third weekday | WorkingHoursCalendarTest, TicketLifecycleTest, TicketLifecycleIntegrationTest | `0ac0560` (`tdd-red-14`) | `caf7538` | See notes | Cemil Koca | Pending | Issue #8 |
+| TDD-015 | REQ-03, REQ-10 / DEF-006 | Weekend hold and downgrade | HoldPriorityRegressionTest#loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours | `67a8de3` (`tdd-red-15`) | Pending client confirmation | Pending | Cemil Koca | Pending | #20 |
+| TDD-016 | REQ-03, REQ-10 / DEF-007 | Resume without a breach | HoldPriorityRegressionTest#resumingAfterAnOvernightHoldDoesNotCauseABreach | `745eeed` (`tdd-red-16`) | Pending | Pending | Cemil Koca | Pending | #20 |
 
 ## Cycle details
 
@@ -340,3 +342,53 @@ Green at `caf7538` with `mvn -B -ntp clean verify`. Share the weekday check, pre
 ```
 
 **Combined regression and refactor.** At `3af8dc5` a follow-up regression test synchronized a hold and a resolution after both version checks. Only the winner changed the row and history. This additional test passed immediately and is not counted as another Red cycle. At `6ecb70b` request records moved into the DTO package, start and resume shared a version request and the owner check became explicit. All 164 tests passed on each database. See [verification details](evidence-index.md#issue-8-local-verification).
+
+## PR #20 review regressions
+
+Okay Sezer reported both cases on `5da0ab8`. All scenario times use Istanbul time. Maven prints UTC instants.
+
+### TDD-015 — DEF-006
+
+Red at `67a8de3` with `mvn -B -ntp -Dtest=HoldPriorityRegressionTest test`. The proposed HIGH deadline of 22 December 2026 at 09:30 uses two working hours of hold credit. It awaits client confirmation for downgrades both during and after the hold. F18 covers the original intervals but leaves this recalculation open.
+
+```text
+[ERROR] Failures:
+[ERROR]   HoldPriorityRegressionTest.loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours:30
+expected: 2026-12-22T06:30:00Z
+ but was: 2026-12-31T14:30:00Z
+[ERROR]   HoldPriorityRegressionTest.loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours:30
+expected: 2026-12-22T06:30:00Z
+ but was: 2026-12-31T14:30:00Z
+[INFO]
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+```
+
+### TDD-016 — DEF-007
+
+Red at `745eeed` with `mvn -B -ntp test` on H2. The HIGH deadline remained at 21:00. The state was AT_RISK immediately before each resume. F21 rules out an immediate breach caused by waiting. The full run includes the two TDD-015 failures.
+
+```text
+[ERROR] Failures:
+[ERROR]   HoldPriorityRegressionTest.loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours:30
+expected: 2026-12-22T06:30:00Z
+ but was: 2026-12-31T14:30:00Z
+[ERROR]   HoldPriorityRegressionTest.loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours:30
+expected: 2026-12-22T06:30:00Z
+ but was: 2026-12-31T14:30:00Z
+[ERROR]   HoldPriorityRegressionTest.resumingAfterAnOvernightHoldDoesNotCauseABreach:47
+Expecting actual:
+  BREACHED
+not to be equal to:
+  BREACHED
+
+[ERROR]   HoldPriorityRegressionTest.resumingAfterAnOvernightHoldDoesNotCauseABreach:47
+Expecting actual:
+  BREACHED
+not to be equal to:
+  BREACHED
+
+[INFO]
+[ERROR] Tests run: 168, Failures: 4, Errors: 0, Skipped: 0
+```
+
+**Assistance.** An AI assistant drafted the two parameterized tests and recorded the observed failures. The assertions were checked against the review examples and F21. The proposed date remains provisional. No production changes were made in either Red revision.
