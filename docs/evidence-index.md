@@ -28,6 +28,18 @@ Before the fix, the database passed its health check but `docker compose port db
 
 Each run returned UP (200), created a NEW ticket (201) and retrieved it (200). On both C2 runs, an absent role returned 403 and a technician PATCH returned 200. GET and a direct PostgreSQL query both confirmed ticket 1 held HARDWARE and HIGH. These were manual local checks, separate from the 38 passing Maven tests.
 
+### Issue 8 local verification
+
+On 18 December 2026 at `9019560`, `mvn -B -ntp clean verify` passed 140 tests on H2 and then 140 on an isolated PostgreSQL 16.14 cluster. Neither run had failures, errors or skipped tests. The PostgreSQL run used the Spring datasource overrides for URL, username, password and driver with a disposable test database. The test profile creates and drops tables. Never use a shared database for this check.
+
+JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for service and 39/39 for controller. Counts exclude DTOs, configuration and bootstrap code. [TDD-010 and TDD-011](tdd-evidence.md) cover CH-004 and T2. The later runs below cover the remaining #8 transitions.
+
+- At `caf7538` all 163 tests passed on both databases. With the packaged JAR on loopback and a disposable PostgreSQL 16.14 database, two simultaneous HTTP resolutions returned 200 and 409. The synthetic ticket had five transitions before closure. The first manual assertion incorrectly counted classification as a transition. The repeated check verified the ordered states ASSIGNED, IN_PROGRESS, ON_HOLD, IN_PROGRESS and RESOLVED. After backdating only the synthetic resolution timestamp by seven days via SQL, the live scheduler added one SYSTEM closure after 58 seconds.
+- At `6ecb70b` the suite also included a concurrent hold versus resolution test. Both databases passed all 164 tests with zero failures, errors or skips. PostgreSQL JaCoCo line counts were 237/239 in domain, 85/87 in service and 44/44 in controller, with the exclusions above. Automated tests invoke the job with a controlled Clock. The separate packaged run verified scheduling.
+- The [TDD record](tdd-evidence.md) includes the three additional Red revisions. T9 and T10 use a seeded REOPENED state. Entry into that state remains #9.
+
+**Assistance for #8.** An AI assistant translated the review and client reply, updated the specifications and drafted tests and Java changes. The changes were checked against the nine answers and exercised on both databases. The earlier 65-hour pause example was replaced by the client's two-hour rule in the requirements. The PostgreSQL integration test verifies two hours of pause credit and a 13:30 Istanbul deadline after resumption.
+
 ### Review and CI results
 
 | Change | Approved revision and PR check | Merged revision and main check |
@@ -64,6 +76,8 @@ An AI assistant drafted the evidence summaries and shell instructions and checke
 | 2026-12-17 | Independent requirement review | Student from another team (name not published), Okay Sezer | #5 (REQ-02) | Before any code was written. The rules were clear in general, with three open points: (1) the result for an invalid technician ID, (2) whether simultaneous assignment is checked in a unit or an integration test, (3) the result for a missing `X-User-Id`. All three are now answered in the SRS and in #5 | CH-006 |
 | 2026-12-17 | Independent requirement review | Student from another team (name not published), Okay Sezer | #6 (REQ-03, REQ-09, REQ-12) | Before any code was written. The reviewer checked all example dates and found them correct. Three open points: (1) whether the 30 minutes of the at risk rule are working minutes, (2) a ticket raised from High to Critical could be overdue at once, (3) whether public holidays are skipped. (1) and (3) are now written clearly, (2) changed the rule | CH-007 |
 | 2026-12-17 | Client review (written) | Recep Göktuğ Avcı (client representative, role-played), Okay Sezer | Priority change rules (REQ-03) | All three rules accepted, see [elicitation](elicitation.md) round 6 (F15 to F17) | CH-007 |
+| 2026-12-17 (recorded) | Independent requirement review | Anonymous Computer Engineering student from another project team, Cemil Koca | #8 (DT-1, REQ-05, REQ-10, REQ-11 and related rules) | [12 responses and nine client questions](issue-8-independent-review.md). The worked example shows a 63-hour difference in pause credit. See the client response below. | CH-008 to CH-010 |
+| 2026-12-18 | Written client decision | Recep Göktuğ Avcı (simulated client), Cemil Koca | #8 and shared rules for #9 and #10 | [Original reply](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7828175474) and [English record F18–F26](elicitation.md#27-round-7) cover all nine questions. | CH-008 to CH-010 |
 
 ## Releases
 

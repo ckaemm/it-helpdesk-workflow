@@ -1,11 +1,15 @@
 package com.uni.helpdesk.controller;
 
+import com.uni.helpdesk.domain.StatusChange;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.dto.AssignTicketRequest;
 import com.uni.helpdesk.dto.ClassifyTicketRequest;
 import com.uni.helpdesk.dto.CreateTicketRequest;
+import com.uni.helpdesk.dto.ReasonRequest;
+import com.uni.helpdesk.dto.ResolveRequest;
 import com.uni.helpdesk.dto.TicketResponse;
+import com.uni.helpdesk.dto.VersionRequest;
 import com.uni.helpdesk.service.TicketService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -79,6 +83,56 @@ public class TicketController {
                 callerId,
                 callerRole);
         return toResponse(updated);
+    }
+
+    @PatchMapping("/{id}/start")
+    public TicketResponse startWork(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
+            @RequestBody VersionRequest request) {
+        return toResponse(ticketService.startWork(id, request.version(), callerId, callerRole));
+    }
+
+    @PatchMapping("/{id}/hold")
+    public TicketResponse hold(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ReasonRequest request) {
+        return toResponse(ticketService.hold(id, request.version(), callerId, role, request.reason()));
+    }
+
+    @PatchMapping("/{id}/resume")
+    public TicketResponse resume(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody VersionRequest request) {
+        return toResponse(ticketService.resume(id, request.version(), callerId, role));
+    }
+
+    @PatchMapping("/{id}/resolve")
+    public TicketResponse resolve(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ResolveRequest request) {
+        return toResponse(ticketService.resolve(id, request.version(), callerId, role, request.resolutionNote()));
+    }
+
+    @PatchMapping("/{id}/close")
+    public TicketResponse close(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ReasonRequest request) {
+        return toResponse(ticketService.close(id, request.version(), callerId, role, request.reason()));
+    }
+
+    @GetMapping("/{id}/history")
+    public List<StatusChange> history(@PathVariable Long id) {
+        return ticketService.history(id);
     }
 
     private TicketResponse toResponse(Ticket ticket) {

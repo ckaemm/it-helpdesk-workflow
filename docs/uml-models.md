@@ -62,7 +62,7 @@ flowchart LR
 
 Mermaid has no special use case diagram, so the actors are boxes, the use cases are rounded shapes and the large box is the system boundary.
 
-**Rules.** A requester can create, view, confirm and reopen, but cannot classify, assign or resolve (REQ-02, REQ-04, REQ-05). A technician takes tickets only for themselves, while a supervisor can assign a ticket to any technician (REQ-02). Resolving always includes a resolution note (REQ-05). The closing job is an actor because it starts an action without a user (REQ-11).
+**Rules.** A requester can create, view, confirm and reopen, but cannot classify, assign or resolve (REQ-02, REQ-04, REQ-05). A technician takes tickets only for themselves, while a supervisor can assign a ticket to any technician (REQ-02). Resolving always includes a 15–2,000 character resolution note (REQ-05). The closing job is an actor because it starts an action without a user (REQ-11).
 
 The department or lab coordinator is not in the diagram, because this stakeholder does not use the system.
 
@@ -90,15 +90,18 @@ classDiagram
         -Instant reopenedAt
         -Instant onHoldSince
         -Duration pausedTime
+        -Instant segmentStart
+        -SlaState frozenState
         +create(title, description, requesterId, now) Ticket$
         +classify(category, priority, now, slaPolicy)
-        +assignTo(technicianId, now)
-        +startWork(now)
-        +putOnHold(now)
-        +continueWork(now, countedPause)
-        +resolve(note, now)
+        +assignTo(technicianId, actor, now)
+        +startWork(actor, now)
+        +hold(reason, actor, now, policy)
+        +resume(actor, now, policy)
+        +resolve(note, actor, now)
         +reopen(now, calendar)
-        +close(now)
+        +close(actor, supervisor, reason, now)
+        +closeIfExpired(now, calendar)
     }
 
     class StatusChange {
@@ -106,6 +109,7 @@ classDiagram
         -TicketStatus newStatus
         -String changedBy
         -Instant changedAt
+        -String reason
     }
 
     class SlaPolicy {
@@ -117,7 +121,7 @@ classDiagram
 
     class WorkingHoursCalendar {
         +addWorkingTime(start, duration) Instant
-        +addBusinessDays(start, days) Instant
+        +reopeningCutoff(resolvedAt) Instant
         +workingTimeBetween(start, end) Duration
     }
 
@@ -174,20 +178,20 @@ classDiagram
     SlaPolicy --> "1" WorkingHoursCalendar : uses
 ```
 
-**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once. When the priority is raised, the new time counts from the moment of the change. Raising never moves the deadline later and lowering never moves it earlier (REQ-03). The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `continueWork` is used after `ON_HOLD`.
+**Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once. When the priority is raised, the new time counts from the moment of the change. Raising never moves the deadline later and lowering never moves it earlier (REQ-03). The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `resume` is used after `ON_HOLD`.
 
 The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer, so they are not in this domain diagram.
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `firstResponseDeadline`, `addBusinessDays`, the fields `resolutionNote`, `reopenCount`, `firstResponseAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`. The field `resolvedAt` exists, but it is set with issue #8.
+**Remaining work.** T8, `reopenCount` and `reopenedAt` belong to #9. The first response fields and deadline are planned separately. T7 and the planned T8 use the same inclusive reopening cutoff. T9 and T10 accept an already reopened ticket.
 
 **Pause (REQ-10), split between two issues:**
 
 | Issue | Adds |
 |---|---|
 | #6 | `WorkingHoursCalendar` and `SlaPolicy`, with the calculations `workingTimeBetween` and `countedTime`. It knows nothing about pauses |
-| #8 | `onHoldSince`, `pausedTime`, `putOnHold` and `continueWork`. When work continues, the counted pause is added to `pausedTime` and the deadline moves by this time |
+| #8 | `onHoldSince`, `pausedTime`, `hold` and `resume`. Split at priority changes. Count each segment once, preserve risk during the hold and use the accumulated credit on resume |
 
 ## UML-3: Sequence diagram, normal flow
 
@@ -234,31 +238,31 @@ sequenceDiagram
     S->>S: check role, version, no other assignee
     S->>K: instant()
     K-->>S: now
-    S->>D: assignTo(technicianId, now)
+    S->>D: assignTo(technicianId, actor, now)
     D->>D: add history entry
     S->>DB: save(ticket)
     C-->>T: 200 OK, ASSIGNED
 
     Note over T,DB: Work and resolve (REQ-05)
-    T->>C: start work
+    T->>C: start work (version)
     C->>S: startWork(...)
     S->>DB: findById(id)
     DB-->>S: ticket
     S->>S: check assignee
     S->>K: instant()
     K-->>S: now
-    S->>D: startWork(now)
-    D->>D: check status, add history entry
+    S->>D: startWork(actor, now)
+    D->>D: check status and classification, add history entry
     S->>DB: save(ticket)
     C-->>T: 200 OK, IN_PROGRESS
-    T->>C: resolve (note "Lamp replaced")
+    T->>C: resolve (note "Lamp replaced and tested")
     C->>S: resolveTicket(...)
     S->>DB: findById(id)
     DB-->>S: ticket
     S->>S: check assignee
     S->>K: instant()
     K-->>S: now
-    S->>D: resolve(note, now)
+    S->>D: resolve(note, actor, now)
     D->>D: check status and note, add history entry
     S->>DB: save(ticket)
     C-->>T: 200 OK, RESOLVED
@@ -268,7 +272,7 @@ sequenceDiagram
 
 ## UML-4: Sequence diagram, failure flow
 
-This is scenario SC-2 of the SRS. The owner tries to reopen a ticket after the window has ended. The other branches show an unknown ticket (404) and the remaining results of decision table DT-3.
+This models the planned #9 behavior in scenario SC-2 of the SRS. The owner tries to reopen a ticket after the window has ended. The other branches show an unknown ticket (404) and the remaining results of decision table DT-3.
 
 ```mermaid
 sequenceDiagram
@@ -302,7 +306,7 @@ sequenceDiagram
             S-->>C: wrong state
             C-->>R: 409 Conflict
         else status is RESOLVED
-            D->>W: addBusinessDays(resolvedAt, 3)
+            D->>W: reopeningCutoff(resolvedAt)
             W-->>D: end of window
             alt now is after the end of the window
                 D-->>S: window ended
@@ -331,15 +335,15 @@ stateDiagram-v2
     direction TB
     [*] --> NEW : ticket created
     NEW --> ASSIGNED : T1 take or assign
-    ASSIGNED --> IN_PROGRESS : T2 start work
-    IN_PROGRESS --> ON_HOLD : T3 pause
+    ASSIGNED --> IN_PROGRESS : T2 start work [classified]
+    IN_PROGRESS --> ON_HOLD : T3 pause [reason]
     ON_HOLD --> IN_PROGRESS : T4 continue
-    IN_PROGRESS --> RESOLVED : T5 resolve [note is not blank]
-    RESOLVED --> CLOSED : T6 owner or supervisor closes
-    RESOLVED --> CLOSED : T7 window ended
+    IN_PROGRESS --> RESOLVED : T5 resolve [note 15–2000 characters]
+    RESOLVED --> CLOSED : T6 owner confirms or supervisor gives reason
+    RESOLVED --> CLOSED : T7 after cutoff within 10 minutes
     RESOLVED --> REOPENED : T8 reopen [in window, count below 2]
     REOPENED --> IN_PROGRESS : T9 start work
-    REOPENED --> RESOLVED : T10 resolve [note is not blank]
+    REOPENED --> RESOLVED : T10 resolve [note 15–2000 characters]
     CLOSED --> [*]
 ```
 
