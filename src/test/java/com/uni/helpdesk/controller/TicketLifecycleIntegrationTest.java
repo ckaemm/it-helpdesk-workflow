@@ -140,4 +140,81 @@ class TicketLifecycleIntegrationTest {
                 action.equals("start") ? "IN_PROGRESS" : "RESOLVED");
         assertThat(read("/history").at("/2/oldStatus").asText()).isEqualTo("REOPENED");
     }
+
+    @Test
+    void accountsForWeekendBySegmentWithoutCreditingItTwice() throws Exception {
+        var held = tech("hold", "  Waiting for parts  ", 200);
+        assertThat(held.path("status").asText()).isEqualTo("ON_HOLD");
+        assertThat(held.path("onHoldSince").asText()).isEqualTo(NOW.toString());
+        assertThat(read("/history").at("/2/reason").asText()).isEqualTo("Waiting for parts");
+        tech("resolve", NOTE, 409);
+        tech("hold", "again", 409);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T05:30:00Z"));
+        classify(TicketPriority.CRITICAL);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T06:30:00Z"));
+        var resumed = tech("resume", null, 200);
+        assertThat(resumed.path("status").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(resumed.path("onHoldSince").isNull()).isTrue();
+        assertThat(resumed.path("pausedSeconds").asLong()).isEqualTo(7200);
+        // Monday 08:30 + 4 critical hours + the last hour of hold = 13:30 Istanbul.
+        assertThat(read("").path("resolutionDeadline").asText()).isEqualTo("2026-12-21T10:30:00Z");
+        assertThat(read("/history").size()).isEqualTo(4);
+    }
+
+    @Test
+    void invalidHoldsAndResumesDoNotChangeTicketOrHistory() throws Exception {
+        var before = read("");
+        tech("resume", null, 409);
+        tech("hold", null, 400);
+        tech("hold", "   ", 400);
+        act("hold", "other", "TECHNICIAN", "parts", 3, 403);
+        act("hold", "tech", "TECHNICIAN", "parts", 2, 409);
+        assertThat(read("")).isEqualTo(before);
+        assertThat(read("/history").size()).isEqualTo(2);
+        act("hold", "boss", "SUPERVISOR", "parts", 3, 200);
+        act("resume", "other", "TECHNICIAN", null, 4, 403);
+        act("resume", "boss", "SUPERVISOR", null, 4, 200);
+        assertThat(read("").path("resolutionDeadline").asText()).isEqualTo("2026-12-21T13:30:00Z");
+    }
+
+    @Test
+    void atRiskClockFreezesAndMultipleHoldsAccumulateAcrossLunchAndOvernight() throws Exception {
+        // HIGH due Monday 16:30. Hold at 16:10 until Tuesday 12:20.
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T13:10:00Z"));
+        tech("hold", "Access needed", 200);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-22T09:20:00Z"));
+        assertThat(read("").path("slaState").asText()).isEqualTo("AT_RISK");
+        var first = tech("resume", null, 200);
+        assertThat(first.path("pausedSeconds").asLong()).isEqualTo(18600);
+        assertThat(first.path("resolutionDeadline").asText()).isEqualTo("2026-12-22T10:40:00Z");
+        tech("hold", "Second hold", 200);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-22T10:40:00Z"));
+        var second = tech("resume", null, 200);
+        assertThat(second.path("pausedSeconds").asLong()).isEqualTo(19800);
+        assertThat(second.path("resolutionDeadline").asText()).isEqualTo("2026-12-22T11:00:00Z");
+        assertThat(second.path("slaState").asText()).isEqualTo("AT_RISK");
+    }
+
+    @Test
+    void holdsCannotEraseAnExistingBreach() throws Exception {
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T13:30:00Z"));
+        tech("hold", "parts", 200);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-22T13:30:00Z"));
+        classify(TicketPriority.LOW);
+        assertThat(read("").path("slaState").asText()).isEqualTo("BREACHED");
+        var resumed = tech("resume", null, 200);
+        assertThat(resumed.path("resolutionDeadline").asText()).isEqualTo("2026-12-21T13:30:00Z");
+        assertThat(resumed.path("slaState").asText()).isEqualTo("BREACHED");
+    }
+
+    @Test
+    void criticalHoldCrossingWeekendPreservesOnTrackState() throws Exception {
+        classify(TicketPriority.CRITICAL);
+        tech("hold", "Waiting for lab access", 200);
+        when(clock.instant()).thenReturn(Instant.parse("2026-12-21T06:30:00Z"));
+        assertThat(read("").path("slaState").asText()).isEqualTo("ON_TRACK");
+        var resumed = tech("resume", null, 200);
+        assertThat(resumed.path("pausedSeconds").asLong()).isEqualTo(65 * 3600);
+        assertThat(resumed.path("resolutionDeadline").asText()).isEqualTo("2026-12-21T10:30:00Z");
+    }
 }

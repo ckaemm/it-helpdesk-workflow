@@ -183,6 +183,11 @@ public class Ticket {
         transition(TicketStatus.IN_PROGRESS, actor, now, null);
     }
 
+    // Compile-only stubs for T3 and T4.
+    public void hold(String reason, String actor, Instant now, SlaPolicy policy) {}
+
+    public void resume(String actor, Instant now, SlaPolicy policy) {}
+
     public void resolve(String note, String actor, Instant now) {
         if (status != TicketStatus.IN_PROGRESS && status != TicketStatus.REOPENED) {
             throw new TicketConflictException("Only active or reopened tickets can be resolved.");
