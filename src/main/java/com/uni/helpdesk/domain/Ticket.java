@@ -13,6 +13,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +69,12 @@ public class Ticket {
     private Instant resolutionDeadline;
 
     private Instant resolvedAt;
+    private Instant onHoldSince;
+    private Instant segmentStart;
+    private Duration pausedTime;
+
+    @Enumerated(EnumType.STRING)
+    private SlaState frozenState;
 
     @Column(length = 2000)
     private String resolutionNote;
@@ -143,6 +150,9 @@ public class Ticket {
         if (now == null) {
             throw new InvalidTicketException("Update timestamp must not be null.");
         }
+        if (status == TicketStatus.ON_HOLD && this.priority != priority) {
+            creditSegment(now, slaPolicy);
+        }
         this.resolutionDeadline = slaPolicy.deadlineAfterClassification(this, priority, now);
         if (firstClassifiedAt == null) {
             this.firstClassifiedAt = now;
@@ -183,10 +193,50 @@ public class Ticket {
         transition(TicketStatus.IN_PROGRESS, actor, now, null);
     }
 
-    // Compile-only stubs for T3 and T4.
-    public void hold(String reason, String actor, Instant now, SlaPolicy policy) {}
+    public void hold(String reason, String actor, Instant now, SlaPolicy policy) {
+        if (status != TicketStatus.IN_PROGRESS) {
+            throw new TicketConflictException("Only work in progress can be put on hold.");
+        }
+        String explanation = requireReason(reason);
+        frozenState = policy.stateOf(this, now);
+        onHoldSince = now;
+        segmentStart = now;
+        transition(TicketStatus.ON_HOLD, actor, now, explanation);
+    }
 
-    public void resume(String actor, Instant now, SlaPolicy policy) {}
+    public void resume(String actor, Instant now, SlaPolicy policy) {
+        if (status != TicketStatus.ON_HOLD) {
+            throw new TicketConflictException("Only work on hold can be resumed.");
+        }
+        creditSegment(now, policy);
+        onHoldSince = null;
+        segmentStart = null;
+        frozenState = null;
+        transition(TicketStatus.IN_PROGRESS, actor, now, null);
+    }
+
+    // Settle the old priority before CH-007 recalculates the deadline.
+    // Only the remaining segment is still owed when work resumes.
+    private void creditSegment(Instant now, SlaPolicy policy) {
+        Duration credit = policy.countedTime(priority, segmentStart, now);
+        pausedTime = getPausedTime().plus(credit);
+        if (frozenState != SlaState.BREACHED) {
+            resolutionDeadline = policy.addTime(priority, resolutionDeadline, credit);
+        }
+        segmentStart = now;
+    }
+
+    public Instant getOnHoldSince() {
+        return onHoldSince;
+    }
+
+    public Duration getPausedTime() {
+        return pausedTime == null ? Duration.ZERO : pausedTime;
+    }
+
+    public SlaState getFrozenState() {
+        return frozenState;
+    }
 
     public void resolve(String note, String actor, Instant now) {
         if (status != TicketStatus.IN_PROGRESS && status != TicketStatus.REOPENED) {

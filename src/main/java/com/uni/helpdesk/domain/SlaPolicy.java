@@ -31,7 +31,8 @@ public class SlaPolicy {
         }
         if (change < 0) {
             // Lowered: never earlier than the current deadline.
-            Instant fromStart = resolutionDeadline(newPriority, ticket.getFirstClassifiedAt());
+            Instant fromStart = addTime(newPriority, ticket.getFirstClassifiedAt(),
+                    resolutionTarget(newPriority).plus(ticket.getPausedTime()));
             return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
         }
         // Raised: never later than the current deadline.
@@ -56,6 +57,9 @@ public class SlaPolicy {
         if (deadline == null) {
             return null;
         }
+        if (ticket.getStatus() == TicketStatus.ON_HOLD) {
+            return ticket.getFrozenState();
+        }
         if (ticket.isFinished()) {
             return ticket.getResolvedAt().isBefore(deadline) ? SlaState.ON_TRACK : SlaState.BREACHED;
         }
@@ -67,7 +71,13 @@ public class SlaPolicy {
     }
 
     private Instant resolutionDeadline(TicketPriority priority, Instant start) {
-        Duration target = resolutionTarget(priority);
+        return addTime(priority, start, resolutionTarget(priority));
+    }
+
+    Instant addTime(TicketPriority priority, Instant start, Duration target) {
+        if (target.isZero()) {
+            return start;
+        }
         return priority == TicketPriority.CRITICAL
                 ? start.plus(target)
                 : calendar.addWorkingTime(start, target);

@@ -25,7 +25,9 @@ public record TicketResponse(
         Instant resolutionDeadline,
         SlaState slaState,
         String resolutionNote,
-        Instant resolvedAt) {
+        Instant resolvedAt,
+        Instant onHoldSince,
+        long pausedSeconds) {
 
     public static TicketResponse from(Ticket ticket, SlaState slaState) {
         return new TicketResponse(
@@ -43,6 +45,8 @@ public record TicketResponse(
                 ticket.getResolutionDeadline(),
                 slaState,
                 ticket.getResolutionNote(),
-                ticket.getResolvedAt());
+                ticket.getResolvedAt(),
+                ticket.getOnHoldSince(),
+                ticket.getPausedTime().toSeconds());
     }
 }

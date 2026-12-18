@@ -76,6 +76,18 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
+    public Ticket hold(Long id, Long version, String callerId, UserRole role, String reason) {
+        Ticket ticket = workTicket(id, version, callerId, role);
+        ticket.hold(reason, callerId.trim(), clock.instant(), slaPolicy);
+        return ticketRepository.save(ticket);
+    }
+
+    public Ticket resume(Long id, Long version, String callerId, UserRole role) {
+        Ticket ticket = workTicket(id, version, callerId, role);
+        ticket.resume(callerId.trim(), clock.instant(), slaPolicy);
+        return ticketRepository.save(ticket);
+    }
+
     public Ticket resolve(Long id, Long version, String callerId, UserRole role, String note) {
         Ticket ticket = workTicket(id, version, callerId, role);
         ticket.resolve(note, callerId.trim(), clock.instant());

@@ -95,6 +95,24 @@ public class TicketController {
     public record ResolveRequest(Long version, String resolutionNote) {}
     public record ReasonRequest(Long version, String reason) {}
 
+    @PatchMapping("/{id}/hold")
+    public TicketResponse hold(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody ReasonRequest request) {
+        return toResponse(ticketService.hold(id, request.version(), callerId, role, request.reason()));
+    }
+
+    @PatchMapping("/{id}/resume")
+    public TicketResponse resume(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody StartWorkRequest request) {
+        return toResponse(ticketService.resume(id, request.version(), callerId, role));
+    }
+
     @PatchMapping("/{id}/resolve")
     public TicketResponse resolve(
             @PathVariable Long id,
