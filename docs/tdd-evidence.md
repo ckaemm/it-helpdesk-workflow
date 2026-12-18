@@ -15,6 +15,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-007 | REQ-09 | Working hours calendar | `WorkingHoursCalendarTest` | `9a50855` (`tdd-red-07`) | `6c5f0dd` | `d89a0d3` | Okay Sezer | Cemil Koca (changes requested) | #19 |
 | TDD-008 | REQ-03, REQ-09, REQ-12 | Resolution deadline, priority change, breach and at risk state | `SlaPolicyTest`, `TicketSlaIntegrationTest` | `b803ee8` (`tdd-red-08`) | `6d751b2` | `183207b` | Okay Sezer | Cemil Koca (changes requested) | #19 |
 | TDD-009 | REQ-03 / DEF-005 | Lowering the priority never moves the deadline earlier | `SlaPolicyTest#loweredPriorityNeverMovesTheDeadlineEarlier`, `TicketSlaIntegrationTest#keepsSavedDeadlineWhenRaisedPriorityIsLoweredAgain` | `b4670a2` (`tdd-red-09`) | `f7aba36` | Not needed | Okay Sezer | Cemil Koca (pending) | #19 |
+| TDD-010 | REQ-04 / CH-004 | CLOSED classification returns 409 without changes | TicketClassificationTest, TicketControllerIntegrationTest | `2b500dc` (`tdd-red-10`) | `209162e` | Existing handler reused | Cemil Koca | Pending | Issue #8 |
+| TDD-011 | REQ-05 / REQ-15 | Start classified work (DT-1 T2) | TicketStartTest, TicketStartIntegrationTest | `4a98e46` (`tdd-red-11`) | `aa39168` | `9019560` | Cemil Koca | Pending | Issue #8 |
 
 ## Cycle details
 
@@ -236,3 +238,45 @@ REQ-03, issue #6, PR #19, DEF-005. Cemil Koca found this case in the review. The
   ```
 
 - **Refactor.** Not needed, the fix is two lines in one method.
+
+### TDD-010 — Closed ticket classification (2026-12-18)
+
+Issue #8, REQ-04, CH-004. PR #11 treated classification of a closed ticket as invalid input (400). The approved change treats this as a state conflict (409). In `TicketClassificationTest.rejectsReclassificationOfClosedTicketWithoutChanges`, the old expectation of InvalidTicketException was replaced with TicketConflictException. The assertions that no fields change and no save occurs remain in place.
+
+Red at `2b500dc`, using `mvn -B -ntp test`. A new MockMvc test seeded a CLOSED row and exercised the existing endpoint. Both the exception and HTTP mapping were wrong for the revised criterion.
+
+```text
+[ERROR]   TicketControllerIntegrationTest.rejectsClosedTicketClassificationWithConflict:209 Status expected:<409> but was:<400>
+  com.uni.helpdesk.domain.InvalidTicketException: Closed tickets cannot be reclassified.
+[ERROR] Tests run: 125, Failures: 2, Errors: 0, Skipped: 0
+```
+
+Green at `209162e`, using `mvn -B -ntp clean verify`. Only the exception type changed. The existing conflict handler already supplies 409 and TICKET_CONFLICT, so no additional refactor was necessary.
+
+```text
+[INFO] Tests run: 125, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+### TDD-011 — Start assigned work (2026-12-18)
+
+Issue #8, REQ-05, REQ-15, F24. Assignment can precede classification. An assignee or supervisor may start classified work once with the current version. The transition must retain the assignee and deadline, set updatedAt from Clock and reject unauthorized callers and invalid versions without mutation.
+
+Red at `4a98e46`, using `mvn -B -ntp test`. The empty domain method allowed compilation but did not change or validate state. Three domain cases and twelve HTTP cases failed because T2 and the endpoint were missing.
+
+```text
+[ERROR]   TicketStartIntegrationTest.startsClassifiedWorkOnlyOnce:82 Status expected:<200> but was:<404>
+[ERROR]   TicketStartTest.startingWorkPreservesClassificationDeadlineAndAssignee:22
+expected: IN_PROGRESS
+ but was: ASSIGNED
+[ERROR] Tests run: 140, Failures: 15, Errors: 0, Skipped: 0
+```
+
+Green at `aa39168`, using `mvn -B -ntp clean verify`. The domain enforces the source state and classification. The transactional service checks identity, role, assignee and version. The tests read back the saved ticket and compare responses after rejected attempts.
+
+```text
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+Refactor at `9019560`. Assignment and work start now share staff identity and missing-version checks. The assignment check order is preserved. All 140 tests passed separately on H2 and PostgreSQL 16.14. See [local verification](evidence-index.md#issue-8-local-verification).

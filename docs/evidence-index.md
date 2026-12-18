@@ -26,6 +26,14 @@ Before the fix, the database passed its health check but `docker compose port db
 
 Each run returned UP (200), created a NEW ticket (201) and retrieved it (200). On both C2 runs, an absent role returned 403 and a technician PATCH returned 200. GET and a direct PostgreSQL query both confirmed ticket 1 held HARDWARE and HIGH. These were manual local checks, separate from the 38 passing Maven tests.
 
+### Issue 8 local verification
+
+On 18 December 2026 at `9019560`, `mvn -B -ntp clean verify` passed 140 tests on H2 and then 140 on an isolated PostgreSQL 16.14 cluster. Neither run had failures, errors or skipped tests. The PostgreSQL run used the Spring datasource overrides for URL, username, password and driver with a disposable test database. The test profile creates and drops tables. Never use a shared database for this check.
+
+JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for service and 39/39 for controller. Counts exclude DTOs, configuration and bootstrap code. [TDD-010 and TDD-011](tdd-evidence.md) cover CH-004 and T2. History, holds, resolution, closure and transitions out of REOPENED still need implementation and tests.
+
+**Assistance for #8.** An AI assistant translated the review and client reply, updated the specifications and drafted tests and Java changes. The changes were checked against the nine answers and exercised on both databases. The earlier 65-hour pause example was replaced by the client's two-hour rule in the requirements. It is not a passing implementation test yet.
+
 ## Flow metrics
 
 | Week (start date) | Throughput (items Done) | Avg. cycle time (days) | Max item age (days) | WIP breaches | Notes |

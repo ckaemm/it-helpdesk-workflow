@@ -96,6 +96,21 @@ curl -i -X PATCH -H 'Content-Type: application/json' -H 'X-User-Role: TECHNICIAN
   'http://localhost:8080/api/tickets/<id>/classify'
 ```
 
+To start work on this classified ticket, use the current integer version from each response. Replace the example ID and versions if they differ. The assigned technician or a supervisor can start work. Assignment may precede classification, but starting an unclassified ticket returns 409.
+
+```bash
+ticket_url=http://localhost:8080/api/tickets/1
+curl -i -X PATCH "$ticket_url/assign" -H 'Content-Type: application/json' \
+  -H 'X-User-Id: tech-a' -H 'X-User-Role: TECHNICIAN' \
+  -d '{"technicianId":"tech-a","version":1}'
+# Expect ASSIGNED. Use the returned version for the next request.
+curl -i -X PATCH "$ticket_url/start" -H 'Content-Type: application/json' \
+  -H 'X-User-Id: tech-a' -H 'X-User-Role: TECHNICIAN' \
+  -d '{"version":2}'
+# Expect 200 and IN_PROGRESS. Check that the resolution deadline is unchanged.
+curl -i "$ticket_url"
+```
+
 Stop the local Maven process with Ctrl+C if running. Use `docker compose down` to remove containers and retain the database volume.
 
 ## Documentation

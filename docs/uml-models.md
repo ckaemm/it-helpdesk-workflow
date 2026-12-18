@@ -181,7 +181,7 @@ The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer,
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Not in the code yet:** `StatusChange`, `firstResponseDeadline`, `addBusinessDays`, the fields `resolutionNote`, `reopenCount`, `firstResponseAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and all `Ticket` methods except `create`, `classify` and `assignTo`. The field `resolvedAt` exists, but it is set with issue #8.
+**Not in the code yet:** `StatusChange`, `firstResponseDeadline`, `addBusinessDays`, the fields `resolutionNote`, `reopenCount`, `firstResponseAt`, `reopenedAt`, `onHoldSince` and `pausedTime`, and the remaining transition methods. The #8 branch implements `startWork` for T2 only. T9, resolution timestamps and history are pending.
 
 **Pause (REQ-10), split between two issues:**
 

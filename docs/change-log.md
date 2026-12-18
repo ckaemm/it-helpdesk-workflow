@@ -24,5 +24,5 @@ See [round 7](elicitation.md#27-round-7) for the source of CH-008 through CH-010
 
 - The client representative is role-played by a team member, see [elicitation.md](elicitation.md).
 - CH-001 to CH-003 change the first requirements in the [proposal](proposal.md) and the first versions of the issues. No code existed for these rules, so no tests had to change.
-- CH-004 needs a changed test and a regression run, because PR #11 already returns 400.
+- CH-004 changes the 400 response from PR #11 to 409. [TDD-010](tdd-evidence.md#tdd-010--closed-ticket-classification-2026-12-18) records the replaced assertion, failure and branch regression run. Integration into main is pending.
 - The escalation policy and the automatic priority are planned changes (SRS section 11). They get their own entries when the work starts.
