@@ -54,11 +54,9 @@ public class TicketService {
     public Ticket assignTicket(
             Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
         Ticket ticket = getTicket(id);
-        requireAssignPermission(callerId, callerRole);
+        requireStaffIdentity(callerId, callerRole, "assign tickets");
         String newAssigneeId = Ticket.requireValidAssigneeId(technicianId);
-        if (expectedVersion == null) {
-            throw new InvalidTicketException("Ticket version is required.");
-        }
+        requireVersion(expectedVersion);
         boolean isTechnician = callerRole == UserRole.TECHNICIAN;
         if (isTechnician && !newAssigneeId.equals(callerId.trim())) {
             throw new UnauthorizedRoleException("Technicians can assign tickets only to themselves.");
@@ -73,26 +71,28 @@ public class TicketService {
 
     public Ticket startWork(Long id, Long expectedVersion, String callerId, UserRole callerRole) {
         Ticket ticket = getTicket(id);
-        if (callerRole == null || !callerRole.canManageTickets() || callerId == null || callerId.isBlank()) {
-            throw new UnauthorizedRoleException("Starting work requires a technician or supervisor with a user ID.");
-        }
+        requireStaffIdentity(callerId, callerRole, "start work");
         if (callerRole == UserRole.TECHNICIAN && !callerId.trim().equals(ticket.getAssigneeId())) {
             throw new UnauthorizedRoleException("Only the assignee or a supervisor can start work.");
         }
-        if (expectedVersion == null) {
-            throw new InvalidTicketException("Ticket version is required.");
-        }
+        requireVersion(expectedVersion);
         requireCurrentVersion(ticket, expectedVersion);
         ticket.startWork(clock.instant());
         return ticketRepository.save(ticket);
     }
 
-    private static void requireAssignPermission(String callerId, UserRole callerRole) {
+    private static void requireStaffIdentity(String callerId, UserRole callerRole, String action) {
         if (callerRole == null || !callerRole.canManageTickets()) {
-            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
+            throw new UnauthorizedRoleException("Only technicians or supervisors can " + action + ".");
         }
         if (callerId == null || callerId.isBlank()) {
-            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
+            throw new UnauthorizedRoleException("The user ID of the caller is required to " + action + ".");
+        }
+    }
+
+    private static void requireVersion(Long expectedVersion) {
+        if (expectedVersion == null) {
+            throw new InvalidTicketException("Ticket version is required.");
         }
     }
 
