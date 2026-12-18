@@ -200,7 +200,7 @@ class TicketControllerIntegrationTest {
     @Test
     void rejectsClosedTicketClassificationWithConflict(@Autowired JdbcTemplate db) throws Exception {
         long id = createSampleTicket("Resolved VPN problem", "staff-8");
-        // Seed CLOSED until the lifecycle endpoint is available.
+        // Isolate the classification endpoint from the rest of the lifecycle.
         db.update("update tickets set status = 'CLOSED' where id = ?", id);
 
         mockMvc.perform(classificationRequest(id, """

@@ -97,8 +97,9 @@ public class TicketService {
     public Ticket close(Long id, Long version, String callerId, UserRole role, String reason) {
         Ticket ticket = getTicket(id);
         boolean supervisor = role == UserRole.SUPERVISOR;
-        if (callerId == null || callerId.isBlank()
-                || !(supervisor || (role == UserRole.REQUESTER && ticket.getRequesterId().equals(callerId.trim())))) {
+        boolean owner = role == UserRole.REQUESTER && callerId != null
+                && ticket.getRequesterId().equals(callerId.trim());
+        if (callerId == null || callerId.isBlank() || (!supervisor && !owner)) {
             throw new UnauthorizedRoleException("Only the owner or a supervisor can close a ticket.");
         }
         requireVersion(version);

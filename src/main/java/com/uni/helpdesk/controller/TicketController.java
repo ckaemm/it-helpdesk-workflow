@@ -6,8 +6,10 @@ import com.uni.helpdesk.domain.UserRole;
 import com.uni.helpdesk.dto.AssignTicketRequest;
 import com.uni.helpdesk.dto.ClassifyTicketRequest;
 import com.uni.helpdesk.dto.CreateTicketRequest;
-import com.uni.helpdesk.dto.StartWorkRequest;
+import com.uni.helpdesk.dto.ReasonRequest;
+import com.uni.helpdesk.dto.ResolveRequest;
 import com.uni.helpdesk.dto.TicketResponse;
+import com.uni.helpdesk.dto.VersionRequest;
 import com.uni.helpdesk.service.TicketService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -88,12 +90,9 @@ public class TicketController {
             @PathVariable Long id,
             @RequestHeader(value = "X-User-Id", required = false) String callerId,
             @RequestHeader(value = "X-User-Role", required = false) UserRole callerRole,
-            @RequestBody StartWorkRequest request) {
+            @RequestBody VersionRequest request) {
         return toResponse(ticketService.startWork(id, request.version(), callerId, callerRole));
     }
-
-    public record ResolveRequest(Long version, String resolutionNote) {}
-    public record ReasonRequest(Long version, String reason) {}
 
     @PatchMapping("/{id}/hold")
     public TicketResponse hold(
@@ -109,7 +108,7 @@ public class TicketController {
             @PathVariable Long id,
             @RequestHeader(value = "X-User-Id", required = false) String callerId,
             @RequestHeader(value = "X-User-Role", required = false) UserRole role,
-            @RequestBody StartWorkRequest request) {
+            @RequestBody VersionRequest request) {
         return toResponse(ticketService.resume(id, request.version(), callerId, role));
     }
 

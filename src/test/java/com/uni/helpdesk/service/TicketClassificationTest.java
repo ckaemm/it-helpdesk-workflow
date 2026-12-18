@@ -102,7 +102,7 @@ class TicketClassificationTest {
     void rejectsReclassificationOfClosedTicketWithoutChanges() {
         Instant firstClassification = CREATED_AT.plusSeconds(60);
         existingTicket.classify(TicketCategory.NETWORK, TicketPriority.LOW, firstClassification, SLA_POLICY);
-        // C4 will provide the domain transition to CLOSED.
+        // Isolate the CLOSED classification guard.
         ReflectionTestUtils.setField(existingTicket, "status", TicketStatus.CLOSED);
 
         assertThatThrownBy(() -> ticketService.classifyTicket(

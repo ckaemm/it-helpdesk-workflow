@@ -179,8 +179,9 @@ public class Ticket {
         this.assigneeId = technicianId;
         if (status == TicketStatus.NEW) {
             transition(TicketStatus.ASSIGNED, actor, now, null);
+        } else {
+            this.updatedAt = now;
         }
-        this.updatedAt = now;
     }
 
     public void startWork(String actor, Instant now) {
