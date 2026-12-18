@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketPriority;
 import com.uni.helpdesk.domain.UserRole;
+import com.uni.helpdesk.service.ClosingJob;
 import com.uni.helpdesk.service.TicketService;
 import java.time.Clock;
 import java.time.Instant;
@@ -32,6 +33,7 @@ class TicketLifecycleIntegrationTest {
     private static final String NOTE = "Replaced the lamp and verified output";
     private static final Instant NOW = Instant.parse("2026-12-18T13:30:00Z");
 
+    @Autowired private ClosingJob closingJob;
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper mapper;
     @Autowired private TicketService service;
@@ -216,5 +218,29 @@ class TicketLifecycleIntegrationTest {
         var resumed = tech("resume", null, 200);
         assertThat(resumed.path("pausedSeconds").asLong()).isEqualTo(65 * 3600);
         assertThat(resumed.path("resolutionDeadline").asText()).isEqualTo("2026-12-21T10:30:00Z");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-12-18T17:00:00Z", "2026-12-19T17:00:00Z"})
+    void jobHonorsIstanbulCutoffAndDoesNotDuplicateHistory(String resolution) throws Exception {
+        when(clock.instant()).thenReturn(Instant.parse(resolution));
+        tech("resolve", NOTE, 200);
+        var resolved = read("");
+        Instant deadline = Instant.parse("2026-12-23T17:00:00Z");
+        for (int offset : new int[] {-1, 0}) {
+            when(clock.instant()).thenReturn(deadline.plusSeconds(offset));
+            closingJob.closeExpiredTickets();
+            assertThat(read("")).isEqualTo(resolved);
+        }
+        when(clock.instant()).thenReturn(deadline.plusSeconds(1));
+        closingJob.closeExpiredTickets();
+        var closed = read("");
+        assertThat(closed.path("status").asText()).isEqualTo("CLOSED");
+        assertThat(closed.path("resolvedAt")).isEqualTo(resolved.path("resolvedAt"));
+        assertThat(closed.path("version").asLong()).isEqualTo(5);
+        closingJob.closeExpiredTickets();
+        assertThat(read("")).isEqualTo(closed);
+        assertThat(read("/history").size()).isEqualTo(4);
+        assertThat(read("/history").at("/3/changedBy").asText()).isEqualTo("SYSTEM");
     }
 }

@@ -55,4 +55,20 @@ class TicketLifecycleTest {
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.CLOSED);
         assertThatThrownBy(() -> ticket.getHistory().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
+
+    @Test
+    void systemClosesOnlyAfterTheCutoffAndOnlyOnce() {
+        var calendar = new WorkingHoursCalendar();
+        ticket.startWork("tech", NOW);
+        ticket.resolve("Replaced the lamp", "tech", NOW);
+        Instant cutoff = Instant.parse("2026-12-23T13:30:00Z");
+        ticket.closeIfExpired(cutoff, calendar);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.RESOLVED);
+        ticket.closeIfExpired(cutoff.plusSeconds(1), calendar);
+        ticket.closeIfExpired(cutoff.plusSeconds(60), calendar);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.CLOSED);
+        assertThat(ticket.getHistory()).hasSize(4);
+        assertThat(ticket.getHistory().get(3).changedBy()).isEqualTo("SYSTEM");
+        assertThat(ticket.getUpdatedAt()).isEqualTo(cutoff.plusSeconds(1));
+    }
 }

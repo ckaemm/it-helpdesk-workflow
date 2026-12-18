@@ -52,6 +52,10 @@ public class WorkingHoursCalendar {
         return total;
     }
 
+    public Instant reopeningCutoff(Instant resolvedAt) {
+        return resolvedAt;
+    }
+
     private static List<Interval> workingIntervalsOf(LocalDate day) {
         if (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return List.of();

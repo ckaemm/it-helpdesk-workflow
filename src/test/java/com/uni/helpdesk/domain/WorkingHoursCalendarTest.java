@@ -65,4 +65,16 @@ class WorkingHoursCalendarTest {
     private static Instant istanbul(LocalDateTime localTime) {
         return localTime.atZone(ISTANBUL).toInstant();
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-12-17T10:00, 2026-12-22T10:00",
+        "2026-12-18T20:00, 2026-12-23T20:00",
+        "2026-12-19T20:00, 2026-12-23T20:00",
+        "2026-12-21T00:15, 2026-12-24T00:15",
+        "2026-12-30T12:35, 2027-01-04T12:35"
+    })
+    void reopeningUsesLocalWeekdaysEvenOutsideWorkingHours(LocalDateTime start, LocalDateTime cutoff) {
+        assertThat(calendar.reopeningCutoff(istanbul(start))).isEqualTo(istanbul(cutoff));
+    }
 }

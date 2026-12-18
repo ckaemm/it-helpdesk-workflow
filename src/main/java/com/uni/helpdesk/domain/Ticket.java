@@ -279,6 +279,8 @@ public class Ticket {
         return resolutionNote;
     }
 
+    public void closeIfExpired(Instant now, WorkingHoursCalendar calendar) {}
+
     public boolean isFinished() {
         return status == TicketStatus.RESOLVED || status == TicketStatus.CLOSED;
     }
