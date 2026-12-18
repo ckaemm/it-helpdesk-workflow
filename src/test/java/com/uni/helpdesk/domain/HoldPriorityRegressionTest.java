@@ -30,6 +30,23 @@ class HoldPriorityRegressionTest {
         assertThat(ticket.getResolutionDeadline()).isEqualTo(istanbul("2026-12-22T09:30"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-12-22T08:00", "2026-12-22T09:30"})
+    void resumingAfterAnOvernightHoldDoesNotCauseABreach(String resumeTime) {
+        Ticket ticket = workingTicket(TicketPriority.LOW, istanbul("2026-12-21T08:30"));
+        classify(ticket, TicketPriority.CRITICAL, istanbul("2026-12-21T17:00"));
+        Instant hold = istanbul("2026-12-21T18:00");
+        classify(ticket, TicketPriority.HIGH, hold);
+        assertThat(ticket.getResolutionDeadline()).isEqualTo(istanbul("2026-12-21T21:00"));
+        assertThat(policy.stateOf(ticket, hold)).isEqualTo(SlaState.AT_RISK);
+
+        ticket.hold("Parts", "tech", hold, policy);
+        Instant resume = istanbul(resumeTime);
+        assertThat(policy.stateOf(ticket, resume)).isEqualTo(SlaState.AT_RISK);
+        ticket.resume("tech", resume, policy);
+        assertThat(policy.stateOf(ticket, resume)).isNotEqualTo(SlaState.BREACHED);
+    }
+
     private Ticket workingTicket(TicketPriority priority, Instant start) {
         Ticket ticket = Ticket.create("Lamp fault", "No picture", "owner", start);
         ticket.assignTo("tech", "boss", start);
