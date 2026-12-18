@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -194,6 +195,26 @@ class TicketControllerIntegrationTest {
                         .header("X-User-Role", "ADMIN"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void rejectsClosedTicketClassificationWithConflict(@Autowired JdbcTemplate db) throws Exception {
+        long id = createSampleTicket("Resolved VPN problem", "staff-8");
+        // Seed CLOSED until the lifecycle endpoint is available.
+        db.update("update tickets set status = 'CLOSED' where id = ?", id);
+
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "NETWORK", "priority": "HIGH"}
+                        """).header("X-User-Role", "SUPERVISOR"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("TICKET_CONFLICT"));
+
+        mockMvc.perform(get("/api/tickets/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CLOSED"))
+                .andExpect(jsonPath("$.category").value(nullValue()))
+                .andExpect(jsonPath("$.priority").value(nullValue()))
+                .andExpect(jsonPath("$.version").value(0));
     }
 
     @Test

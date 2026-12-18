@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.Ticket;
+import com.uni.helpdesk.domain.TicketConflictException;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
@@ -106,7 +107,7 @@ class TicketClassificationTest {
 
         assertThatThrownBy(() -> ticketService.classifyTicket(
                 1L, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN))
-                .isInstanceOf(InvalidTicketException.class)
+                .isInstanceOf(TicketConflictException.class)
                 .hasMessageContaining("Closed");
 
         assertThat(existingTicket.getStatus()).isEqualTo(TicketStatus.CLOSED);
