@@ -10,6 +10,8 @@ Central index of process and delivery evidence for assessment.
 | EV-002 | 2026-12-16 | CI run | Successful PR build before review fixes. | [Run 49818543310](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49818543310) | #11, `c927d27` | Cemil Koca |
 | EV-003 | 2026-12-16 | Coverage report | Local verification at `96916e3` with 38 passing tests. JaCoCo line coverage for service 14/14, controller 29/29 and domain 72/74. | Run `mvn -B -ntp clean verify` at this revision and open `target/site/jacoco/index.html`. See [test evidence](tdd-evidence.md). | #4, #11, TDD-003 | Cemil Koca |
 | EV-004 | 2026-12-16 | Demo | PostgreSQL 16 smoke checks on fresh volumes with the configuration in `8ea860d`. | [Verification steps](../README.md#verify) and results below | #13, DEF-003, REQ-01, REQ-04 | Cemil Koca |
+| EV-005 | 2026-12-16 | Code review | Classification fixes approved after re-review | [Review and CI results](#review-and-ci-results) | #11, DEF-002, TDD-002, TDD-003 | Okay Sezer (review) |
+| EV-006 | 2026-12-17 | Demo | Independent setup on Windows 11 | [Setup results](#independent-windows-setup) and [CI](#review-and-ci-results) | #13, #14, DEF-003 | Recep Göktuğ Avcı (verification) |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 
@@ -37,6 +39,29 @@ JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for ser
 - The [TDD record](tdd-evidence.md) includes the three additional Red revisions. T9 and T10 use a seeded REOPENED state. Entry into that state remains #9.
 
 **Assistance for #8.** An AI assistant translated the review and client reply, updated the specifications and drafted tests and Java changes. The changes were checked against the nine answers and exercised on both databases. The earlier 65-hour pause example was replaced by the client's two-hour rule in the requirements. The PostgreSQL integration test verifies two hours of pause credit and a 13:30 Istanbul deadline after resumption.
+
+### Review and CI results
+
+| Change | Approved revision and PR check | Merged revision and main check |
+|---|---|---|
+| #11 Classification | [Approval](https://github.com/ckaemm/it-helpdesk-workflow/pull/11#pullrequestreview-6377618387) · [`a108e70` passed](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49870528396) | [`41d55da` passed](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49871826558) |
+| #14 Local PostgreSQL | [Approval](https://github.com/ckaemm/it-helpdesk-workflow/pull/14#pullrequestreview-6391507921) · [`875de3b` passed](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/49873569589) | [`ff33d7d` passed](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50077166580) |
+
+**EV-005.** Okay Sezer [requested changes](https://github.com/ckaemm/it-helpdesk-workflow/pull/11#pullrequestreview-6376102375) despite a passing build. The earlier tests missed the absent role header and did not cover closed tickets. The [TDD record](tdd-evidence.md) distinguishes the test-first fix for the missing header (403) from the retrospective regression test that checks a closed ticket stays unchanged. Okay confirmed both fixes and 38 passing tests. The proposed switch from 400 to 409 for closed tickets is tracked separately in [CH-004](change-log.md) and #8.
+
+### Independent Windows setup
+
+**EV-006.** On 2026-12-17, Recep Göktuğ Avcı [tested revision `875de3b`](https://github.com/ckaemm/it-helpdesk-workflow/pull/14#pullrequestreview-6391507921) on Windows 11 with Git Bash, Temurin 21.0.13, Maven 3.9.9 and Docker Compose 5.5.1. All 38 Maven tests passed. Another PostgreSQL instance occupied port 5432.
+
+- **Host Maven.** With `DB_PORT=15432`, Compose published PostgreSQL at `127.0.0.1:15432`. Spring Boot connected successfully.
+- **Full Compose.** On a fresh volume, both services became healthy. The application container used `db:5432` with the same host override.
+- **Both paths.** Health returned UP. Ticket creation returned 201. Classification without a role returned 403 and technician classification returned 200. GET and SQL against the Compose database confirmed HARDWARE and HIGH.
+
+The reviewer did not test the default host port, HTTP port overrides or reused volumes. The [review follow-up](https://github.com/ckaemm/it-helpdesk-workflow/pull/14#issuecomment-7809333081) led to a [PowerShell example](../README.md#run-locally) in #16. The Windows run used Git Bash. Application port binding remains unchanged.
+
+### Assistance record for #16
+
+An AI assistant drafted the evidence summaries and shell instructions and checked them against GitHub reviews, workflow runs and Compose configuration. The setup record distinguishes the tested Git Bash commands from the added PowerShell example.
 
 ## Flow metrics
 
