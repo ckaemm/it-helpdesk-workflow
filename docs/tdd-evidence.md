@@ -20,7 +20,7 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-012 | REQ-05, REQ-14 | Resolve, close and record status changes | TicketLifecycleIntegrationTest | `f8150e0` (`tdd-red-12`) | `08a2596` | `6ecb70b` | Cemil Koca | Pending | Issue #8 |
 | TDD-013 | REQ-10, REQ-12 | Hold and resume across priority changes | TicketLifecycleTest, TicketLifecycleIntegrationTest | `bee5501` (`tdd-red-13`) | `6243cb3` | See notes | Cemil Koca | Pending | Issue #8 |
 | TDD-014 | REQ-11, REQ-14 | Close strictly after the third weekday | WorkingHoursCalendarTest, TicketLifecycleTest, TicketLifecycleIntegrationTest | `0ac0560` (`tdd-red-14`) | `caf7538` | See notes | Cemil Koca | Pending | Issue #8 |
-| TDD-015 | REQ-03, REQ-10 / DEF-006 | Weekend hold and downgrade | HoldPriorityRegressionTest#loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours | `67a8de3` (`tdd-red-15`) | Pending client confirmation | Pending | Cemil Koca | Pending | #20 |
+| TDD-015 | REQ-03, REQ-10 / DEF-006 | Weekend hold and downgrade | HoldPriorityRegressionTest#loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours | `67a8de3` (`tdd-red-15`) | `6f87fac` | No further refactor | Cemil Koca | Pending | #20 |
 | TDD-016 | REQ-03, REQ-10 / DEF-007 | Resume without a breach | HoldPriorityRegressionTest#resumingAfterAnOvernightHoldDoesNotCauseABreach | `745eeed` (`tdd-red-16`) | `039bd81` | No further refactor | Cemil Koca | Pending | #20 |
 
 ## Cycle details
@@ -394,3 +394,8 @@ not to be equal to:
 **Assistance.** An AI assistant drafted the two parameterized tests and recorded the observed failures. The assertions were checked against the review examples and F21. The proposed date remains provisional. No production changes were made in either Red revision.
 
 At `039bd81`, both TDD-016 resume times pass. When the interval from hold entry to the future deadline contains zero working minutes, the policy carries its remaining wall-clock duration forward from resume. Working-time credit is still counted separately. For the reported 18:00 hold and 21:00 deadline, three hours remain on resume. H2 and PostgreSQL 16 each ran 168 tests with two failures (both TDD-015), zero errors and zero skips. An AI assistant drafted this correction and verified both full runs against the review scenarios.
+
+
+**TDD-015 Green, 20 December.** The [client decision](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7860963534) confirmed both existing expectations. Before the fix, both cases still returned 31 December at 17:30 Istanbul on `9289a29`. Green revision `6f87fac` measures each recorded hold on the downgraded calendar and includes an open hold through the classification time. Both cases now yield 22 December at 09:30. No further refactor was needed because the calculation reuses the existing transition history and working calendar. Separate H2 and isolated PostgreSQL 16 runs of `mvn -B -ntp clean verify` each reported 168 tests, zero failures, errors or skips, including the F18 raise and both TDD-016 resume cases.
+
+**Assistance.** An AI assistant drafted the downgrade calculation and CH-011 records, checked the expected deadline against the client reply, reproduced the two failures and ran both full suites. The correction replaces the earlier use of mixed-priority accumulated credit in downgrade calculations.

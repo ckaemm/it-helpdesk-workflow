@@ -4,9 +4,9 @@ IT Help Desk and Service Request Workflow
 
 | Item | Value |
 |---|---|
-| Version | 1.1 (status transition rules) |
-| Date | 2026-12-18 |
-| Authors | Okay Sezer (baseline), Cemil Koca (round 7) |
+| Version | 1.2 (hold credit on priority downgrade) |
+| Date | 2026-12-20 |
+| Authors | Okay Sezer (baseline), Cemil Koca (#8) |
 | Issues | #2, #8 |
 | Based on | [proposal.md](proposal.md), [elicitation.md](elicitation.md) |
 
@@ -82,6 +82,7 @@ The first version does not include:
 |---|---|---|---|
 | 1.0 (draft) | 2026-12-16 | Okay Sezer | First version for review |
 | 1.1 | 2026-12-18 | Cemil Koca | Round 7, CH-008 to CH-010, DT-1 and shared time boundaries |
+| 1.2 | 2026-12-20 | Cemil Koca | Applied the client decision on downgrade credit to REQ-03 and REQ-10 (CH-011). |
 
 ## 2. User requirements
 
@@ -143,14 +144,14 @@ Attributes used for every requirement:
 | ID | REQ-03 |
 | Statement | The system shall calculate a resolution deadline from the priority when a ticket is classified, and shall mark an unresolved ticket as breached when the deadline is reached. |
 | Classification | Functional, business rule |
-| Source | UR-04, EC-07, EC-19, EC-22, proposal §10 |
+| Source | UR-04, EC-07, EC-19, EC-22, CH-011, proposal §10 |
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
-| Status | Implemented (#6, PR #19) |
-| Version | 1.0 |
-| Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, but it never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
+| Status | Baseline implemented in #6. Downgrade clarification in review in #8. |
+| Version | 1.2 |
+| Verification | Fixed-time tests, including both downgrade cases in TDD-015 |
+| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, including hold credit under the new priority as specified in REQ-10. The deadline never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
 
 ### REQ-04: Classification
 
@@ -255,14 +256,14 @@ Attributes used for every requirement:
 | ID | REQ-10 |
 | Statement | The system shall stop the resolution time while a ticket is `ON_HOLD`, and shall move the deadline by the paused time when work continues. |
 | Classification | Functional, business rule |
-| Source | UR-08, EC-10, EC-23, CH-008 |
+| Source | UR-08, EC-10, EC-23, CH-008, CH-011 |
 | Rationale | Waiting for a part or for the user is not the technician's fault. |
 | Priority | Must |
 | Dependencies | REQ-03, REQ-05, REQ-09 |
 | Status | In review (#8, using the calendar from #6) |
-| Version | 1.1 |
+| Version | 1.2 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Split each hold at priority changes and count each segment under REQ-09 using its own priority. Sum each segment once, including across repeated holds. HIGH from Friday 16:30 to Monday 08:30 plus CRITICAL to 09:30 gives 2 hours. Freeze remaining time and SLA state during the hold. Elapsed time alone cannot trigger a breach. Apply CH-007 without crediting an interval twice. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
+| Boundaries and exceptions | Split each hold at priority changes and count each segment under REQ-09 using its own priority. Sum each segment once, including across repeated holds. HIGH from Friday 16:30 to Monday 08:30 plus CRITICAL to 09:30 gives 2 hours. Freeze remaining time and SLA state during the hold. Elapsed time alone cannot trigger a breach. On a downgrade, recalculate prior holds and the elapsed part of any open hold under the new priority calendar. Count the rest of an open hold once on resume. A CRITICAL hold from Friday 18 December 2026 at 16:30 to Monday at 09:30 earns two HIGH working hours. Lowering to HIGH on Monday at 09:00 during the hold or at 10:00 after resume gives Tuesday 22 December at 09:30 in both cases when the first classification was at hold entry. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
 
 ### REQ-11: Automatic closing
 
