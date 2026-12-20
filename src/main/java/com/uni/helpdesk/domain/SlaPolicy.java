@@ -32,12 +32,30 @@ public class SlaPolicy {
         if (change < 0) {
             // Lowered: never earlier than the current deadline.
             Instant fromStart = addTime(newPriority, ticket.getFirstClassifiedAt(),
-                    resolutionTarget(newPriority).plus(ticket.getPausedTime()));
+                    resolutionTarget(newPriority).plus(holdCreditAtPriority(ticket, newPriority, now)));
             return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
         }
         // Raised: never later than the current deadline.
         Instant newDeadline = resolutionDeadline(newPriority, now);
         return newDeadline.isBefore(oldDeadline) ? newDeadline : oldDeadline;
+    }
+
+    // A downgrade replays the hold intervals on the new calendar, including any open hold.
+    private Duration holdCreditAtPriority(Ticket ticket, TicketPriority priority, Instant now) {
+        Duration total = Duration.ZERO;
+        Instant holdStart = null;
+        for (StatusChange change : ticket.getHistory()) {
+            if (change.newStatus() == TicketStatus.REOPENED) {
+                total = Duration.ZERO;
+                holdStart = null;
+            } else if (change.newStatus() == TicketStatus.ON_HOLD) {
+                holdStart = change.changedAt();
+            } else if (change.oldStatus() == TicketStatus.ON_HOLD) {
+                total = total.plus(countedTime(priority, holdStart, change.changedAt()));
+                holdStart = null;
+            }
+        }
+        return holdStart == null ? total : total.plus(countedTime(priority, holdStart, now));
     }
 
     /**

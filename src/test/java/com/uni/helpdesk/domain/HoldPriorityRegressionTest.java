@@ -26,7 +26,7 @@ class HoldPriorityRegressionTest {
             classify(ticket, TicketPriority.HIGH, change);
         }
 
-        // Proposed HIGH recalculation pending client confirmation in #8.
+        // Both downgrade times earn two HIGH working hours across the weekend (CH-011).
         assertThat(ticket.getResolutionDeadline()).isEqualTo(istanbul("2026-12-22T09:30"));
     }
 
