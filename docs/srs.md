@@ -4,8 +4,8 @@ IT Help Desk and Service Request Workflow
 
 | Item | Value |
 |---|---|
-| Version | 1.2 (hold credit on priority downgrade) |
-| Date | 2026-12-20 |
+| Version | 1.3 (dashboard rules) |
+| Date | 2026-12-21 |
 | Authors | Okay Sezer (baseline), Cemil Koca (#8) |
 | Issues | #2, #8 |
 | Based on | [proposal.md](proposal.md), [elicitation.md](elicitation.md) |
@@ -83,6 +83,7 @@ The first version does not include:
 | 1.0 (draft) | 2026-12-16 | Okay Sezer | First version for review |
 | 1.1 | 2026-12-18 | Cemil Koca | Round 7, CH-008 to CH-010, DT-1 and shared time boundaries |
 | 1.2 | 2026-12-20 | Cemil Koca | Applied the client decision on downgrade credit to REQ-03 and REQ-10 (CH-011). |
+| 1.3 | 2026-12-21 | Okay Sezer | Clear counting and sorting rules for the dashboard (REQ-07, TD-9) |
 
 ## 2. User requirements
 
@@ -213,9 +214,9 @@ Attributes used for every requirement:
 | Priority | Must |
 | Dependencies | REQ-02, REQ-03, REQ-12 |
 | Status | Proposed (#10) |
-| Version | 1.1 |
+| Version | 1.2 |
 | Verification | Integration test, demonstration |
-| Boundaries and exceptions | Breached critical tickets are shown in red. With no tickets all counts are 0. Tickets without a priority are counted as unclassified. Only technicians and supervisors can open the dashboard, a requester gets 403. |
+| Boundaries and exceptions | Breached critical tickets are shown in red. With no tickets all counts are 0. Tickets without a priority are counted as unclassified. Only technicians and supervisors can read the summary, a requester or a missing role gets 403. The number by status counts all tickets. All other numbers and lists count only open tickets, which are all tickets that are not `RESOLVED` or `CLOSED`. A ticket that is `ON_HOLD` is counted under its frozen SLA state, and a separate number per SLA state shows how many are on hold. The list of critical and breached tickets also contains tickets on hold. Its order is: breached `CRITICAL` tickets, other breached tickets, remaining `CRITICAL` tickets, and the earliest deadline first inside each group. |
 
 ### REQ-08: First response target
 
@@ -577,6 +578,7 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | Confirmed (F23) |
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
 | TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
+| TD-9 | Resolved and closed tickets are counted only by status. The dashboard list shows breached critical tickets first, then other breached tickets, then the remaining critical tickets | REQ-07 | To be confirmed |
 
 ## 10. Differences from earlier documents
 

@@ -105,6 +105,7 @@ Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](htt
 | 2026-12-17 | Client review (written) | Recep Göktuğ Avcı (client representative, role-played), Okay Sezer | Priority change rules (REQ-03) | All three rules accepted, see [elicitation](elicitation.md) round 6 (F15 to F17) | CH-007 |
 | 2026-12-17 (recorded) | Independent requirement review | Anonymous Computer Engineering student from another project team, Cemil Koca | #8 (DT-1, REQ-05, REQ-10, REQ-11 and related rules) | [12 responses and nine client questions](issue-8-independent-review.md). The worked example shows a 63-hour difference in pause credit. See the client response below. | CH-008 to CH-010 |
 | 2026-12-18 | Written client decision | Recep Göktuğ Avcı (simulated client), Cemil Koca | #8 and shared rules for #9 and #10 | [Original reply](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7828175474) and [English record F18–F26](elicitation.md#27-round-7) cover all nine questions. | CH-008 to CH-010 |
+| 2026-12-21 | Independent requirement review | Student from another team (name not published), Okay Sezer | #10 (REQ-07) | Before any code was written. The reviewer found the updated rules, the order of the list and the numbers for tickets on hold clear. One open point: whether critical or breached tickets on hold are in the list. They are, and REQ-07 says it now. Suggested for a later version: tickets resolved per week and repeated faults per building (outside the first version, CH-005) | TD-9 |
 
 ## Releases
 
