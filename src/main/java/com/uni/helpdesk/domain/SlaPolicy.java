@@ -31,12 +31,31 @@ public class SlaPolicy {
         }
         if (change < 0) {
             // Lowered: never earlier than the current deadline.
-            Instant fromStart = resolutionDeadline(newPriority, ticket.getFirstClassifiedAt());
+            Instant fromStart = addTime(newPriority, ticket.getFirstClassifiedAt(),
+                    resolutionTarget(newPriority).plus(holdCreditAtPriority(ticket, newPriority, now)));
             return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
         }
         // Raised: never later than the current deadline.
         Instant newDeadline = resolutionDeadline(newPriority, now);
         return newDeadline.isBefore(oldDeadline) ? newDeadline : oldDeadline;
+    }
+
+    // A downgrade replays the hold intervals on the new calendar, including any open hold.
+    private Duration holdCreditAtPriority(Ticket ticket, TicketPriority priority, Instant now) {
+        Duration total = Duration.ZERO;
+        Instant holdStart = null;
+        for (StatusChange change : ticket.getHistory()) {
+            if (change.newStatus() == TicketStatus.REOPENED) {
+                total = Duration.ZERO;
+                holdStart = null;
+            } else if (change.newStatus() == TicketStatus.ON_HOLD) {
+                holdStart = change.changedAt();
+            } else if (change.oldStatus() == TicketStatus.ON_HOLD) {
+                total = total.plus(countedTime(priority, holdStart, change.changedAt()));
+                holdStart = null;
+            }
+        }
+        return holdStart == null ? total : total.plus(countedTime(priority, holdStart, now));
     }
 
     /**
@@ -56,6 +75,9 @@ public class SlaPolicy {
         if (deadline == null) {
             return null;
         }
+        if (ticket.getStatus() == TicketStatus.ON_HOLD) {
+            return ticket.getFrozenState();
+        }
         if (ticket.isFinished()) {
             return ticket.getResolvedAt().isBefore(deadline) ? SlaState.ON_TRACK : SlaState.BREACHED;
         }
@@ -67,7 +89,23 @@ public class SlaPolicy {
     }
 
     private Instant resolutionDeadline(TicketPriority priority, Instant start) {
-        Duration target = resolutionTarget(priority);
+        return addTime(priority, start, resolutionTarget(priority));
+    }
+
+    Instant deadlineAfterHold(TicketPriority priority, Instant deadline, Instant start, Instant end,
+            Duration credit) {
+        // CH-007 can preserve a future deadline lying entirely outside the working calendar.
+        // Freeze its remaining wall-clock interval even when the hold earns no working-time credit.
+        if (start.isBefore(deadline) && countedTime(priority, start, deadline).isZero()) {
+            return end.plus(Duration.between(start, deadline));
+        }
+        return addTime(priority, deadline, credit);
+    }
+
+    private Instant addTime(TicketPriority priority, Instant start, Duration target) {
+        if (target.isZero()) {
+            return start;
+        }
         return priority == TicketPriority.CRITICAL
                 ? start.plus(target)
                 : calendar.addWorkingTime(start, target);

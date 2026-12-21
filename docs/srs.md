@@ -4,10 +4,10 @@ IT Help Desk and Service Request Workflow
 
 | Item | Value |
 |---|---|
-| Version | 1.0 (draft for review) |
-| Date | 2026-12-16 |
-| Author | Okay Sezer |
-| Issue | #2 |
+| Version | 1.2 (hold credit on priority downgrade) |
+| Date | 2026-12-20 |
+| Authors | Okay Sezer (baseline), Cemil Koca (#8) |
+| Issues | #2, #8 |
 | Based on | [proposal.md](proposal.md), [elicitation.md](elicitation.md) |
 
 ## 1. Introduction
@@ -81,6 +81,8 @@ The first version does not include:
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 (draft) | 2026-12-16 | Okay Sezer | First version for review |
+| 1.1 | 2026-12-18 | Cemil Koca | Round 7, CH-008 to CH-010, DT-1 and shared time boundaries |
+| 1.2 | 2026-12-20 | Cemil Koca | Applied the client decision on downgrade credit to REQ-03 and REQ-10 (CH-011). |
 
 ## 2. User requirements
 
@@ -91,7 +93,7 @@ The first version does not include:
 | UR-03 | Every ticket that is being worked on has exactly one responsible technician. | Q1, Q2, EC-02, EC-03, EC-04 | REQ-02, REQ-15 |
 | UR-04 | Urgent problems, especially faults that stop a lecture, are handled first. | Q9, F1, F6, EC-05, EC-06 | REQ-03, REQ-04, REQ-08 |
 | UR-05 | A ticket is resolved only by an allowed person and with an explanation. | Proposal §6 (C4), Q7 | REQ-05 |
-| UR-06 | A requester can reopen a ticket if the problem is not fixed, within fair limits. | Q6, EC-11, EC-12 | REQ-06, REQ-11 |
+| UR-06 | A requester can reopen a ticket if the problem is not fixed, within fair limits. | Q6, EC-11, EC-12, EC-26 | REQ-06, REQ-11 |
 | UR-07 | The supervisor can see overdue tickets and the workload of the technicians. | Q10, EC-16, EC-17 | REQ-07, REQ-12 |
 | UR-08 | Time is measured fairly, so a technician is not blamed for nights, weekends or waiting time. | Q5, F3, EC-09, EC-10 | REQ-09, REQ-10 |
 
@@ -100,7 +102,7 @@ The first version does not include:
 Attributes used for every requirement:
 
 - **Priority:** Must, Should or Could.
-- **Status:** Proposed (written, not reviewed by the client), In review (code is in an open PR), Implemented (merged).
+- **Status:** Proposed (awaiting review), Approved (client decision recorded, implementation pending), In review (code is in an open PR), Implemented (merged).
 - **Error codes:** 400 for invalid input, 403 when the caller is not allowed, 404 for an unknown ticket, 409 when the current state of the ticket does not allow the action.
 
 ### REQ-01: Ticket creation
@@ -142,14 +144,14 @@ Attributes used for every requirement:
 | ID | REQ-03 |
 | Statement | The system shall calculate a resolution deadline from the priority when a ticket is classified, and shall mark an unresolved ticket as breached when the deadline is reached. |
 | Classification | Functional, business rule |
-| Source | UR-04, EC-07, EC-19, EC-22, proposal §10 |
+| Source | UR-04, EC-07, EC-19, EC-22, CH-011, proposal §10 |
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
-| Status | In review (#6, PR #19) |
-| Version | 1.0 |
-| Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, but it never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
+| Status | Baseline implemented in #6. Downgrade clarification in review in #8. |
+| Version | 1.2 |
+| Verification | Fixed-time tests, including both downgrade cases in TDD-015 |
+| Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, including hold credit under the new priority as specified in REQ-10. The deadline never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
 
 ### REQ-04: Classification
 
@@ -172,16 +174,16 @@ Attributes used for every requirement:
 | Attribute | Value |
 |---|---|
 | ID | REQ-05 |
-| Statement | The system shall allow only the status transitions in decision table DT-1, and shall require a resolution note that is not blank when a ticket is resolved. |
+| Statement | The system shall allow only the status transitions in decision table DT-1, and shall require a resolution note of 15–2,000 characters when a ticket is resolved. |
 | Classification | Functional, business rule |
-| Source | UR-05, EC-13, EC-20, proposal §6 (C4) |
+| Source | UR-05, EC-13, EC-20, EC-24, EC-25, CH-009, proposal §6 (C4) |
 | Rationale | Free text statuses and missing explanations make the current list useless. |
 | Priority | Must |
 | Dependencies | REQ-02 |
-| Status | Proposed (#8) |
-| Version | 1.0 |
+| Status | In review (#8) |
+| Version | 1.1 |
 | Verification | Unit test for every row of DT-1, integration test |
-| Boundaries and exceptions | A blank or missing note gives 400 and the status does not change. A wrong role, or a technician who is not the assignee, gets 403. A transition that is not in DT-1 gets 409. The note can have at most 2000 characters. |
+| Boundaries and exceptions | Missing or blank required reasons and invalid notes give 400 with no change. A wrong role, or a technician who is not the assignee, gets 403. A transition that is not in DT-1 gets 409. Count note length after trimming. Starting work without classification gives 409. |
 
 ### REQ-06: Reopening limits
 
@@ -190,12 +192,12 @@ Attributes used for every requirement:
 | ID | REQ-06 |
 | Statement | The system shall let the owner reopen a `RESOLVED` ticket within 3 business days after it was resolved, at most 2 times. |
 | Classification | Functional, business rule |
-| Source | UR-06, EC-11, EC-12 |
+| Source | UR-06, EC-11, EC-12, EC-26 |
 | Rationale | Unfixed problems must come back, but old tickets must not stay open forever. |
 | Priority | Must |
 | Dependencies | REQ-05, REQ-09 |
 | Status | Proposed (#9) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Exactly at the end of the window reopening is accepted, one second later it is rejected with 409. The third reopening is also rejected with 409. In both cases the message tells the user to open a new ticket. `CLOSED` tickets cannot be reopened (409). Other users get 403. All conditions are in DT-3. |
 
@@ -204,14 +206,14 @@ Attributes used for every requirement:
 | Attribute | Value |
 |---|---|
 | ID | REQ-07 |
-| Statement | The system shall show the number of tickets by status, priority and SLA state, the list of open critical and breached tickets, and the number of open tickets per technician. |
+| Statement | The system shall show the number of tickets by status, priority and SLA state, the list of open critical and breached tickets, and the number of open tickets per technician. The dashboard shall distinguish ON_HOLD from active work even when SLA states match. |
 | Classification | Functional |
-| Source | UR-07, EC-16, EC-17, EC-21, proposal §6 (C5) |
+| Source | UR-07, EC-16, EC-17, EC-21, EC-23, proposal §6 (C5) |
 | Rationale | The supervisor needs to see problems at a glance. |
 | Priority | Must |
 | Dependencies | REQ-02, REQ-03, REQ-12 |
 | Status | Proposed (#10) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Verification | Integration test, demonstration |
 | Boundaries and exceptions | Breached critical tickets are shown in red. With no tickets all counts are 0. Tickets without a priority are counted as unclassified. Only technicians and supervisors can open the dashboard, a requester gets 403. |
 
@@ -242,7 +244,7 @@ Attributes used for every requirement:
 | Rationale | A fault reported in the evening must not be overdue in the morning. |
 | Priority | Must |
 | Dependencies | None |
-| Status | In review (#6, PR #19) |
+| Status | Implemented (#6, PR #19) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Time outside working hours counts from the start of the next working interval (08:30 or 13:30). Example for the lunch break: `HIGH` classified on Monday 2026-12-21 at 13:00 starts counting at 13:30 on the same day and has its deadline on Tuesday 2026-12-22 at 12:30. `CRITICAL` counts during the break too. Example for the weekend: `HIGH` (8 working hours) classified on Friday 2026-12-18 at 16:30 has its deadline on Monday 2026-12-21 at 16:30. The lunch break 12:30-13:30 is not counted. |
@@ -254,14 +256,14 @@ Attributes used for every requirement:
 | ID | REQ-10 |
 | Statement | The system shall stop the resolution time while a ticket is `ON_HOLD`, and shall move the deadline by the paused time when work continues. |
 | Classification | Functional, business rule |
-| Source | UR-08, EC-10 |
+| Source | UR-08, EC-10, EC-23, CH-008, CH-011 |
 | Rationale | Waiting for a part or for the user is not the technician's fault. |
 | Priority | Must |
 | Dependencies | REQ-03, REQ-05, REQ-09 |
-| Status | Proposed (#8, with the time calculation from #6) |
-| Version | 1.0 |
+| Status | In review (#8, using the calendar from #6) |
+| Version | 1.2 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Only time that counts under REQ-09 is added, using the priority at the moment when work continues. Several pauses are added together. A pause before the first classification is not counted, because the resolution time has not started. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
+| Boundaries and exceptions | Split each hold at priority changes and count each segment under REQ-09 using its own priority. Sum each segment once, including across repeated holds. HIGH from Friday 16:30 to Monday 08:30 plus CRITICAL to 09:30 gives 2 hours. Freeze remaining time and SLA state during the hold. Elapsed time alone cannot trigger a breach. On a downgrade, recalculate prior holds and the elapsed part of any open hold under the new priority calendar. Count the rest of an open hold once on resume. A CRITICAL hold from Friday 18 December 2026 at 16:30 to Monday at 09:30 earns two HIGH working hours. Lowering to HIGH on Monday at 09:00 during the hold or at 10:00 after resume gives Tuesday 22 December at 09:30 in both cases when the first classification was at hold entry. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
 
 ### REQ-11: Automatic closing
 
@@ -270,14 +272,14 @@ Attributes used for every requirement:
 | ID | REQ-11 |
 | Statement | The system shall close a `RESOLVED` ticket automatically when the reopening window ends and the owner did not react. |
 | Classification | Functional, business rule |
-| Source | UR-06, EC-14 |
+| Source | UR-06, EC-14, EC-26 |
 | Rationale | Many users do not confirm the solution. |
 | Priority | Should |
 | Dependencies | REQ-05, REQ-06 |
-| Status | Proposed (#8) |
-| Version | 1.0 |
+| Status | In review (#8) |
+| Version | 1.1 |
 | Verification | Unit test with a fixed clock, integration test |
-| Boundaries and exceptions | A ticket is not closed before or exactly at the end of the window. It is closed at most 10 minutes after it. Running the closing job twice has no extra effect. |
+| Boundaries and exceptions | For automatic closure and reopening, count the next three weekdays after resolution, keeping the Europe/Istanbul local time. Friday or Saturday at 20:00 gives Wednesday 20:00. A ticket is not automatically closed before or exactly at the cutoff. Reopening after it fails even before the job runs. It is closed at most 10 minutes after it. Running the closing job twice has no extra effect. |
 
 ### REQ-12: At risk state
 
@@ -286,14 +288,14 @@ Attributes used for every requirement:
 | ID | REQ-12 |
 | Statement | The system shall mark an open ticket as at risk when 30 minutes or less are left until its resolution deadline. |
 | Classification | Functional |
-| Source | UR-07, EC-15 |
+| Source | UR-07, EC-15, EC-23 |
 | Rationale | The team can react before the deadline is missed. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-09 |
-| Status | In review (#6, PR #19), shown on the dashboard in #10 |
-| Version | 1.0 |
+| Status | Base calculation implemented in #6. Hold behavior in review for #8, dashboard planned in #10 |
+| Version | 1.1 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
+| Boundaries and exceptions | During ON_HOLD retain the entry state, including AT_RISK or BREACHED. Outside a hold, 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
 
 ### REQ-13: Viewing tickets
 
@@ -302,7 +304,7 @@ Attributes used for every requirement:
 | ID | REQ-13 |
 | Statement | The system shall return one ticket by its ID and shall return the list of tickets. |
 | Classification | Functional |
-| Source | UR-02, proposal §4 |
+| Source | UR-02, EC-24, proposal §4 |
 | Rationale | Users must be able to check a request without calling. |
 | Priority | Must |
 | Dependencies | REQ-01 |
@@ -318,14 +320,14 @@ Attributes used for every requirement:
 | ID | REQ-14 |
 | Statement | The system shall store the old status, the new status, the user and the time for every status change. |
 | Classification | Functional |
-| Source | UR-02, proposal §4 |
+| Source | UR-02, EC-24, proposal §4 |
 | Rationale | The unit needs proof when a user says a request was ignored. |
 | Priority | Should |
 | Dependencies | REQ-05 |
-| Status | Proposed (no issue yet) |
-| Version | 1.0 |
+| Status | In review for #8 transitions, reopening pending in #9 |
+| Version | 1.1 |
 | Verification | Integration test |
-| Boundaries and exceptions | A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |
+| Boundaries and exceptions | History must show hold and supervisor closure reasons. A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |
 
 ### REQ-15: Simultaneous changes
 
@@ -338,7 +340,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Implemented for assignment (#5, PR #18), no issue yet for the other changes |
+| Status | Implemented for assignment (#5), in review for #8 transitions. Classification still lacks a client version. |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -363,15 +365,15 @@ Test environment for all values: the application and PostgreSQL run with Docker 
 | # | From | To | Who | Extra condition |
 |---|---|---|---|---|
 | T1 | `NEW` | `ASSIGNED` | Technician (only to themselves), Supervisor | Assignee is set |
-| T2 | `ASSIGNED` | `IN_PROGRESS` | Assignee, Supervisor | None |
-| T3 | `IN_PROGRESS` | `ON_HOLD` | Assignee, Supervisor | None |
+| T2 | `ASSIGNED` | `IN_PROGRESS` | Assignee, Supervisor | Category and priority set. Assignment itself does not require them |
+| T3 | `IN_PROGRESS` | `ON_HOLD` | Assignee, Supervisor | Nonblank hold reason |
 | T4 | `ON_HOLD` | `IN_PROGRESS` | Assignee, Supervisor | None |
-| T5 | `IN_PROGRESS` | `RESOLVED` | Assignee, Supervisor | Resolution note is not blank |
-| T6 | `RESOLVED` | `CLOSED` | Owner, Supervisor | None |
+| T5 | `IN_PROGRESS` | `RESOLVED` | Assignee, Supervisor | Resolution note of 15–2,000 characters |
+| T6 | `RESOLVED` | `CLOSED` | Owner, Supervisor | Supervisor must give a nonblank reason. Owner confirmation needs none |
 | T7 | `RESOLVED` | `CLOSED` | System | Reopening window ended |
 | T8 | `RESOLVED` | `REOPENED` | Owner | See DT-3 |
 | T9 | `REOPENED` | `IN_PROGRESS` | Assignee, Supervisor | None |
-| T10 | `REOPENED` | `RESOLVED` | Assignee, Supervisor | Resolution note is not blank |
+| T10 | `REOPENED` | `RESOLVED` | Assignee, Supervisor | Resolution note of 15–2,000 characters |
 
 Every other transition is rejected with 409. `CLOSED` is the final state.
 
@@ -420,11 +422,11 @@ Y = yes, N = no, - = not important. The conditions are checked from top to botto
 |---|---|
 | Function | Resolve a ticket |
 | Description | Marks the work as finished and stores how the problem was solved |
-| Inputs | Ticket ID, resolution note, user ID, role |
+| Inputs | Ticket ID, resolution note, version, user ID, role |
 | Source | The assignee or a supervisor, through the REST API |
 | Outputs | The updated ticket, or an error |
 | Destination | Caller and database |
-| Action | 1. Find the ticket (404 if unknown). 2. Check the role and the assignee (403). 3. Check that the status is `IN_PROGRESS` or `REOPENED` (409). 4. Check that the note is not blank and not longer than 2000 characters (400). 5. Set the status to `RESOLVED`, store the note and the time from the clock. 6. Add a history entry. |
+| Action | 1. Find the ticket (404 if unknown). 2. Check the role and the assignee (403), then the version (400 if missing, 409 if stale). 3. Check that the status is `IN_PROGRESS` or `REOPENED` (409). 4. Check that the trimmed note has 15–2,000 characters (400). 5. Set the status to `RESOLVED`, store the note and the time from the clock. 6. Add a history entry. |
 | Requires | Clock, ticket repository |
 | Precondition | The ticket has an assignee and is `IN_PROGRESS` or `REOPENED` |
 | Postcondition | The status is `RESOLVED` and the note and the resolution time are stored. After an error nothing is changed |
@@ -456,7 +458,7 @@ Y = yes, N = no, - = not important. The conditions are checked from top to botto
 2. At 10:05 a technician sets the category `HARDWARE` and the priority `HIGH`, because the lecture is more than 30 minutes away. The first response deadline is 11:00 and the resolution deadline is Tuesday 2026-12-22 at 10:05.
 3. At 10:10 the technician assigns the ticket to themselves. The status is `ASSIGNED` and the first response is on time.
 4. At 10:15 the technician starts work. The status is `IN_PROGRESS`.
-5. At 11:30 the technician resolves the ticket with the note "Lamp replaced". The status is `RESOLVED`.
+5. At 11:30 the technician resolves the ticket with the note "Lamp replaced and tested". The status is `RESOLVED`.
 6. At 11:45 the owner confirms the solution.
 
 **End:** the ticket is `CLOSED`, it is not breached, and its history has 4 entries.
@@ -464,7 +466,7 @@ Y = yes, N = no, - = not important. The conditions are checked from top to botto
 Acceptance criteria:
 
 - **Given** a `NEW` ticket classified as `HIGH` on 2026-12-21 at 10:05, **when** the deadline is calculated, **then** it is 2026-12-22 at 10:05.
-- **Given** a ticket that is `IN_PROGRESS`, **when** its assignee resolves it with the note "Lamp replaced", **then** the status is `RESOLVED` and the note is stored.
+- **Given** a ticket that is `IN_PROGRESS`, **when** its assignee resolves it with the note "Lamp replaced and tested", **then** the status is `RESOLVED` and the note is stored.
 
 ### SC-2: Exception flow, reopening too late
 
@@ -541,11 +543,15 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
 | `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | Implemented (PR #18) |
-| Change status and reopen a ticket | REQ-05, REQ-06 | Planned, paths are decided in the issues |
+| `PATCH /api/tickets/{id}/start` with version and caller headers | Start assigned or reopened work | In review (#8) |
+| `PATCH /api/tickets/{id}/hold` and `/resume` | Pause with a reason or resume work | In review (#8) |
+| `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | In review (#8) |
+| `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | In review (#8) |
+| Reopen a ticket | REQ-06 | Planned (#9) |
 | `GET /api/dashboard/summary` | Dashboard numbers | Planned (#10) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), planned for the other actions |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), in review for #8 transitions |
 
 ### 8.3 Architecture decisions
 
@@ -559,16 +565,16 @@ Direction of calls: controller → service → domain and repository → databas
 
 ## 9. Team decisions
 
-The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6.
+The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6. Round 7 qualified TD-4 and confirmed TD-6.
 
 | ID | Decision | Used in | Status |
 |---|---|---|---|
 | TD-1 | The first response is the first assignment, and its time starts at creation | REQ-08 | Assignment as first response confirmed (F8), start at creation is a team decision |
 | TD-2 | The resolution time starts at the first classification | REQ-03 | Confirmed (F9) |
 | TD-3 | A reopened ticket gets a new resolution deadline with the same priority | REQ-06 | Confirmed (F10) |
-| TD-4 | A supervisor can also do the assignee's transitions and can close a resolved ticket without waiting for the owner | REQ-05 | Confirmed (F11) |
+| TD-4 | A supervisor can also do the assignee's transitions and can close a resolved ticket without waiting for the owner if a reason is recorded | REQ-05 | Confirmed (F11, F26) |
 | TD-5 | Only technicians and supervisors can open the dashboard | REQ-07 | Confirmed (F12) |
-| TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | To be confirmed |
+| TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | Confirmed (F23) |
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
 | TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
 
@@ -582,11 +588,11 @@ The first three interview rounds did not answer these points, so the team propos
 | Error codes | 400/403 and 400/409 (first versions of issues #8 and #9) | 400, 403, 404 and 409 with one meaning each | Needed for clear tests |
 | Classifying a closed ticket | 400 (PR #11) | 409 | Same rule for all state errors |
 
-Issues #5, #6, #8 and #9 already use the new rules. The decisions are recorded in the [change log](change-log.md). The code still returns 400 for classifying a closed ticket. This will be changed with issue #8.
+Issues #5, #6, #8 and #9 already use the new rules. The decisions are recorded in the [change log](change-log.md). Issue #8 changes the classification of a closed ticket from 400 to 409 (CH-004).
 
 ## 11. Planned requirement changes
 
-These rules are known but are not part of version 1.0. They will be handled in the [change log](change-log.md) with new acceptance criteria and tests.
+These rules remain outside the current scope. They will be handled in the [change log](change-log.md) with new acceptance criteria and tests.
 
 | Topic | Description | Source |
 |---|---|---|

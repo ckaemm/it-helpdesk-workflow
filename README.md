@@ -105,7 +105,37 @@ curl -i -X PATCH -H 'Content-Type: application/json' -H 'X-User-Role: TECHNICIAN
   'http://localhost:8080/api/tickets/<id>/classify'
 ```
 
+To start work on this classified ticket, use the current integer version from each response. Replace the example ID and versions if they differ. The assigned technician or a supervisor can start work. Assignment may precede classification, but starting an unclassified ticket returns 409.
+
+```bash
+ticket_url=http://localhost:8080/api/tickets/1
+curl -i -X PATCH "$ticket_url/assign" -H 'Content-Type: application/json' \
+  -H 'X-User-Id: tech-a' -H 'X-User-Role: TECHNICIAN' \
+  -d '{"technicianId":"tech-a","version":1}'
+# Expect ASSIGNED. Use the returned version for the next request.
+curl -i -X PATCH "$ticket_url/start" -H 'Content-Type: application/json' \
+  -H 'X-User-Id: tech-a' -H 'X-User-Role: TECHNICIAN' \
+  -d '{"version":2}'
+# Expect 200 and IN_PROGRESS. Check that the resolution deadline is unchanged.
+curl -i "$ticket_url"
+```
+
 Stop the local Maven process with Ctrl+C if running. Use `docker compose down` to remove containers and retain the database volume.
+
+### Ticket lifecycle
+
+Use the latest integer `version` in each PATCH body, plus the same caller headers as above. Read back the ticket after a 409 before deciding whether to retry. The example IDs and versions below assume the previous steps succeeded without other writes.
+
+| PATCH suffix under `/api/tickets/{id}` | Example JSON body | Result |
+|---|---|---|
+| `/hold` | `{"version":3,"reason":"Waiting for a replacement"}` | ON_HOLD, SLA state frozen |
+| `/resume` | `{"version":4}` | IN_PROGRESS, pause credit applied |
+| `/resolve` | `{"version":5,"resolutionNote":"Installed and tested the replacement"}` | RESOLVED, 15–2,000 characters after trimming |
+| `/close` | `{"version":6}` | CLOSED when sent by the owner with role REQUESTER and ID demo-01 |
+
+The assignee or a supervisor can hold, resume or resolve. A supervisor closing a resolved ticket must include a nonblank `reason`. Inspect `GET /api/tickets/{id}/history` for ordered transitions, actors and reasons. Classification and reassignment do not add status changes. No historical entries are fabricated for rows created before this feature.
+
+The closing job runs each minute by default. It closes RESOLVED tickets strictly after three weekdays at the same Istanbul time. The test profile disables scheduling and calls the job directly. Reopening itself belongs to #9.
 
 ## Documentation
 

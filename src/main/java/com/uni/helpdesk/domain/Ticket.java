@@ -1,6 +1,10 @@
 package com.uni.helpdesk.domain;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,7 +13,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Core domain entity representing an IT help desk service request.
@@ -62,6 +69,20 @@ public class Ticket {
     private Instant resolutionDeadline;
 
     private Instant resolvedAt;
+    private Instant onHoldSince;
+    private Instant segmentStart;
+    private Duration pausedTime;
+
+    @Enumerated(EnumType.STRING)
+    private SlaState frozenState;
+
+    @Column(length = 2000)
+    private String resolutionNote;
+
+    @ElementCollection
+    @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
+    @OrderColumn(name = "sequence_number")
+    private List<StatusChange> history = new ArrayList<>();
 
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
@@ -118,7 +139,7 @@ public class Ticket {
      */
     public void classify(TicketCategory category, TicketPriority priority, Instant now, SlaPolicy slaPolicy) {
         if (this.status == TicketStatus.CLOSED) {
-            throw new InvalidTicketException("Closed tickets cannot be reclassified.");
+            throw new TicketConflictException("Closed tickets cannot be reclassified.");
         }
         if (category == null) {
             throw new InvalidTicketException("Ticket category is required.");
@@ -128,6 +149,9 @@ public class Ticket {
         }
         if (now == null) {
             throw new InvalidTicketException("Update timestamp must not be null.");
+        }
+        if (status == TicketStatus.ON_HOLD && this.priority != priority) {
+            creditSegment(now, slaPolicy);
         }
         this.resolutionDeadline = slaPolicy.deadlineAfterClassification(this, priority, now);
         if (firstClassifiedAt == null) {
@@ -148,15 +172,118 @@ public class Ticket {
     /**
      * Sets the single assignee. Only the first assignment changes the status.
      */
-    public void assignTo(String technicianId, Instant now) {
+    public void assignTo(String technicianId, String actor, Instant now) {
         if (isFinished()) {
             throw new TicketConflictException("Resolved or closed tickets cannot be assigned.");
         }
         this.assigneeId = technicianId;
         if (status == TicketStatus.NEW) {
-            this.status = TicketStatus.ASSIGNED;
+            transition(TicketStatus.ASSIGNED, actor, now, null);
+        } else {
+            this.updatedAt = now;
         }
-        this.updatedAt = now;
+    }
+
+    public void startWork(String actor, Instant now) {
+        if (status != TicketStatus.ASSIGNED && status != TicketStatus.REOPENED) {
+            throw new TicketConflictException("Work requires an assigned or reopened ticket.");
+        }
+        if (category == null || priority == null) {
+            throw new TicketConflictException("Classify the ticket before starting work.");
+        }
+        transition(TicketStatus.IN_PROGRESS, actor, now, null);
+    }
+
+    public void hold(String reason, String actor, Instant now, SlaPolicy policy) {
+        if (status != TicketStatus.IN_PROGRESS) {
+            throw new TicketConflictException("Only work in progress can be put on hold.");
+        }
+        String explanation = requireReason(reason);
+        frozenState = policy.stateOf(this, now);
+        onHoldSince = now;
+        segmentStart = now;
+        transition(TicketStatus.ON_HOLD, actor, now, explanation);
+    }
+
+    public void resume(String actor, Instant now, SlaPolicy policy) {
+        if (status != TicketStatus.ON_HOLD) {
+            throw new TicketConflictException("Only work on hold can be resumed.");
+        }
+        creditSegment(now, policy);
+        onHoldSince = null;
+        segmentStart = null;
+        frozenState = null;
+        transition(TicketStatus.IN_PROGRESS, actor, now, null);
+    }
+
+    // Settle the old priority before CH-007 recalculates the deadline.
+    // Only the remaining segment is still owed when work resumes.
+    private void creditSegment(Instant now, SlaPolicy policy) {
+        Duration credit = policy.countedTime(priority, segmentStart, now);
+        pausedTime = getPausedTime().plus(credit);
+        if (frozenState != SlaState.BREACHED) {
+            resolutionDeadline = policy.deadlineAfterHold(priority, resolutionDeadline, segmentStart, now, credit);
+        }
+        segmentStart = now;
+    }
+
+    public Instant getOnHoldSince() {
+        return onHoldSince;
+    }
+
+    public Duration getPausedTime() {
+        return pausedTime == null ? Duration.ZERO : pausedTime;
+    }
+
+    public SlaState getFrozenState() {
+        return frozenState;
+    }
+
+    public void resolve(String note, String actor, Instant now) {
+        if (status != TicketStatus.IN_PROGRESS && status != TicketStatus.REOPENED) {
+            throw new TicketConflictException("Only active or reopened tickets can be resolved.");
+        }
+        String trimmed = requireValidField(note, "resolutionNote", 2000);
+        if (trimmed.length() < 15) {
+            throw new InvalidTicketException("Resolution note must contain at least 15 characters.");
+        }
+        resolutionNote = trimmed;
+        resolvedAt = now;
+        transition(TicketStatus.RESOLVED, actor, now, null);
+    }
+
+    public void close(String actor, boolean supervisor, String reason, Instant now) {
+        if (status != TicketStatus.RESOLVED) {
+            throw new TicketConflictException("Only resolved tickets can be closed.");
+        }
+        transition(TicketStatus.CLOSED, actor, now, supervisor ? requireReason(reason) : null);
+    }
+
+    private static String requireReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new InvalidTicketException("A reason is required.");
+        }
+        return reason.strip();
+    }
+
+    private void transition(TicketStatus next, String actor, Instant now, String reason) {
+        history.add(new StatusChange(status, next, actor, now, reason));
+        status = next;
+        updatedAt = now;
+    }
+
+    public List<StatusChange> getHistory() {
+        return List.copyOf(history);
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
+    }
+
+    public void closeIfExpired(Instant now, WorkingHoursCalendar calendar) {
+        if (status == TicketStatus.RESOLVED && now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
+            transition(TicketStatus.CLOSED, "SYSTEM", now, null);
+        }
     }
 
     public boolean isFinished() {

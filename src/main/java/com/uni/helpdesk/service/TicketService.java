@@ -3,6 +3,7 @@ package com.uni.helpdesk.service;
 import com.uni.helpdesk.domain.InvalidTicketException;
 import com.uni.helpdesk.domain.SlaPolicy;
 import com.uni.helpdesk.domain.SlaState;
+import com.uni.helpdesk.domain.StatusChange;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.domain.TicketCategory;
 import com.uni.helpdesk.domain.TicketConflictException;
@@ -54,11 +55,9 @@ public class TicketService {
     public Ticket assignTicket(
             Long id, String technicianId, Long expectedVersion, String callerId, UserRole callerRole) {
         Ticket ticket = getTicket(id);
-        requireAssignPermission(callerId, callerRole);
+        requireStaffIdentity(callerId, callerRole, "assign tickets");
         String newAssigneeId = Ticket.requireValidAssigneeId(technicianId);
-        if (expectedVersion == null) {
-            throw new InvalidTicketException("Ticket version is required.");
-        }
+        requireVersion(expectedVersion);
         boolean isTechnician = callerRole == UserRole.TECHNICIAN;
         if (isTechnician && !newAssigneeId.equals(callerId.trim())) {
             throw new UnauthorizedRoleException("Technicians can assign tickets only to themselves.");
@@ -67,16 +66,76 @@ public class TicketService {
         if (isTechnician && ticket.getAssigneeId() != null) {
             throw new UnauthorizedRoleException("Only supervisors can reassign a ticket.");
         }
-        ticket.assignTo(newAssigneeId, clock.instant());
+        ticket.assignTo(newAssigneeId, callerId.trim(), clock.instant());
         return ticketRepository.save(ticket);
     }
 
-    private static void requireAssignPermission(String callerId, UserRole callerRole) {
+    public Ticket startWork(Long id, Long expectedVersion, String callerId, UserRole callerRole) {
+        Ticket ticket = workTicket(id, expectedVersion, callerId, callerRole);
+        ticket.startWork(callerId.trim(), clock.instant());
+        return ticketRepository.save(ticket);
+    }
+
+    public Ticket hold(Long id, Long version, String callerId, UserRole role, String reason) {
+        Ticket ticket = workTicket(id, version, callerId, role);
+        ticket.hold(reason, callerId.trim(), clock.instant(), slaPolicy);
+        return ticketRepository.save(ticket);
+    }
+
+    public Ticket resume(Long id, Long version, String callerId, UserRole role) {
+        Ticket ticket = workTicket(id, version, callerId, role);
+        ticket.resume(callerId.trim(), clock.instant(), slaPolicy);
+        return ticketRepository.save(ticket);
+    }
+
+    public Ticket resolve(Long id, Long version, String callerId, UserRole role, String note) {
+        Ticket ticket = workTicket(id, version, callerId, role);
+        ticket.resolve(note, callerId.trim(), clock.instant());
+        return ticketRepository.save(ticket);
+    }
+
+    public Ticket close(Long id, Long version, String callerId, UserRole role, String reason) {
+        Ticket ticket = getTicket(id);
+        boolean supervisor = role == UserRole.SUPERVISOR;
+        boolean owner = role == UserRole.REQUESTER && callerId != null
+                && ticket.getRequesterId().equals(callerId.trim());
+        if (callerId == null || callerId.isBlank() || (!supervisor && !owner)) {
+            throw new UnauthorizedRoleException("Only the owner or a supervisor can close a ticket.");
+        }
+        requireVersion(version);
+        requireCurrentVersion(ticket, version);
+        ticket.close(callerId.trim(), supervisor, reason, clock.instant());
+        return ticketRepository.save(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatusChange> history(Long id) {
+        return getTicket(id).getHistory();
+    }
+
+    private Ticket workTicket(Long id, Long expectedVersion, String callerId, UserRole callerRole) {
+        Ticket ticket = getTicket(id);
+        requireStaffIdentity(callerId, callerRole, "change work status");
+        if (callerRole == UserRole.TECHNICIAN && !callerId.trim().equals(ticket.getAssigneeId())) {
+            throw new UnauthorizedRoleException("Only the assignee or a supervisor can change work status.");
+        }
+        requireVersion(expectedVersion);
+        requireCurrentVersion(ticket, expectedVersion);
+        return ticket;
+    }
+
+    private static void requireStaffIdentity(String callerId, UserRole callerRole, String action) {
         if (callerRole == null || !callerRole.canManageTickets()) {
-            throw new UnauthorizedRoleException("Only technicians or supervisors can assign tickets.");
+            throw new UnauthorizedRoleException("Only technicians or supervisors can " + action + ".");
         }
         if (callerId == null || callerId.isBlank()) {
-            throw new UnauthorizedRoleException("The user ID of the caller is required to assign a ticket.");
+            throw new UnauthorizedRoleException("The user ID of the caller is required to " + action + ".");
+        }
+    }
+
+    private static void requireVersion(Long expectedVersion) {
+        if (expectedVersion == null) {
+            throw new InvalidTicketException("Ticket version is required.");
         }
     }
 

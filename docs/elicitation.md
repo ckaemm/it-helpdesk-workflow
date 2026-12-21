@@ -9,10 +9,10 @@ Issue: #1. This record is an input for the SRS (#2).
 | Client | Simulated University IT Unit |
 | Technique 1 | Written interview with the client representative (direct stakeholder interaction) |
 | Technique 2 | Analysis of the current e-mail and spreadsheet workflow, using synthetic records |
-| Interviewer | Okay Sezer |
+| Interviewer | Okay Sezer (rounds 1–6), Cemil Koca (round 7) |
 | Client representative | IT unit manager, **role-played by Recep Göktuğ Avcı** (team member) |
-| Date | 2026-12-16 (rounds 1 to 5), 2026-12-17 (round 6) |
-| Form | Messages in six rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 question about the working day, then 3 rules about priority changes |
+| Date | 2026-12-16 (rounds 1 to 5), 2026-12-17 (round 6), 2026-12-18 (round 7) |
+| Form | Messages in seven rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 question about the working day, then 3 rules about priority changes and 9 decisions on ticket transitions |
 | Language | The interview was in Turkish. The answers are summarized here in English. |
 
 The client is simulated. No real IT staff were interviewed and no real university data was used.
@@ -85,6 +85,22 @@ These rules came from the independent review of #6 and from the review of PR #19
 | F15 | When the priority is raised, the new time starts at the moment of the change, but the deadline never moves later | Accepted. A High ticket with 1 hour left must not win 3 extra hours when it becomes Critical. |
 | F16 | When the priority is lowered, the deadline never moves earlier. Example: a ticket due on Thursday at 10:00 keeps this deadline when it is lowered to Medium on Wednesday | Accepted. A lowered ticket must not become overdue for no reason. |
 | F17 | A ticket whose deadline has passed stays overdue when its priority changes | Accepted. Reports must not show an overdue ticket as on time. |
+
+### 2.7 Round 7
+
+After the [independent review](issue-8-independent-review.md), Recep Göktuğ Avcı answered all nine questions as the simulated client representative on 18 December 2026. The table summarizes his [written response in Turkish](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7828175474) in the original order.
+
+| ID | Question | Client decision |
+|---|---|---|
+| F18 | Which priority applies during a hold? | Count each interval under its own priority. Friday 16:30 HIGH to Monday 08:30, then CRITICAL until 09:30, gives two hours of credit instead of 65. |
+| F19 | Is a hold reason mandatory? | Yes. Reject blank reasons and show the reason in history. A preset reason list can wait until version two. |
+| F20 | How long must a resolution note be? | From 15 to 2,000 characters inclusive. |
+| F21 | What happens to risk during a hold? | Freeze remaining time and retain the SLA state, including AT_RISK and BREACHED. Time passing alone must never create a breach during a hold. The dashboard must distinguish held tickets from active work. |
+| F22 | What if resolution happens outside working hours? | Preserve Istanbul local time. Both Friday and Saturday at 20:00 lead to Wednesday at 20:00. Thursday 10:00 leads to Tuesday 10:00. |
+| F23 | When must automatic closure run? | Within ten minutes after expiry. Reject late reopening even if the job has not run yet. |
+| F24 | When is classification required? | Require category and priority before starting work. Assignment can happen earlier because it counts as the first response. |
+| F25 | Can a reopened ticket be resolved directly? | Yes, with the same required resolution note. |
+| F26 | Can a supervisor close without owner confirmation? | Yes, with a mandatory reason visible in history because closure ends the right to reopen. Owners need no reason to confirm their own solution. |
 
 ## 3. Technique 2: Analysis of the current workflow
 
@@ -189,6 +205,10 @@ These are candidates. Final IDs and wording will be set in the SRS (#2).
 | EC-20 | The supervisor can do every status change of a technician and can close a resolved ticket without the requester's confirmation | F11 | #8 | Confirmed |
 | EC-21 | Only technicians and the supervisor can see the dashboard | F12 | #10 | Confirmed |
 | EC-22 | Raising the priority never moves the deadline later, lowering it never moves the deadline earlier, and a passed deadline does not move | F15, F16, F17 | #6 | Confirmed |
+| EC-23 | Split holds by priority and freeze remaining time and risk | F18, F21 | #8, #10 | Confirmed |
+| EC-24 | Require and retain hold and supervisor closure reasons | F19, F26 | #8 | Confirmed |
+| EC-25 | Classify before work, allow assignment earlier, require 15–2,000 characters for both resolution paths | F20, F24, F25 | #8 | Confirmed |
+| EC-26 | Share the Istanbul cutoff for reopening and automatic closure, with up to ten minutes for the job | F22, F23 | #8, #9 | Confirmed |
 
 **Deferred:** faults per building, user satisfaction and monthly average resolution time (Q10, F4), automatic alerts for overdue tickets (Q8, F7).
 
