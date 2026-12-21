@@ -50,7 +50,7 @@ public record DashboardSummary(
     private static final Comparator<UrgentTicket> URGENT_ORDER = Comparator
             .comparing((UrgentTicket ticket) -> ticket.slaState() != SlaState.BREACHED)
             .thenComparing(ticket -> ticket.priority() != TicketPriority.CRITICAL)
-            .thenComparing(UrgentTicket::resolutionDeadline);
+            .thenComparing(UrgentTicket::resolutionDeadline, Comparator.nullsLast(Comparator.naturalOrder()));
 
     /**
      * Counts all tickets by status and only open tickets for everything else.
@@ -81,9 +81,12 @@ public record DashboardSummary(
             }
             addOne(byPriority, ticket.getPriority().name());
             SlaState slaState = slaPolicy.stateOf(ticket, now);
-            addOne(bySlaState, slaState.name());
-            if (ticket.getStatus() == TicketStatus.ON_HOLD) {
-                addOne(onHoldBySlaState, slaState.name());
+            // Tickets that were classified before the deadline was added have no SLA state.
+            if (slaState != null) {
+                addOne(bySlaState, slaState.name());
+                if (ticket.getStatus() == TicketStatus.ON_HOLD) {
+                    addOne(onHoldBySlaState, slaState.name());
+                }
             }
             if (ticket.getPriority() == TicketPriority.CRITICAL || slaState == SlaState.BREACHED) {
                 urgentTickets.add(UrgentTicket.from(ticket, slaState));
