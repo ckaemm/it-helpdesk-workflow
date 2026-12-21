@@ -142,12 +142,18 @@
     byId('message').hidden = text === '';
   }
 
+  // Only the newest request may change the page. An older answer can arrive later.
+  let newestRequest = 0;
+
   async function load() {
+    const request = ++newestRequest;
     try {
       const response = await fetch('/api/dashboard/summary', {headers: {'X-User-Role': byId('role').value}});
       if (!response.ok) throw new Error('status ' + response.status);
-      show(await response.json());
+      const summary = await response.json();
+      if (request === newestRequest) show(summary);
     } catch (error) {
+      if (request !== newestRequest) return;
       byId('content').hidden = true;
       showMessage('The dashboard could not be loaded (' + error.message + '). Try again with Refresh.');
     }
