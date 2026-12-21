@@ -1,0 +1,4 @@
+services:
+  app:
+    image: ${HELPDESK_IMAGE:?Set HELPDESK_IMAGE to the exact tag from the CI artifact}
+    pull_policy: never

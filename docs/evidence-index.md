@@ -106,6 +106,12 @@ Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](htt
 | 2026-12-17 (recorded) | Independent requirement review | Anonymous Computer Engineering student from another project team, Cemil Koca | #8 (DT-1, REQ-05, REQ-10, REQ-11 and related rules) | [12 responses and nine client questions](issue-8-independent-review.md). The worked example shows a 63-hour difference in pause credit. See the client response below. | CH-008 to CH-010 |
 | 2026-12-18 | Written client decision | Recep Göktuğ Avcı (simulated client), Cemil Koca | #8 and shared rules for #9 and #10 | [Original reply](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7828175474) and [English record F18–F26](elicitation.md#27-round-7) cover all nine questions. | CH-008 to CH-010 |
 
+### Issue #24 packaging rehearsal
+
+Before the dashboard merge, the local preview used application source at `fa21c66`, the Dockerfile and the release Compose override from the #24 branch. Maven passed all 168 tests. Docker built `it-helpdesk:issue24-preview`. In an isolated Compose project, the image started with PostgreSQL 16, the health endpoint returned `UP`, and the API created and retrieved synthetic ticket 1 (“Preview printer”, status `NEW`). The temporary project and its test volume were removed after verification. Hosted CI packaging, the first tagged release and the two-version rollback exercise remain pending.
+
+An AI assistant drafted the CI packaging step, Compose override and deployment instructions and verified the local build, startup and API checks.
+
 ## Releases
 
 | Version / Tag | Date | Commit | Included items | CI run | Notes |
