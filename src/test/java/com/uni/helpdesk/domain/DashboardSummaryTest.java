@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Unit tests for REQ-07 dashboard numbers and the order of urgent tickets.
@@ -127,6 +128,19 @@ class DashboardSummaryTest {
                 "tech-a",
                 at("2026-12-21T12:00"),
                 SlaState.BREACHED));
+    }
+
+    @Test
+    void acceptsOldTicketsThatHaveAPriorityButNoDeadline() {
+        // Tickets that were classified before the deadline was added in #6.
+        Ticket old = working("Old critical", TicketPriority.CRITICAL, "2026-12-21T08:00", "tech-a");
+        ReflectionTestUtils.setField(old, "resolutionDeadline", null);
+        working("Critical due 13:00", TicketPriority.CRITICAL, "2026-12-21T09:00", "tech-a");
+
+        assertThat(summary().byPriority()).containsEntry("CRITICAL", 2);
+        assertThat(summary().bySlaState()).isEqualTo(slaStates(1, 0, 0));
+        assertThat(summary().urgentTickets()).extracting(UrgentTicket::title)
+                .containsExactly("Critical due 13:00", "Old critical");
     }
 
     private DashboardSummary summary() {
