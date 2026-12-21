@@ -137,6 +137,16 @@ The assignee or a supervisor can hold, resume or resolve. A supervisor closing a
 
 The closing job runs each minute by default. It closes RESOLVED tickets strictly after three weekdays at the same Istanbul time. The test profile disables scheduling and calls the job directly. Reopening itself belongs to #9.
 
+### Dashboard
+
+Open `http://localhost:8080/` and choose the role technician or supervisor. The page shows the number of tickets and the list of critical and breached tickets. Breached critical tickets are red, and tickets on hold are marked. There is no real login, so the role is only a choice on the page.
+
+The page reads this endpoint, which returns 403 for requesters and for a missing role:
+
+```bash
+curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
+```
+
 ## Documentation
 
 | Document | Purpose |
