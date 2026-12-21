@@ -65,9 +65,36 @@ An AI assistant drafted the evidence summaries and shell instructions and checke
 
 ## Flow metrics
 
-| Week (start date) | Throughput (items Done) | Avg. cycle time (days) | Max item age (days) | WIP breaches | Notes |
-|---|---|---|---|---|---|
-| | | | | | |
+### Week of 14–20 December 2026
+
+Snapshot taken on Sunday 20 December at 23:27:54 Istanbul time (20:27:54 UTC). The reporting week starts on Monday in Istanbul and was still open at the cutoff. All 11 issue cards on the [Kanban board](https://github.com/users/ckaemm/projects/1) were included. The first recorded status entry was on 15 December. The figures below use board transitions from the linked issue timelines and the definitions in [Kanban policies, section 5](kanban-policies.md#5-flow-metrics).
+
+| Metric | Observed through the cutoff |
+|---|---|
+| Throughput | 8 issues entered Done. Four on 16 December, three on 17 December and one on 18 December. |
+| Mean cycle time | 0.380 calendar days (9 h 07 min), across the eight Done items. |
+| Current WIP | In Progress 0/2, Review 1/2 (#8). The other columns contained 2 Backlog, 0 Ready and 8 Done. |
+| Peak WIP and breaches | In Progress peaked at 2 and Review at 2. Replaying the recorded status changes showed zero breaches of either limit. |
+| Maximum age of current WIP | #8 was the only started, unfinished item. It entered In Progress on 18 December at 08:27:45 UTC. At the cutoff it was 2.500 calendar days old, including 2 days 11 h 29 min in Review. |
+
+**Completed-item evidence.** Times below are UTC in December 2026. Cycle time sums elapsed time in In Progress and Review, excluding any return to Backlog or Ready. Review time is part of cycle time. Durations are hours:minutes:seconds.
+
+| Issue history | First In Progress | Done | Cycle time | Time in Review |
+|---|---|---|---:|---:|
+| [#1](https://github.com/ckaemm/it-helpdesk-workflow/issues/1) | 16 Dec 17:07:37 | 16 Dec 18:44:23 | 1:36:46 | 1:36:38 |
+| [#2](https://github.com/ckaemm/it-helpdesk-workflow/issues/2) | 16 Dec 17:07:49 | 16 Dec 18:58:05 | 1:50:16 | 0:09:29 |
+| [#3](https://github.com/ckaemm/it-helpdesk-workflow/issues/3) | 15 Dec 19:57:45 | 16 Dec 09:45:59 | 13:48:14 | 13:43:14 |
+| [#4](https://github.com/ckaemm/it-helpdesk-workflow/issues/4) | 16 Dec 14:17:39 | 16 Dec 18:27:21 | 4:09:42 | 4:05:36 |
+| [#5](https://github.com/ckaemm/it-helpdesk-workflow/issues/5) | 17 Dec 12:43:10 | 17 Dec 15:20:36 | 2:37:26 | 0:36:45 |
+| [#6](https://github.com/ckaemm/it-helpdesk-workflow/issues/6) | 17 Dec 12:43:11 | 17 Dec 18:33:38 | 1:08:18 | 0:54:44 |
+| [#13](https://github.com/ckaemm/it-helpdesk-workflow/issues/13) | 16 Dec 18:24:51 | 17 Dec 14:35:14 | 20:10:23 | 19:59:45 |
+| [#16](https://github.com/ckaemm/it-helpdesk-workflow/issues/16) | 17 Dec 14:40:30 | 18 Dec 18:18:18 | 27:37:48 | 27:35:45 |
+
+**Interpretation and limits.** #6 spent 5:50:27 between its first start and Done. Its return to Backlog and Ready accounts for the 4:42:09 excluded above. The #5 timeline also has inconsistent prior-state labels between Ready and Backlog before work started. Those entries do not affect its measured cycle. The figures measure recorded board occupancy. They cannot establish hands-on effort, the cause of each wait, or when a card should have moved.
+
+Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](https://github.com/ckaemm/it-helpdesk-workflow/issues/8) also stayed in Review while the team clarified a rule, fixed two findings and requested another review on [PR #20](https://github.com/ckaemm/it-helpdesk-workflow/pull/20). This makes Review worth discussing. The history alone cannot establish reviewer availability as the cause. A team conclusion, agreed action and follow-up measurement are still pending.
+
+**Assistance.** An AI assistant extracted GitHub Projects status-change events, calculated the durations, replayed WIP and drafted this entry. It checked the resulting column totals against the 11 current board cards and the eight Done items against closed issues and merged PRs. The #6 calculation excludes its recorded return to the queue.
 
 ## Client and requirement reviews
 
