@@ -121,9 +121,9 @@ An AI assistant drafted the CI packaging step, Compose override and deployment i
 3. Simulated a bad deployment by overriding the candidate datasource URL to use port 1 on the database container. The app exited with code 1 and Compose failed its deployment check.
 4. Removed the override and restored the previous preview. The running container reported image `it-helpdesk:issue24-preview`, health returned UP and ticket 1 retained its title and status. The isolated project and volume were removed after verification.
 
-An AI assistant prepared the release notes, ran the exercise and checked the HTTP responses and restored image. The tagged release and its hosted artifact still require a successful packaging run on main.
+An AI assistant prepared the release notes, ran the exercise and checked the HTTP responses and restored image.
 
-### v0.1.0 release notes (draft)
+### v0.1.0 release notes
 
 This first increment lets a requester create a ticket and staff classify, assign and track it through resolution and closure. The service dashboard summarizes open work and highlights breached or critical tickets.
 
@@ -134,12 +134,16 @@ This first increment lets a requester create a ticket and staff classify, assign
 | Dashboard summary and web page | #10 |
 | PostgreSQL setup and independent setup evidence | #13, #16 |
 | Requirements baseline and Kanban measurements | #1, #2, #21 |
-| Versioned image and deployment instructions | Packaging portion of #24, pending PR #28 |
+| Versioned image and deployment instructions | #24 ([merged PR #28](https://github.com/ckaemm/it-helpdesk-workflow/pull/28)) |
 
-Ticket reopening (#9) and first-response tracking (REQ-08) remain outside this increment. For publication, use the successful packaging run on the merged `main` commit. Load its exact image artifact, verify health and ticket creation/retrieval with PostgreSQL, then record the tag, commit and run in the Releases table below. The [dashboard integration CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50875999356) covers the earlier application baseline.
+Ticket reopening (#9) and first-response tracking (REQ-08) remain outside this increment. The [dashboard integration CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50875999356) covers the earlier application baseline.
 
 ## Releases
 
 | Version / Tag | Date | Commit | Included items | CI run | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| [v0.1.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.1.0) | 2026-12-22 | [745fe7f](https://github.com/ckaemm/it-helpdesk-workflow/commit/745fe7fb526cb86d107cf253aefa200b21c8a3a8) | [Included issues](#v010-release-notes) | [Successful main CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51093018882) | Downloaded CI image passed the PostgreSQL deployment check. |
+
+**Release image verification (#24).** The packaging step follows successful Maven verification in the [tagged workflow](https://github.com/ckaemm/it-helpdesk-workflow/blob/v0.1.0/.github/workflows/ci.yml). The [CI archive](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51093018882/artifacts/17560138920) was downloaded and loaded with Docker. Its image tag was `it-helpdesk:0.1.0-745fe7fb526cb86d107cf253aefa200b21c8a3a8`. Its revision label matched the Git tag’s target. The linux/amd64 image ran on an Apple M5 arm64 Docker host with PostgreSQL 16.16 in an isolated Compose project. Health returned UP. The API created synthetic ticket 1 (“Release 010”) and returned the same ID, title and NEW status on retrieval. The supervisor dashboard counted one NEW ticket.
+
+The [rollback rehearsal](#issue-24-packaging-rehearsal) records recovery of an existing ticket across two images. The [tagged deployment instructions](https://github.com/ckaemm/it-helpdesk-workflow/blob/v0.1.0/README.md#deploy-or-roll-back-a-packaged-image) explain volume retention and schema compatibility. An AI assistant performed the image checks and reconciled this entry with the remote tag, main CI run and artifact inventory.
