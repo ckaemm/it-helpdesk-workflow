@@ -281,6 +281,7 @@ public class Ticket {
         }
         reopenCount++;
         reopenedAt = now;
+        pausedTime = Duration.ZERO;
         resolutionDeadline = policy.resolutionDeadline(priority, now);
         transition(TicketStatus.REOPENED, actor, now, null);
     }
