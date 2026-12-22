@@ -92,6 +92,13 @@ public class SlaPolicy {
         return addTime(priority, start, resolutionTarget(priority));
     }
 
+    /**
+     * Returns when the ticket must be assigned for the first time. The time counts from the creation.
+     */
+    Instant firstResponseDeadline(TicketPriority priority, Instant createdAt) {
+        return addTime(priority, createdAt, firstResponseTarget(priority));
+    }
+
     Instant deadlineAfterHold(TicketPriority priority, Instant deadline, Instant start, Instant end,
             Duration credit) {
         // CH-007 can preserve a future deadline lying entirely outside the working calendar.
@@ -109,6 +116,14 @@ public class SlaPolicy {
         return priority == TicketPriority.CRITICAL
                 ? start.plus(target)
                 : calendar.addWorkingTime(start, target);
+    }
+
+    private static Duration firstResponseTarget(TicketPriority priority) {
+        return switch (priority) {
+            case CRITICAL -> Duration.ofMinutes(15);
+            case HIGH -> Duration.ofHours(1);
+            case MEDIUM, LOW -> Duration.ofHours(4);
+        };
     }
 
     private static Duration resolutionTarget(TicketPriority priority) {

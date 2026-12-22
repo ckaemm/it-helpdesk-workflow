@@ -69,6 +69,8 @@ public class Ticket {
 
     private Instant resolutionDeadline;
 
+    private Instant firstResponseDeadline;
+
     private Instant resolvedAt;
     private Instant onHoldSince;
     private Instant segmentStart;
@@ -160,6 +162,7 @@ public class Ticket {
             creditSegment(now, slaPolicy);
         }
         this.resolutionDeadline = slaPolicy.deadlineAfterClassification(this, priority, now);
+        this.firstResponseDeadline = slaPolicy.firstResponseDeadline(priority, createdAt);
         if (firstClassifiedAt == null) {
             this.firstClassifiedAt = now;
         }
@@ -371,9 +374,8 @@ public class Ticket {
         return resolutionDeadline;
     }
 
-    // Scaffold for the failing tests of #30.
     public Instant getFirstResponseDeadline() {
-        return null;
+        return firstResponseDeadline;
     }
 
     public Instant getResolvedAt() {
