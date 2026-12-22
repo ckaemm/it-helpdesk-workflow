@@ -67,4 +67,22 @@ class TicketReopeningTest {
         assertThat(ticket.getReopenCount()).isZero();
         assertThat(ticket.getHistory()).hasSize(3);
     }
+
+    @Test
+    void thirdReopeningIsRejectedInsideTheWindow() {
+        Instant now = RESOLVED_AT.plusSeconds(60);
+        ticket.reopen("owner", now, calendar);
+        ticket.resolve("Replaced the cable", "tech", now);
+        ticket.reopen("owner", now, calendar);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+        ticket.resolve("Replaced the projector", "tech", now);
+
+        assertThatThrownBy(() -> ticket.reopen("owner", now, calendar))
+                .isInstanceOf(TicketConflictException.class)
+                .hasMessageContaining("open a new ticket");
+
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.RESOLVED);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+        assertThat(ticket.getHistory()).hasSize(7);
+    }
 }
