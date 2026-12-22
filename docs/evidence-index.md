@@ -107,6 +107,36 @@ Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](htt
 | 2026-12-18 | Written client decision | Recep Göktuğ Avcı (simulated client), Cemil Koca | #8 and shared rules for #9 and #10 | [Original reply](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7828175474) and [English record F18–F26](elicitation.md#27-round-7) cover all nine questions. | CH-008 to CH-010 |
 | 2026-12-21 | Independent requirement review | Student from another team (name not published), Okay Sezer | #10 (REQ-07) | Before any code was written. The reviewer found the updated rules, the order of the list and the numbers for tickets on hold clear. One open point: whether critical or breached tickets on hold are in the list. They are, and REQ-07 says it now. Suggested for a later version: tickets resolved per week and repeated faults per building (outside the first version, CH-005) | TD-9 |
 
+### Issue #24 packaging rehearsal
+
+Before the dashboard merge, the local preview used application source at `fa21c66`, the Dockerfile and the release Compose override from the #24 branch. Maven passed all 168 tests. Docker built `it-helpdesk:issue24-preview`. In an isolated Compose project, the image started with PostgreSQL 16, the health endpoint returned `UP`, and the API created and retrieved synthetic ticket 1 (“Preview printer”, status `NEW`). The temporary project and its test volume were removed after verification. At this first rehearsal the hosted package, tagged release and rollback exercise were pending.
+
+An AI assistant drafted the CI packaging step, Compose override and deployment instructions and verified the local build, startup and API checks.
+
+**Simulated failed deployment and rollback, 22 December 2026.** The rehearsal used a dedicated Compose project and a single PostgreSQL 16 volume throughout. The previous local preview image was built from application revision `fa21c66`. The new local image was `it-helpdesk:0.1.0-1c4f7a7085ce0ce09f2ca7ad75c5fc314082fe98`. Full Maven verification at that revision passed 186 tests with zero failures, errors or skips.
+
+1. Started the previous preview and created ticket 1, “Rollback rehearsal”, status NEW. Health reported UP.
+2. Deployed the candidate on the same database. Health reported UP. Ticket 1 retained its title and status, the supervisor summary counted one NEW ticket and the root page served the dashboard.
+3. Simulated a bad deployment by overriding the candidate datasource URL to use port 1 on the database container. The app exited with code 1 and Compose failed its deployment check.
+4. Removed the override and restored the previous preview. The running container reported image `it-helpdesk:issue24-preview`, health returned UP and ticket 1 retained its title and status. The isolated project and volume were removed after verification.
+
+An AI assistant prepared the release notes, ran the exercise and checked the HTTP responses and restored image. The tagged release and its hosted artifact still require a successful packaging run on main.
+
+### v0.1.0 release notes (draft)
+
+This first increment lets a requester create a ticket and staff classify, assign and track it through resolution and closure. The service dashboard summarizes open work and highlights breached or critical tickets.
+
+| Included work | Issues |
+|---|---|
+| Ticket creation, classification and assignment | #3, #4, #5 |
+| SLA deadlines, status transitions, holds and closure | #6, #8 |
+| Dashboard summary and web page | #10 |
+| PostgreSQL setup and independent setup evidence | #13, #16 |
+| Requirements baseline and Kanban measurements | #1, #2, #21 |
+| Versioned image and deployment instructions | Packaging portion of #24, pending PR #28 |
+
+Ticket reopening (#9) and first-response tracking (REQ-08) remain outside this increment. For publication, use the successful packaging run on the merged `main` commit. Load its exact image artifact, verify health and ticket creation/retrieval with PostgreSQL, then record the tag, commit and run in the Releases table below. The [dashboard integration CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50875999356) covers the earlier application baseline.
+
 ## Releases
 
 | Version / Tag | Date | Commit | Included items | CI run | Notes |
