@@ -79,6 +79,9 @@ public class Ticket {
     @Column(length = 2000)
     private String resolutionNote;
 
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int reopenCount;
+
     @ElementCollection
     @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
     @OrderColumn(name = "sequence_number")
@@ -259,12 +262,22 @@ public class Ticket {
         transition(TicketStatus.CLOSED, actor, now, supervisor ? requireReason(reason) : null);
     }
 
-    // Scaffold for the failing tests of #9.
+    /**
+     * Returns a resolved ticket to its assignee. The end of the window itself is still accepted (DT-3).
+     */
     public void reopen(String actor, Instant now, WorkingHoursCalendar calendar) {
+        if (status != TicketStatus.RESOLVED) {
+            throw new TicketConflictException("Only resolved tickets can be reopened.");
+        }
+        if (now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
+            throw new TicketConflictException("The time to reopen this ticket is over. Please open a new ticket.");
+        }
+        reopenCount++;
+        transition(TicketStatus.REOPENED, actor, now, null);
     }
 
     public int getReopenCount() {
-        return 0;
+        return reopenCount;
     }
 
     private static String requireReason(String reason) {
