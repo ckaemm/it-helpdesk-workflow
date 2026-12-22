@@ -22,6 +22,10 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-014 | REQ-11, REQ-14 | Close strictly after the third weekday | WorkingHoursCalendarTest, TicketLifecycleTest, TicketLifecycleIntegrationTest | `0ac0560` (`tdd-red-14`) | `caf7538` | See notes | Cemil Koca | Pending | Issue #8 |
 | TDD-015 | REQ-03, REQ-10 / DEF-006 | Weekend hold and downgrade | HoldPriorityRegressionTest#loweringToHighDoesNotConvertWeekendHoursIntoWorkingHours | `67a8de3` (`tdd-red-15`) | `6f87fac` | No further refactor | Cemil Koca | Pending | #20 |
 | TDD-016 | REQ-03, REQ-10 / DEF-007 | Resume without a breach | HoldPriorityRegressionTest#resumingAfterAnOvernightHoldDoesNotCauseABreach | `745eeed` (`tdd-red-16`) | `039bd81` | No further refactor | Cemil Koca | Pending | #20 |
+| TDD-017 | REQ-07 | Dashboard numbers and order of urgent tickets | `DashboardSummaryTest` | `5d1baa3` (`tdd-red-17`) | `d1eec7b` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
+| TDD-018 | REQ-07 | Summary endpoint, roles and old tickets without a deadline | `DashboardIntegrationTest`, `DashboardSummaryTest#acceptsOldTicketsThatHaveAPriorityButNoDeadline` | `55bac69` (`tdd-red-18`) | `85465ae` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
+| TDD-019 | REQ-07 | Dashboard page at the root address | `DashboardPageTest` | `44cef0c` (`tdd-red-19`) | `5c4a1c4` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
+| TDD-020 | REQ-07 / DEF-008 | Only the newest dashboard request changes the page | `DashboardPageScriptTest` | `52ea521` (`tdd-red-20`) | `f296270` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
 
 ## Cycle details
 
@@ -399,3 +403,58 @@ At `039bd81`, both TDD-016 resume times pass. When the interval from hold entry 
 **TDD-015 Green, 20 December.** The [client decision](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7860963534) confirmed both existing expectations. Before the fix, both cases still returned 31 December at 17:30 Istanbul on `9289a29`. Green revision `6f87fac` measures each recorded hold on the downgraded calendar and includes an open hold through the classification time. Both cases now yield 22 December at 09:30. No further refactor was needed because the calculation reuses the existing transition history and working calendar. Separate H2 and isolated PostgreSQL 16 runs of `mvn -B -ntp clean verify` each reported 168 tests, zero failures, errors or skips, including the F18 raise and both TDD-016 resume cases.
 
 **Assistance.** An AI assistant drafted the downgrade calculation and CH-011 records, checked the expected deadline against the client reply, reproduced the two failures and ran both full suites. The correction replaces the earlier use of mixed-priority accumulated credit in downgrade calculations.
+
+## Dashboard (#10)
+
+The rules were clarified in `355b471` after the independent requirement review, before any test or code was written. The tests were not changed in the Green commits.
+
+### TDD-017 — Dashboard numbers (2026-12-21)
+
+- **Red** (`5d1baa3`, tag `tdd-red-17`). Command: `mvn -B -ntp test`. The commit has 7 new tests and a scaffold that returns an empty summary.
+
+  ```text
+  [ERROR] DashboardSummaryTest.countsSlaStatesAtTheGivenTime:83
+  expected: {"AT_RISK"=1, "BREACHED"=1, "ON_TRACK"=1}
+   but was: {}
+  [ERROR] Tests run: 175, Failures: 7, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`d1eec7b`). The summary goes through the tickets once, counts them and sorts the urgent tickets. All 175 tests passed.
+
+### TDD-018 — Summary endpoint and old tickets (2026-12-21)
+
+- **Red** (`55bac69`, tag `tdd-red-18`). Command: `mvn -B -ntp test`. The endpoint did not exist. The last test showed a real error in the code of TDD-017: a ticket with a priority but without a deadline stopped the whole summary.
+
+  ```text
+  [ERROR] DashboardIntegrationTest.rejectsRequesterWithForbidden:110 Status expected:<403> but was:<404>
+  [ERROR] DashboardIntegrationTest.showsSavedTicketsAndFollowsTheClock:82 Status expected:<200> but was:<404>
+  [ERROR] DashboardSummaryTest.acceptsOldTicketsThatHaveAPriorityButNoDeadline:140 NullPointer
+  [ERROR] Tests run: 181, Failures: 5, Errors: 1, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`85465ae`). Added the endpoint with the role check and handled tickets without an SLA state. All 181 tests passed.
+
+### TDD-019 — Dashboard page (2026-12-21)
+
+- **Red** (`44cef0c`, tag `tdd-red-19`). Command: `mvn -B -ntp test -Dtest=DashboardPageTest`. Both tests failed with 404 instead of 200, because there was no page.
+- **Green** (`5c4a1c4`). Added the page. All 183 tests passed with `mvn -B -ntp clean verify`. The tests only check that the page is served and uses the endpoint. The display was checked by hand in a browser with demo tickets.
+
+### TDD-020 — Order of the dashboard answers (2026-12-21)
+
+Cemil Koca found this error in the [review of PR #23](https://github.com/ckaemm/it-helpdesk-workflow/pull/23#pullrequestreview-6445713390). The new test runs the script of the page with GraalJS on a very small fake page and decides the order of the answers.
+
+- **Red** (`52ea521`, tag `tdd-red-20`). Command: `mvn -B -ntp test`. The older answer replaced the newer numbers, and a late failure hid the dashboard. The third test already passed. It checks that a failure of the newest request is still shown.
+
+  ```text
+  [ERROR] DashboardPageScriptTest.ignoresLateAnswerOfOlderRequest:45
+  expected: 2
+   but was: 0
+  [ERROR] DashboardPageScriptTest.ignoresLateFailureOfOlderRequest:56
+  Expecting value to be false but was true
+  [ERROR] Tests run: 186, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`f296270`). Every request gets a number, and only the newest one can change the page. All 186 tests passed with `mvn -B -ntp clean verify` on H2.

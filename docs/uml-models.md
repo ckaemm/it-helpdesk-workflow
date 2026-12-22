@@ -180,7 +180,7 @@ classDiagram
 
 **Rules.** A ticket has no priority and no category until it is classified, so both are `0..1` (REQ-04). There is only one `assigneeId`, so a ticket cannot have two technicians (REQ-02). `StatusChange` belongs to one ticket and stores the history (REQ-14). `version` is used to find simultaneous changes (REQ-15). `SlaPolicy` calculates the deadlines from DT-2. The resolution time starts at `firstClassifiedAt`, or at `reopenedAt` after a reopening. `firstClassifiedAt` is written only once. When the priority is raised, the new time counts from the moment of the change. Raising never moves the deadline later and lowering never moves it earlier (REQ-03). The policy uses the calendar, and `WorkingHoursCalendar` counts the working hours and business days (REQ-03, REQ-06, REQ-08, REQ-09, REQ-12). `startWork` is also used after `REOPENED`, and `resume` is used after `ON_HOLD`.
 
-The dashboard (REQ-07) and the closing job (REQ-11) belong to the service layer, so they are not in this domain diagram.
+The dashboard summary (REQ-07) only reads tickets and is not saved, and the closing job (REQ-11) belongs to the service layer, so they are not in this domain diagram.
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 

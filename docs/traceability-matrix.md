@@ -14,7 +14,7 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | REQ-04 | Technician/Supervisor may classify non-closed tickets. Missing role or Requester → 403. Invalid enum names → 400. Closed ticket → 409 (CH-004 on #8 branch, 400 on baseline 09508eb) | C2 | Proposal §6, EC-05, EC-06, #4, PR #11 review | UML-1, 2, 3 | #4, #8 | `Ticket`, `UserRole`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketClassificationTest`, `TicketControllerIntegrationTest` ([TDD-002/003/010](tdd-evidence.md), [DEF-002](defect-log.md)) | Implemented |
 | REQ-05 | DT-1 transitions, classified work, reasons and 15–2,000 character notes | C4 | Proposal §6, EC-13, EC-20, EC-24, EC-25, CH-009 | UML-1, 2, 3, 5 | #8 | `Ticket`, `TicketService`, `TicketController`, `ClosingJob` | `TicketStartTest`, `TicketStartIntegrationTest`, `TicketLifecycleTest`, `TicketLifecycleIntegrationTest` ([TDD-011 to 014](tdd-evidence.md)) | In Progress |
 | REQ-06 | Owner reopens within 3 business days, at most 2 times | C4 | Proposal §6, EC-11, EC-12, EC-26, CH-001, CH-010 | UML-1, 2, 4, 5 | #9 | | | Planned |
-| REQ-07 | Dashboard for Technician and Supervisor | C5 | Proposal §6, EC-16, EC-17, EC-21, EC-23, CH-008 | UML-1 | #10 | | | Planned |
+| REQ-07 | Dashboard for Technician and Supervisor | C5 | Proposal §6, EC-16, EC-17, EC-21, EC-23, CH-008 | UML-1 | #10 | `DashboardSummary`, `DashboardService`, `DashboardController`, `index.html` | `DashboardSummaryTest`, `DashboardIntegrationTest`, `DashboardPageTest`, `DashboardPageScriptTest` ([TDD-017 to 020](tdd-evidence.md)) | Implemented |
 | REQ-08 | First response deadline; first assignment is the response | C5 | EC-08 | UML-2 | No issue yet | | | Planned |
 | REQ-09 | Critical counts 24/7, other priorities in working hours | C5 | EC-09, CH-003 | UML-2, 4 | #6 | `WorkingHoursCalendar`, `SlaPolicy` | `WorkingHoursCalendarTest`, `SlaPolicyTest` ([TDD-007/008](tdd-evidence.md)) | Implemented |
 | REQ-10 | Resolution time stops while `ON_HOLD` | C5 | EC-10, EC-23, CH-008, CH-011 | UML-2, 5 | #8 and #6 | `Ticket.creditSegment`, `SlaPolicy` | `TicketLifecycleTest`, `TicketLifecycleIntegrationTest` (TDD-013), `HoldPriorityRegressionTest` (TDD-015/016) | In Progress |
@@ -34,6 +34,6 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 | C2 Classification | REQ-04 | No, CH-004 passed local regression and awaits review |
 | C3 Assignment | REQ-02, REQ-15 | No, REQ-15 does not cover all changes yet |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | No |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, pause handling is in review, first response and dashboard work remains |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, REQ-07 is in review (PR #23) and REQ-08 (first response) remains |
 
 The non-functional requirements are checked with the methods in SRS section 4. None of them is verified yet.

@@ -151,6 +151,17 @@ Use the health, create and read checks above against this deployment. Record the
 
 For a rollback exercise, start with a known working image and record a synthetic ticket ID. Keep that image loaded. In the same Compose project and directory, deploy the candidate, record the failed deployment check and label it as an exercise if simulated. Restore `HELPDESK_IMAGE` to the exact previous tag and run the same Compose command. Verify health and retrieve the original ticket by ID. Replacing the app container preserves the PostgreSQL named volume. Application rollback requires a database schema compatible with the previous version. Back up the database before a schema-changing deployment.
 
+
+### Dashboard
+
+Open `http://localhost:8080/` and choose the role technician or supervisor. The page shows the number of tickets and the list of critical and breached tickets. Breached critical tickets are red, and tickets on hold are marked. There is no real login, so the role is only a choice on the page.
+
+The page reads this endpoint, which returns 403 for requesters and for a missing role:
+
+```bash
+curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
+```
+
 ## Documentation
 
 | Document | Purpose |
