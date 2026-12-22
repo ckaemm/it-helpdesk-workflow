@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.dto.CreateTicketRequest;
+import com.uni.helpdesk.repository.TicketRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -72,6 +73,15 @@ class TicketControllerIntegrationTest {
         mockMvc.perform(get("/api/tickets"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+    }
+
+    @Test
+    void returnsEmptyListWhenThereAreNoTickets(@Autowired TicketRepository repository) throws Exception {
+        repository.deleteAll();
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test
