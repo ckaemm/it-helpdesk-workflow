@@ -182,7 +182,7 @@ Attributes used for every requirement:
 | Rationale | Free text statuses and missing explanations make the current list useless. |
 | Priority | Must |
 | Dependencies | REQ-02 |
-| Status | In review (#8) |
+| Status | Implemented (#8, PR #20) |
 | Version | 1.1 |
 | Verification | Unit test for every row of DT-1, integration test |
 | Boundaries and exceptions | Missing or blank required reasons and invalid notes give 400 with no change. A wrong role, or a technician who is not the assignee, gets 403. A transition that is not in DT-1 gets 409. Count note length after trimming. Starting work without classification gives 409. |
@@ -214,7 +214,7 @@ Attributes used for every requirement:
 | Rationale | The supervisor needs to see problems at a glance. |
 | Priority | Must |
 | Dependencies | REQ-02, REQ-03, REQ-12 |
-| Status | In review (#10, PR #23) |
+| Status | Implemented (#10, PR #23) |
 | Version | 1.2 |
 | Verification | Integration test, demonstration |
 | Boundaries and exceptions | Breached critical tickets are shown in red. With no tickets all counts are 0. Tickets without a priority are counted as unclassified. Only technicians and supervisors can read the summary, a requester or a missing role gets 403. The number by status counts all tickets. All other numbers and lists count only open tickets, which are all tickets that are not `RESOLVED` or `CLOSED`. A ticket that is `ON_HOLD` is counted under its frozen SLA state, and a separate number per SLA state shows how many are on hold. The list of critical and breached tickets also contains tickets on hold. Its order is: breached `CRITICAL` tickets, other breached tickets, remaining `CRITICAL` tickets, and the earliest deadline first inside each group. A ticket that was classified before the deadline was added (#6) has no SLA state. It is counted by priority, but not by SLA state, and it comes last in its group. |
@@ -262,7 +262,7 @@ Attributes used for every requirement:
 | Rationale | Waiting for a part or for the user is not the technician's fault. |
 | Priority | Must |
 | Dependencies | REQ-03, REQ-05, REQ-09 |
-| Status | In review (#8, using the calendar from #6) |
+| Status | Implemented (#8, PR #20, using the calendar from #6) |
 | Version | 1.2 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Split each hold at priority changes and count each segment under REQ-09 using its own priority. Sum each segment once, including across repeated holds. HIGH from Friday 16:30 to Monday 08:30 plus CRITICAL to 09:30 gives 2 hours. Freeze remaining time and SLA state during the hold. Elapsed time alone cannot trigger a breach. On a downgrade, recalculate prior holds and the elapsed part of any open hold under the new priority calendar. Count the rest of an open hold once on resume. A CRITICAL hold from Friday 18 December 2026 at 16:30 to Monday at 09:30 earns two HIGH working hours. Lowering to HIGH on Monday at 09:00 during the hold or at 10:00 after resume gives Tuesday 22 December at 09:30 in both cases when the first classification was at hold entry. After a reopening the paused time starts again from zero. A ticket that was breached before the pause stays breached. |
@@ -278,7 +278,7 @@ Attributes used for every requirement:
 | Rationale | Many users do not confirm the solution. |
 | Priority | Should |
 | Dependencies | REQ-05, REQ-06 |
-| Status | In review (#8) |
+| Status | Implemented (#8, PR #20) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock, integration test |
 | Boundaries and exceptions | For automatic closure and reopening, count the next three weekdays after resolution, keeping the Europe/Istanbul local time. Friday or Saturday at 20:00 gives Wednesday 20:00. A ticket is not automatically closed before or exactly at the cutoff. Reopening after it fails even before the job runs. It is closed at most 10 minutes after it. Running the closing job twice has no extra effect. |
@@ -294,7 +294,7 @@ Attributes used for every requirement:
 | Rationale | The team can react before the deadline is missed. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-09 |
-| Status | Base calculation implemented in #6. Hold behavior implemented in #8 (PR #20). Shown on the dashboard in #10, in review (PR #23) |
+| Status | Base calculation implemented in #6. Hold behavior implemented in #8 (PR #20). Shown on the dashboard in #10 (PR #23) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | During ON_HOLD retain the entry state, including AT_RISK or BREACHED. Outside a hold, 31 minutes left: on track. Exactly 30 minutes left: at risk. Deadline reached: breached. The 30 minutes are counted like the deadline (REQ-09): working minutes for `HIGH`, `MEDIUM` and `LOW`, normal minutes for `CRITICAL`. Example: a `HIGH` ticket with its deadline on Tuesday at 08:45 is at risk from Monday at 17:15. |
@@ -326,7 +326,7 @@ Attributes used for every requirement:
 | Rationale | The unit needs proof when a user says a request was ignored. |
 | Priority | Should |
 | Dependencies | REQ-05 |
-| Status | In review for #8 transitions, reopening pending in #9 |
+| Status | Implemented for the #8 transitions (PR #20), reopening pending in #9 |
 | Version | 1.1 |
 | Verification | Integration test |
 | Boundaries and exceptions | History must show hold and supervisor closure reasons. A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |
@@ -550,7 +550,7 @@ Direction of calls: controller → service → domain and repository → databas
 | `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | In review (#8) |
 | `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | In review (#8) |
 | `PATCH /api/tickets/{id}/reopen` with version and caller headers | Reopen a resolved ticket (REQ-06) | In review (#9) |
-| `GET /api/dashboard/summary` | Dashboard numbers | In review (#10, PR #23) |
+| `GET /api/dashboard/summary` | Dashboard numbers | Implemented (#10, PR #23) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
 | Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), in review for #8 transitions |

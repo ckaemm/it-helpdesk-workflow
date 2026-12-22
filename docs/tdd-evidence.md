@@ -525,3 +525,50 @@ The rule was clarified in `6580f19` after the independent requirement review, be
   ```
 
 - **Green** (`7f93ec7`). Added the endpoint, the owner check and `reopenCount` in the response. Closing and reopening now share one owner check, which was changed in the same commit. The service got the calendar as a new constructor parameter, so three older test classes pass it too. Their checks did not change. All 207 tests passed.
+
+## Fault injection (#25)
+
+This is a controlled exercise from 2026-12-22, not a real defect and not a TDD cycle. Each fault was added in its own separate copy of revision `cdc689a` and was never committed or pushed. The command was `mvn -B -ntp test` on H2.
+
+### Fault 1: a technician can work on the ticket of another technician
+
+Rule: only the assignee or a supervisor can change the work status (DT-1). The fault in `TicketService`:
+
+```diff
+-        if (callerRole == UserRole.TECHNICIAN && !callerId.trim().equals(ticket.getAssigneeId())) {
++        if (callerRole == UserRole.TECHNICIAN && ticket.getAssigneeId() == null) {
+```
+
+Eight tests failed, for example:
+
+```text
+[ERROR] TicketScenariosAcceptanceTest.resolvingWithoutPermissionOrNote:143
+expected: 403
+ but was: 200
+[ERROR] TransitionPermissionIntegrationTest.followsDecisionTable:99
+"RESOLVE in IN_PROGRESS by OTHER_TECHNICIAN: expected 403 but was 200"
+[ERROR] Tests run: 196, Failures: 8, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+### Fault 2: a resolution note with 14 characters is accepted
+
+Rule: the note has at least 15 characters (T5). The fault in `Ticket`:
+
+```diff
+-        if (trimmed.length() < 15) {
++        if (trimmed.length() < 14) {
+```
+
+One test failed:
+
+```text
+[ERROR] TicketLifecycleIntegrationTest.invalidNotesAndForbiddenActorsLeaveNoTrace
+Response status expected:<400> but was:<200>
+[ERROR] Tests run: 196, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+### Result
+
+Both faults were found. After the correct code was restored, all 196 tests passed in both copies. Only one test protects the limit of 15 characters, so its case with 14 characters must stay. The acceptance and permission tests of #25 passed the first time because the rules already existed. Fault 1 shows that they can fail.

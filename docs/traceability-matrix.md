@@ -30,10 +30,40 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 
 | Capability | Requirements | All verified? |
 |---|---|---|
-| C1 Ticket creation | REQ-01, REQ-13 | No, REQ-13 needs a test for an empty list |
-| C2 Classification | REQ-04 | No, CH-004 passed local regression and awaits review |
+| C1 Ticket creation | REQ-01, REQ-13 | Yes |
+| C2 Classification | REQ-04 | Yes, CH-004 was reviewed in PR #20 |
 | C3 Assignment | REQ-02, REQ-15 | No, REQ-15 does not cover all changes yet |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | No |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, REQ-07 is in review (PR #23) and REQ-08 (first response) remains |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, the client must confirm two rules of REQ-07 (TD-9), and REQ-08 (first response) remains |
 
-The non-functional requirements are checked with the methods in SRS section 4. None of them is verified yet.
+The non-functional requirements are checked with the methods in SRS section 4. Results so far:
+
+- **NFR-04:** `TransitionPermissionIntegrationTest` tried all 252 combinations of 6 actions, 7 statuses and 6 kinds of callers. All 231 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) is added with #9.
+- **NFR-05:** line coverage is 299/303 in `domain` and 93/95 in `service`, together 98%.
+- **NFR-01 and NFR-02:** both targets were met on 2026-12-22, see [the results](#load-check-of-22-december-2026).
+- NFR-03 is not measured yet (#25). It needs Docker.
+
+The acceptance scenarios SC-1, SC-3 and SC-4 run in `TicketScenariosAcceptanceTest`. SC-1 does not check the first response deadline, because REQ-08 is not implemented. SC-2 is added with #9.
+
+### Load check of 22 December 2026
+
+The program `tools/LoadCheck.java` ran against the packaged application of revision `7f03b26` with an empty database.
+
+| Requirement | Requests | Failed | Median | 95% finished in | Slowest | Target for 95% |
+|---|---:|---:|---:|---:|---:|---|
+| NFR-02 dashboard summary | 100 | 0 | 39.5 ms | 54.5 ms | 67.5 ms | 1 second, met |
+| NFR-01 create and read | 5,937 | 0 | 1.8 ms | 9.1 ms | 29.7 ms | 500 ms, met |
+| NFR-01 only create | 2,977 | 0 | 2.5 ms | 9.7 ms | 29.7 ms | |
+| NFR-01 only read one ticket | 2,960 | 0 | 1.5 ms | 2.2 ms | 4.2 ms | |
+
+**Workload.** First 10,000 synthetic tickets were created over the API: 1,000 new, 2,000 assigned, 3,000 in progress, 1,000 on hold and 3,000 resolved. Then the dashboard was requested 100 times, one after another. After that 20 users worked at the same time for 5 minutes. Each user created a ticket and read a random stored ticket in turn, with a pause of 1 second after each request. At the end there were 12,977 tickets.
+
+**Environment.** One laptop with Windows 11, Intel i7-12700H and 32 GB memory, Java 21 and PostgreSQL 17.6. The application, the database and the program ran on the same laptop.
+
+**Limits.** There was no network between the user and the server, so real users will wait longer. The project uses PostgreSQL 16 in Docker, but this check used version 17 without Docker. The SRS does not say how long users pause, so the pause of 1 second is our choice.
+
+To repeat it, start the application with an empty test database and run:
+
+```bash
+java tools/LoadCheck.java http://localhost:8080 10000 300
+```
