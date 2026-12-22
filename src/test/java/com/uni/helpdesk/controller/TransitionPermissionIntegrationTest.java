@@ -24,12 +24,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * NFR-04: tries every action in every status with every kind of caller (SRS, DT-1).
- * Reopening (T8) is added with #9. The system closes tickets without a request (T7), so it is not here.
+ * The system closes tickets without a request (T7), so it is not here.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -38,7 +37,7 @@ class TransitionPermissionIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-12-21T07:00:00Z");
     private static final String NOTE = "Lamp replaced and tested";
 
-    private enum Action { ASSIGN, START, HOLD, RESUME, RESOLVE, CLOSE }
+    private enum Action { ASSIGN, START, HOLD, RESUME, RESOLVE, CLOSE, REOPEN }
 
     private enum Caller {
         OWNER("staff-12", "REQUESTER"),
@@ -62,9 +61,6 @@ class TransitionPermissionIntegrationTest {
 
     @Autowired
     private TicketService service;
-
-    @Autowired
-    private JdbcTemplate db;
 
     @MockBean
     private Clock clock;
@@ -106,6 +102,7 @@ class TransitionPermissionIntegrationTest {
             case ASSIGN -> caller == Caller.SUPERVISOR || (status == TicketStatus.NEW
                     && (caller == Caller.ASSIGNEE || caller == Caller.OTHER_TECHNICIAN));
             case CLOSE -> caller == Caller.SUPERVISOR || caller == Caller.OWNER;
+            case REOPEN -> caller == Caller.OWNER;
             default -> caller == Caller.SUPERVISOR
                     || (caller == Caller.ASSIGNEE && status != TicketStatus.NEW);
         };
@@ -118,7 +115,7 @@ class TransitionPermissionIntegrationTest {
             case HOLD -> status == TicketStatus.IN_PROGRESS;
             case RESUME -> status == TicketStatus.ON_HOLD;
             case RESOLVE -> status == TicketStatus.IN_PROGRESS || status == TicketStatus.REOPENED;
-            case CLOSE -> status == TicketStatus.RESOLVED;
+            case CLOSE, REOPEN -> status == TicketStatus.RESOLVED;
         };
         return allowedStatus ? 200 : 409;
     }
@@ -142,8 +139,7 @@ class TransitionPermissionIntegrationTest {
         if (status == TicketStatus.CLOSED) {
             service.close(id, version(id), "staff-12", UserRole.REQUESTER, null);
         } else if (status == TicketStatus.REOPENED) {
-            // Reopening does not exist before #9.
-            db.update("update tickets set status = 'REOPENED' where id = ?", id);
+            service.reopen(id, version(id), "staff-12", UserRole.REQUESTER);
         }
         assertThat(service.getTicket(id).getStatus()).isEqualTo(status);
         return id;

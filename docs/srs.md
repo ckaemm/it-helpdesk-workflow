@@ -326,7 +326,7 @@ Attributes used for every requirement:
 | Rationale | The unit needs proof when a user says a request was ignored. |
 | Priority | Should |
 | Dependencies | REQ-05 |
-| Status | Implemented for the #8 transitions (PR #20), reopening pending in #9 |
+| Status | Implemented for the #8 transitions (PR #20), reopening in review (#9) |
 | Version | 1.1 |
 | Verification | Integration test |
 | Boundaries and exceptions | History must show hold and supervisor closure reasons. A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |

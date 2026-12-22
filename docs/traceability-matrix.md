@@ -13,7 +13,7 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | REQ-03 | Resolution deadline from priority; breach detection | C5 | Proposal §10, EC-07, EC-19, EC-22, CH-003, CH-007, CH-011 | UML-2 | #6, #8 | `SlaPolicy`, `Ticket`, `TicketService`, `TicketResponse` | `HoldPriorityRegressionTest` (TDD-015), `SlaPolicyTest`, `TicketSlaIntegrationTest` ([TDD-008/009](tdd-evidence.md), [DEF-005](defect-log.md)) | Implemented |
 | REQ-04 | Technician/Supervisor may classify non-closed tickets. Missing role or Requester → 403. Invalid enum names → 400. Closed ticket → 409 (CH-004 on #8 branch, 400 on baseline 09508eb) | C2 | Proposal §6, EC-05, EC-06, #4, PR #11 review | UML-1, 2, 3 | #4, #8 | `Ticket`, `UserRole`, `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketClassificationTest`, `TicketControllerIntegrationTest` ([TDD-002/003/010](tdd-evidence.md), [DEF-002](defect-log.md)) | Implemented |
 | REQ-05 | DT-1 transitions, classified work, reasons and 15–2,000 character notes | C4 | Proposal §6, EC-13, EC-20, EC-24, EC-25, CH-009 | UML-1, 2, 3, 5 | #8 | `Ticket`, `TicketService`, `TicketController`, `ClosingJob` | `TicketStartTest`, `TicketStartIntegrationTest`, `TicketLifecycleTest`, `TicketLifecycleIntegrationTest` ([TDD-011 to 014](tdd-evidence.md)) | In Progress |
-| REQ-06 | Owner reopens within 3 business days, at most 2 times | C4 | Proposal §6, EC-11, EC-12, EC-26, CH-001, CH-010 | UML-1, 2, 4, 5 | #9 | `Ticket.reopen`, `SlaPolicy`, `WorkingHoursCalendar.reopeningCutoff`, `TicketService`, `TicketController` | `TicketReopeningTest`, `TicketReopeningIntegrationTest` ([TDD-021 to 024](tdd-evidence.md)) | In Progress |
+| REQ-06 | Owner reopens within 3 business days, at most 2 times | C4 | Proposal §6, EC-11, EC-12, EC-26, CH-001, CH-010 | UML-1, 2, 4, 5 | #9 | `Ticket.reopen`, `SlaPolicy`, `WorkingHoursCalendar.reopeningCutoff`, `TicketService`, `TicketController` | `TicketReopeningTest`, `TicketReopeningIntegrationTest`, `TicketScenariosAcceptanceTest` ([TDD-021 to 024](tdd-evidence.md)) | In Progress |
 | REQ-07 | Dashboard for Technician and Supervisor | C5 | Proposal §6, EC-16, EC-17, EC-21, EC-23, CH-008 | UML-1 | #10 | `DashboardSummary`, `DashboardService`, `DashboardController`, `index.html` | `DashboardSummaryTest`, `DashboardIntegrationTest`, `DashboardPageTest`, `DashboardPageScriptTest` ([TDD-017 to 020](tdd-evidence.md)) | Implemented |
 | REQ-08 | First response deadline; first assignment is the response | C5 | EC-08 | UML-2 | #30 | | | Planned |
 | REQ-09 | Critical counts 24/7, other priorities in working hours | C5 | EC-09, CH-003 | UML-2, 4 | #6 | `WorkingHoursCalendar`, `SlaPolicy` | `WorkingHoursCalendarTest`, `SlaPolicyTest` ([TDD-007/008](tdd-evidence.md)) | Implemented |
@@ -38,12 +38,12 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 
 The non-functional requirements are checked with the methods in SRS section 4. Results so far:
 
-- **NFR-04:** `TransitionPermissionIntegrationTest` tried all 252 combinations of 6 actions, 7 statuses and 6 kinds of callers. All 231 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) is added with #9.
+- **NFR-04:** `TransitionPermissionIntegrationTest` tried all 294 combinations of 7 actions, 7 statuses and 6 kinds of callers. All 272 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) was added with #9.
 - **NFR-05:** line coverage is 299/303 in `domain` and 93/95 in `service`, together 98%.
 - **NFR-01 and NFR-02:** both targets were met on 2026-12-22, see [the results](#load-check-of-22-december-2026).
 - NFR-03 is not measured yet (#25). It needs Docker.
 
-The acceptance scenarios SC-1, SC-3 and SC-4 run in `TicketScenariosAcceptanceTest`. SC-1 does not check the first response deadline, because REQ-08 is not implemented. SC-2 is added with #9.
+The acceptance scenarios SC-1 to SC-4 run in `TicketScenariosAcceptanceTest`. SC-1 does not check the first response deadline, because REQ-08 is not implemented.
 
 ### Load check of 22 December 2026
 
