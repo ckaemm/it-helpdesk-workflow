@@ -266,7 +266,7 @@ public class Ticket {
     /**
      * Returns a resolved ticket to its assignee. The end of the window itself is still accepted (DT-3).
      */
-    public void reopen(String actor, Instant now, WorkingHoursCalendar calendar) {
+    public void reopen(String actor, Instant now, WorkingHoursCalendar calendar, SlaPolicy policy) {
         if (status != TicketStatus.RESOLVED) {
             throw new TicketConflictException("Only resolved tickets can be reopened.");
         }
