@@ -39,7 +39,7 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 The non-functional requirements are checked with the methods in SRS section 4. Results so far:
 
 - **NFR-04:** `TransitionPermissionIntegrationTest` tried all 294 combinations of 7 actions, 7 statuses and 6 kinds of callers. All 272 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) was added with #9.
-- **NFR-05:** line coverage is 299/303 in `domain` and 93/95 in `service`, together 98%.
+- **NFR-05:** line coverage is 313/316 in `domain` and 101/103 in `service`, together 98.8%.
 - **NFR-01 and NFR-02:** both targets were met on 2026-12-22, see [the results](#load-check-of-22-december-2026).
 - NFR-03 is not measured yet (#25). It needs Docker.
 
