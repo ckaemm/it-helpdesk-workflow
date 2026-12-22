@@ -29,6 +29,7 @@ public class Ticket {
     public static final int MAX_DESCRIPTION_LENGTH = 2000;
     public static final int MAX_REQUESTER_ID_LENGTH = 100;
     public static final int MAX_ASSIGNEE_ID_LENGTH = 100;
+    public static final int MAX_REOPENINGS = 2;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -271,6 +272,10 @@ public class Ticket {
         }
         if (now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
             throw new TicketConflictException("The time to reopen this ticket is over. Please open a new ticket.");
+        }
+        if (reopenCount >= MAX_REOPENINGS) {
+            throw new TicketConflictException(
+                    "This ticket was already reopened " + MAX_REOPENINGS + " times. Please open a new ticket.");
         }
         reopenCount++;
         transition(TicketStatus.REOPENED, actor, now, null);
