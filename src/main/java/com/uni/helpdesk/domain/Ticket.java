@@ -259,6 +259,14 @@ public class Ticket {
         transition(TicketStatus.CLOSED, actor, now, supervisor ? requireReason(reason) : null);
     }
 
+    // Scaffold for the failing tests of #9.
+    public void reopen(String actor, Instant now, WorkingHoursCalendar calendar) {
+    }
+
+    public int getReopenCount() {
+        return 0;
+    }
+
     private static String requireReason(String reason) {
         if (reason == null || reason.isBlank()) {
             throw new InvalidTicketException("A reason is required.");
