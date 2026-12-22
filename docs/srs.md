@@ -198,7 +198,7 @@ Attributes used for every requirement:
 | Rationale | Unfixed problems must come back, but old tickets must not stay open forever. |
 | Priority | Must |
 | Dependencies | REQ-05, REQ-09 |
-| Status | Proposed (#9) |
+| Status | In review (#9) |
 | Version | 1.2 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Exactly at the end of the window reopening is accepted, one second later it is rejected with 409. The third reopening is also rejected with 409. In both cases the message tells the user to open a new ticket. `CLOSED` tickets cannot be reopened (409). Other users get 403. All conditions are in DT-3. The ticket keeps its assignee. If the priority changes after a reopening, the rules of REQ-03 apply and the time counts from the reopening instead of the first classification. |
@@ -230,7 +230,7 @@ Attributes used for every requirement:
 | Rationale | Users call again when they do not know that their request was seen. |
 | Priority | Should |
 | Dependencies | REQ-02, REQ-04, REQ-09 |
-| Status | Proposed (no issue yet) |
+| Status | Proposed (#30) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification. A later reassignment does not change the recorded response time. |
@@ -440,11 +440,11 @@ Y = yes, N = no, - = not important. The conditions are checked from top to botto
 |---|---|
 | Function | Reopen a ticket |
 | Description | Returns a resolved ticket to the technician because the problem is not fixed |
-| Inputs | Ticket ID, user ID, role |
+| Inputs | Ticket ID, version, user ID, role |
 | Source | The owner of the ticket, through the REST API |
 | Outputs | The updated ticket, or an error |
 | Destination | Caller and database |
-| Action | 1. Find the ticket (404 if unknown). 2. Check the conditions of DT-3 in order. 3. Set the status to `REOPENED` and increase the reopening count by 1. 4. Start a new resolution deadline with the same priority. 5. Add a history entry. |
+| Action | 1. Find the ticket (404 if unknown). 2. Check the owner (403), then the version (400 if missing, 409 if stale). 3. Check the other conditions of DT-3 in order. 4. Set the status to `REOPENED` and increase the reopening count by 1. 5. Start a new resolution deadline with the same priority. 6. Add a history entry. |
 | Requires | Clock, working hours calendar, ticket repository |
 | Precondition | The ticket is `RESOLVED`, the window is open and the count is less than 2 |
 | Postcondition | The status is `REOPENED`, the count is 1 or 2, and the assignee is the same. After an error nothing is changed |
@@ -549,7 +549,7 @@ Direction of calls: controller → service → domain and repository → databas
 | `PATCH /api/tickets/{id}/hold` and `/resume` | Pause with a reason or resume work | In review (#8) |
 | `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | In review (#8) |
 | `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | In review (#8) |
-| Reopen a ticket | REQ-06 | Planned (#9) |
+| `PATCH /api/tickets/{id}/reopen` with version and caller headers | Reopen a resolved ticket (REQ-06) | In review (#9) |
 | `GET /api/dashboard/summary` | Dashboard numbers | In review (#10, PR #23) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |

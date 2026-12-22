@@ -132,10 +132,11 @@ Use the latest integer `version` in each PATCH body, plus the same caller header
 | `/resume` | `{"version":4}` | IN_PROGRESS, pause credit applied |
 | `/resolve` | `{"version":5,"resolutionNote":"Installed and tested the replacement"}` | RESOLVED, 15–2,000 characters after trimming |
 | `/close` | `{"version":6}` | CLOSED when sent by the owner with role REQUESTER and ID demo-01 |
+| `/reopen` (instead of `/close`) | `{"version":6}` | REOPENED when sent by the owner with role REQUESTER and ID demo-01 |
 
 The assignee or a supervisor can hold, resume or resolve. A supervisor closing a resolved ticket must include a nonblank `reason`. Inspect `GET /api/tickets/{id}/history` for ordered transitions, actors and reasons. Classification and reassignment do not add status changes. No historical entries are fabricated for rows created before this feature.
 
-The closing job runs each minute by default. It closes RESOLVED tickets strictly after three weekdays at the same Istanbul time. The test profile disables scheduling and calls the job directly. Reopening itself belongs to #9.
+The closing job runs each minute by default. It closes RESOLVED tickets strictly after three weekdays at the same Istanbul time. The test profile disables scheduling and calls the job directly. Until the ticket closes at this cutoff, the owner can reopen it, at most 2 times. A reopened ticket keeps its technician and gets a new resolution deadline. After the cutoff or the second reopening the request returns 409, and the user has to open a new ticket.
 
 ### Deploy or roll back a packaged image
 
