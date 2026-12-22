@@ -30,6 +30,7 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-022 | REQ-06 | The third reopening is rejected | `TicketReopeningTest#thirdReopeningIsRejectedInsideTheWindow` | `47fd038` (`tdd-red-22`) | `48877f2` | Not needed | Okay Sezer | Pending | Issue #9 |
 | TDD-023 | REQ-06, REQ-03 | The resolution time starts again after a reopening | `TicketReopeningTest#resolutionTimeStartsAgainWithTheSamePriority`, `#loweredPriorityCountsFromTheReopening` | `8f7274d` (`tdd-red-23`) | `db73fab` | Not needed | Okay Sezer | Pending | Issue #9 |
 | TDD-024 | REQ-06, REQ-15 | Reopen endpoint, only for the owner | `TicketReopeningIntegrationTest` | `2346908` (`tdd-red-24`) | `7f93ec7` | See notes | Okay Sezer | Pending | Issue #9 |
+| TDD-025 | REQ-10 / DEF-009 | The paused time starts from zero after a reopening | `TicketReopeningIntegrationTest#pausedTimeStartsAgainFromZero` | `1a82d8d` (`tdd-red-25`) | `084bdc1` | Not needed | Okay Sezer | Pending | #31 |
 
 ## Cycle details
 
@@ -525,6 +526,22 @@ The rule was clarified in `6580f19` after the independent requirement review, be
   ```
 
 - **Green** (`7f93ec7`). Added the endpoint, the owner check and `reopenCount` in the response. Closing and reopening now share one owner check, which was changed in the same commit. The service got the calendar as a new constructor parameter, so three older test classes pass it too. Their checks did not change. All 207 tests passed.
+
+### TDD-025 — Paused time after a reopening (2026-12-22)
+
+Cemil Koca found this error in the review of PR #31.
+
+- **Red** (`1a82d8d`, tag `tdd-red-25`). Command: `mvn -B -ntp test -Dtest=TicketReopeningIntegrationTest`. The ticket was on hold for one hour before it was resolved and reopened.
+
+  ```text
+  [ERROR] TicketReopeningIntegrationTest.pausedTimeStartsAgainFromZero:168
+  expected: 0L
+   but was: 3600L
+  [ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`084bdc1`). Reopening sets the paused time to zero. All 221 tests passed with `mvn -B -ntp test`.
 
 ## Fault injection (#25)
 
