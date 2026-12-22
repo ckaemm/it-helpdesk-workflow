@@ -85,6 +85,7 @@ The first version does not include:
 | 1.2 | 2026-12-20 | Cemil Koca | Applied the client decision on downgrade credit to REQ-03 and REQ-10 (CH-011). |
 | 1.3 | 2026-12-21 | Okay Sezer | Clear counting and sorting rules for the dashboard (REQ-07, TD-9) |
 | 1.4 | 2026-12-22 | Okay Sezer | Assignee and priority changes after a reopening (REQ-06) |
+| 1.5 | 2026-12-22 | Okay Sezer | Priority changes and tickets outside working hours for the first response (REQ-08, TD-10) |
 
 ## 2. User requirements
 
@@ -231,9 +232,9 @@ Attributes used for every requirement:
 | Priority | Should |
 | Dependencies | REQ-02, REQ-04, REQ-09 |
 | Status | Proposed (#30) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification. A later reassignment does not change the recorded response time. |
+| Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification, but the time always counts from the creation. If the target time has already passed at the classification, the response is late at once. A `HIGH` ticket created on Monday at 22:00 has its deadline on Tuesday at 09:30. If the priority changes before the first assignment, the deadline is calculated again from the creation time. After the first assignment and the first classification the result stays fixed (TD-10). A later reassignment does not change the recorded response time. |
 
 ### REQ-09: Working hours
 
@@ -580,6 +581,7 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
 | TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
 | TD-9 | Resolved and closed tickets are counted only by status. The dashboard list shows breached critical tickets first, then other breached tickets, then the remaining critical tickets | REQ-07 | To be confirmed |
+| TD-10 | A priority change before the first assignment changes the first response deadline, which always counts from the creation. After the first assignment and the first classification the result stays fixed | REQ-08 | To be confirmed |
 
 ## 10. Differences from earlier documents
 
