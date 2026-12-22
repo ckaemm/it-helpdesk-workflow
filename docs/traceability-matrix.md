@@ -41,7 +41,7 @@ The non-functional requirements are checked with the methods in SRS section 4. R
 - **NFR-04:** `TransitionPermissionIntegrationTest` tried all 252 combinations of 6 actions, 7 statuses and 6 kinds of callers. All 231 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) is added with #9.
 - **NFR-05:** line coverage is 299/303 in `domain` and 93/95 in `service`, together 98%.
 - **NFR-01 and NFR-02:** both targets were met on 2026-12-22, see [the results](#load-check-of-22-december-2026).
-- NFR-03 is not measured yet (#25). It needs Docker.
+- **NFR-03:** the target was met on 2026-12-22. Cemil Koca created 1,000 tickets, killed the application container with SIGKILL and started it again. `/health` was `UP` after 2.19 seconds (limit 60 seconds), and all 1,000 tickets were unchanged. The check used Docker 29.6.2 and PostgreSQL 16.16 on an Apple M5 computer with 16 GB memory, and an image built from PR #29 (`47cdb44`). The commands are in [the comment on PR #29](https://github.com/ckaemm/it-helpdesk-workflow/pull/29#issuecomment-7962129141).
 
 The acceptance scenarios SC-1, SC-3 and SC-4 run in `TicketScenariosAcceptanceTest`. SC-1 does not check the first response deadline, because REQ-08 is not implemented. SC-2 is added with #9.
 
