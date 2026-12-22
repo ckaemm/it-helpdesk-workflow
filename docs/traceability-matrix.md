@@ -30,10 +30,16 @@ REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
 
 | Capability | Requirements | All verified? |
 |---|---|---|
-| C1 Ticket creation | REQ-01, REQ-13 | No, REQ-13 needs a test for an empty list |
-| C2 Classification | REQ-04 | No, CH-004 passed local regression and awaits review |
+| C1 Ticket creation | REQ-01, REQ-13 | Yes |
+| C2 Classification | REQ-04 | Yes, CH-004 was reviewed in PR #20 |
 | C3 Assignment | REQ-02, REQ-15 | No, REQ-15 does not cover all changes yet |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | No |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, REQ-07 is in review (PR #23) and REQ-08 (first response) remains |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | No, the client must confirm two rules of REQ-07 (TD-9), and REQ-08 (first response) remains |
 
-The non-functional requirements are checked with the methods in SRS section 4. None of them is verified yet.
+The non-functional requirements are checked with the methods in SRS section 4. Results so far:
+
+- **NFR-04:** `TransitionPermissionIntegrationTest` tried all 252 combinations of 6 actions, 7 statuses and 6 kinds of callers. All 231 combinations that are not allowed were rejected and did not change the ticket. Reopening (T8) is added with #9.
+- **NFR-05:** line coverage is 299/303 in `domain` and 93/95 in `service`, together 98%.
+- NFR-01, NFR-02 and NFR-03 are not measured yet (#25).
+
+The acceptance scenarios SC-1, SC-3 and SC-4 run in `TicketScenariosAcceptanceTest`. SC-1 does not check the first response deadline, because REQ-08 is not implemented. SC-2 is added with #9.
