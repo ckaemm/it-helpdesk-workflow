@@ -84,6 +84,7 @@ The first version does not include:
 | 1.1 | 2026-12-18 | Cemil Koca | Round 7, CH-008 to CH-010, DT-1 and shared time boundaries |
 | 1.2 | 2026-12-20 | Cemil Koca | Applied the client decision on downgrade credit to REQ-03 and REQ-10 (CH-011). |
 | 1.3 | 2026-12-21 | Okay Sezer | Clear counting and sorting rules for the dashboard (REQ-07, TD-9) |
+| 1.4 | 2026-12-22 | Okay Sezer | Assignee and priority changes after a reopening (REQ-06) |
 
 ## 2. User requirements
 
@@ -198,9 +199,9 @@ Attributes used for every requirement:
 | Priority | Must |
 | Dependencies | REQ-05, REQ-09 |
 | Status | Proposed (#9) |
-| Version | 1.1 |
+| Version | 1.2 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Exactly at the end of the window reopening is accepted, one second later it is rejected with 409. The third reopening is also rejected with 409. In both cases the message tells the user to open a new ticket. `CLOSED` tickets cannot be reopened (409). Other users get 403. All conditions are in DT-3. |
+| Boundaries and exceptions | Exactly at the end of the window reopening is accepted, one second later it is rejected with 409. The third reopening is also rejected with 409. In both cases the message tells the user to open a new ticket. `CLOSED` tickets cannot be reopened (409). Other users get 403. All conditions are in DT-3. The ticket keeps its assignee. If the priority changes after a reopening, the rules of REQ-03 apply and the time counts from the reopening instead of the first classification. |
 
 ### REQ-07: Dashboard
 
