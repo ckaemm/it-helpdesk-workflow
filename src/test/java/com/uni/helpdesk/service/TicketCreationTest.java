@@ -48,7 +48,7 @@ class TicketCreationTest {
 
         Clock fixedClock = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
         ticketService = new TicketService(
-                stubRepository, fixedClock, new SlaPolicy(new WorkingHoursCalendar()));
+                stubRepository, fixedClock, new SlaPolicy(new WorkingHoursCalendar()), new WorkingHoursCalendar());
     }
 
     @Test

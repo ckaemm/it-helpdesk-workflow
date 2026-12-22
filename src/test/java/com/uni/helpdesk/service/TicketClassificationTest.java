@@ -70,7 +70,7 @@ class TicketClassificationTest {
 
         Clock fixedClock = Clock.fixed(CLASSIFIED_AT, ZoneOffset.UTC);
         ticketService = new TicketService(
-                stubRepository, fixedClock, SLA_POLICY);
+                stubRepository, fixedClock, SLA_POLICY, new WorkingHoursCalendar());
     }
 
     @Test

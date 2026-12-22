@@ -27,7 +27,8 @@ public record TicketResponse(
         String resolutionNote,
         Instant resolvedAt,
         Instant onHoldSince,
-        long pausedSeconds) {
+        long pausedSeconds,
+        int reopenCount) {
 
     public static TicketResponse from(Ticket ticket, SlaState slaState) {
         return new TicketResponse(
@@ -47,6 +48,7 @@ public record TicketResponse(
                 ticket.getResolutionNote(),
                 ticket.getResolvedAt(),
                 ticket.getOnHoldSince(),
-                ticket.getPausedTime().toSeconds());
+                ticket.getPausedTime().toSeconds(),
+                ticket.getReopenCount());
     }
 }

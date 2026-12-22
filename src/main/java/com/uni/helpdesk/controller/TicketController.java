@@ -130,6 +130,15 @@ public class TicketController {
         return toResponse(ticketService.close(id, request.version(), callerId, role, request.reason()));
     }
 
+    @PatchMapping("/{id}/reopen")
+    public TicketResponse reopen(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String callerId,
+            @RequestHeader(value = "X-User-Role", required = false) UserRole role,
+            @RequestBody VersionRequest request) {
+        return toResponse(ticketService.reopen(id, request.version(), callerId, role));
+    }
+
     @GetMapping("/{id}/history")
     public List<StatusChange> history(@PathVariable Long id) {
         return ticketService.history(id);

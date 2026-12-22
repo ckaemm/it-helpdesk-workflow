@@ -66,7 +66,8 @@ class TicketAssignmentTest {
         ticketService = new TicketService(
                 stubRepository,
                 Clock.fixed(ASSIGNED_AT, ZoneOffset.UTC),
-                new SlaPolicy(new WorkingHoursCalendar()));
+                new SlaPolicy(new WorkingHoursCalendar()),
+                new WorkingHoursCalendar());
     }
 
     @Test
