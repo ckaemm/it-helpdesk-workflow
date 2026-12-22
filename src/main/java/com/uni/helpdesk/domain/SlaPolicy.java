@@ -31,7 +31,7 @@ public class SlaPolicy {
         }
         if (change < 0) {
             // Lowered: never earlier than the current deadline.
-            Instant fromStart = addTime(newPriority, ticket.getFirstClassifiedAt(),
+            Instant fromStart = addTime(newPriority, ticket.getResolutionStart(),
                     resolutionTarget(newPriority).plus(holdCreditAtPriority(ticket, newPriority, now)));
             return fromStart.isAfter(oldDeadline) ? fromStart : oldDeadline;
         }
@@ -88,7 +88,7 @@ public class SlaPolicy {
         return remaining.compareTo(AT_RISK_LIMIT) <= 0 ? SlaState.AT_RISK : SlaState.ON_TRACK;
     }
 
-    private Instant resolutionDeadline(TicketPriority priority, Instant start) {
+    Instant resolutionDeadline(TicketPriority priority, Instant start) {
         return addTime(priority, start, resolutionTarget(priority));
     }
 

@@ -83,6 +83,8 @@ public class Ticket {
     @Column(nullable = false, columnDefinition = "integer default 0")
     private int reopenCount;
 
+    private Instant reopenedAt;
+
     @ElementCollection
     @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
     @OrderColumn(name = "sequence_number")
@@ -278,11 +280,20 @@ public class Ticket {
                     "This ticket was already reopened " + MAX_REOPENINGS + " times. Please open a new ticket.");
         }
         reopenCount++;
+        reopenedAt = now;
+        resolutionDeadline = policy.resolutionDeadline(priority, now);
         transition(TicketStatus.REOPENED, actor, now, null);
     }
 
     public int getReopenCount() {
         return reopenCount;
+    }
+
+    /**
+     * Returns when the current resolution time started: the last reopening, or else the first classification.
+     */
+    Instant getResolutionStart() {
+        return reopenedAt == null ? firstClassifiedAt : reopenedAt;
     }
 
     private static String requireReason(String reason) {
