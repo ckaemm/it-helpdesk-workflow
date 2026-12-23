@@ -34,7 +34,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * Acceptance tests for the scenarios in section 7 of the SRS. Every step uses only the API.
- * SC-2 (reopening too late) is added with #9.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -100,6 +99,42 @@ class TicketScenariosAcceptanceTest {
     }
 
     @Test
+    @DisplayName("SC-2: the owner reopens a ticket one second too late and is told to open a new one")
+    void reopeningTooLate() throws Exception {
+        long id = ticketResolvedOnThursdayAtTen();
+
+        timeIs("2026-12-22T10:00:01");
+        Answer rejected = actOnCurrentVersion(id, "reopen", OWNER, "REQUESTER", Map.of());
+
+        assertThat(rejected.status()).isEqualTo(409);
+        assertThat(rejected.text("message")).contains("open a new ticket");
+        assertThat(ticket(id).body().path("reopenCount").asInt()).isZero();
+        assertThat(ticket(id).text("status")).isEqualTo("RESOLVED");
+        assertThat(history(id)).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("SC-2: reopening is accepted until the last second, but not a third time")
+    void reopeningInsideTheWindow() throws Exception {
+        long id = ticketResolvedOnThursdayAtTen();
+
+        timeIs("2026-12-22T10:00:00");
+        Answer reopened = actOnCurrentVersion(id, "reopen", OWNER, "REQUESTER", Map.of());
+        assertThat(reopened.status()).isEqualTo(200);
+        assertThat(reopened.text("status")).isEqualTo("REOPENED");
+        assertThat(reopened.body().path("reopenCount").asInt()).isEqualTo(1);
+
+        resolve(id);
+        assertThat(actOnCurrentVersion(id, "reopen", OWNER, "REQUESTER", Map.of()).status()).isEqualTo(200);
+        resolve(id);
+        Answer third = actOnCurrentVersion(id, "reopen", OWNER, "REQUESTER", Map.of());
+        assertThat(third.status()).isEqualTo(409);
+        assertThat(third.text("message")).contains("open a new ticket");
+        assertThat(ticket(id).text("status")).isEqualTo("RESOLVED");
+        assertThat(ticket(id).body().path("reopenCount").asInt()).isEqualTo(2);
+    }
+
+    @Test
     @DisplayName("SC-3: two technicians take the same ticket at the same time and only one gets it")
     void concurrentFlow() throws Exception {
         timeIs("2026-12-21T10:00");
@@ -146,6 +181,22 @@ class TicketScenariosAcceptanceTest {
 
         assertThat(ticket(id).body()).isEqualTo(ticketBefore);
         assertThat(history(id)).isEqualTo(historyBefore);
+    }
+
+    private long ticketResolvedOnThursdayAtTen() throws Exception {
+        timeIs("2026-12-17T10:00");
+        long id = createTicket("Projector in B-104 does not turn on").body().path("id").asLong();
+        act(id, "classify", "tech-a", "TECHNICIAN", Map.of("category", "HARDWARE", "priority", "HIGH"));
+        actOnCurrentVersion(id, "assign", "tech-a", "TECHNICIAN", Map.of("technicianId", "tech-a"));
+        actOnCurrentVersion(id, "start", "tech-a", "TECHNICIAN", Map.of());
+        resolve(id);
+        return id;
+    }
+
+    private void resolve(long id) throws Exception {
+        Answer resolved = actOnCurrentVersion(id, "resolve", "tech-a", "TECHNICIAN",
+                Map.of("resolutionNote", "Lamp replaced and tested"));
+        assertThat(resolved.text("status")).isEqualTo("RESOLVED");
     }
 
     private static Instant istanbul(String localTime) {

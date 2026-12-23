@@ -26,6 +26,11 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-018 | REQ-07 | Summary endpoint, roles and old tickets without a deadline | `DashboardIntegrationTest`, `DashboardSummaryTest#acceptsOldTicketsThatHaveAPriorityButNoDeadline` | `55bac69` (`tdd-red-18`) | `85465ae` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
 | TDD-019 | REQ-07 | Dashboard page at the root address | `DashboardPageTest` | `44cef0c` (`tdd-red-19`) | `5c4a1c4` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
 | TDD-020 | REQ-07 / DEF-008 | Only the newest dashboard request changes the page | `DashboardPageScriptTest` | `52ea521` (`tdd-red-20`) | `f296270` | Not needed | Okay Sezer | Cemil Koca (pending) | #23 |
+| TDD-021 | REQ-06 | Reopening window of 3 business days, only for `RESOLVED` | `TicketReopeningTest` | `aa000d9` (`tdd-red-21`) | `f020d06` | Not needed | Okay Sezer | Pending | Issue #9 |
+| TDD-022 | REQ-06 | The third reopening is rejected | `TicketReopeningTest#thirdReopeningIsRejectedInsideTheWindow` | `47fd038` (`tdd-red-22`) | `48877f2` | Not needed | Okay Sezer | Pending | Issue #9 |
+| TDD-023 | REQ-06, REQ-03 | The resolution time starts again after a reopening | `TicketReopeningTest#resolutionTimeStartsAgainWithTheSamePriority`, `#loweredPriorityCountsFromTheReopening` | `8f7274d` (`tdd-red-23`) | `db73fab` | Not needed | Okay Sezer | Pending | Issue #9 |
+| TDD-024 | REQ-06, REQ-15 | Reopen endpoint, only for the owner | `TicketReopeningIntegrationTest` | `2346908` (`tdd-red-24`) | `7f93ec7` | See notes | Okay Sezer | Pending | Issue #9 |
+| TDD-025 | REQ-10 / DEF-009 | The paused time starts from zero after a reopening | `TicketReopeningIntegrationTest#pausedTimeStartsAgainFromZero` | `1a82d8d` (`tdd-red-25`) | `084bdc1` | Not needed | Okay Sezer | Pending | #31 |
 
 ## Cycle details
 
@@ -458,6 +463,85 @@ Cemil Koca found this error in the [review of PR #23](https://github.com/ckaemm/
   ```
 
 - **Green** (`f296270`). Every request gets a number, and only the newest one can change the page. All 186 tests passed with `mvn -B -ntp clean verify` on H2.
+
+## Reopening (#9)
+
+The rule was clarified in `6580f19` after the independent requirement review, before any test or code was written. All runs used `mvn -B -ntp test` on H2. The example ticket was resolved on Thursday 2026-12-17 at 10:00 in Istanbul, so the window ends on Tuesday 2026-12-22 at 10:00.
+
+### TDD-021 — Reopening window (2026-12-22)
+
+- **Red** (`aa000d9`, tag `tdd-red-21`). The commit has 8 new test cases and an empty `reopen` method.
+
+  ```text
+  [ERROR] TicketReopeningTest.ownerCanReopenExactlyAtTheEndOfTheWindow:37
+  expected: REOPENED
+   but was: RESOLVED
+  [ERROR] TicketReopeningTest.reopeningOneSecondAfterTheWindowIsRejected:49
+  Expecting code to raise a throwable.
+  [ERROR] Tests run: 194, Failures: 8, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`f020d06`). The ticket checks its status and the window. The end of the window comes from the same calendar method as automatic closing. All 194 tests passed.
+
+### TDD-022 — At most 2 reopenings (2026-12-22)
+
+- **Red** (`47fd038`, tag `tdd-red-22`). The third reopening was accepted.
+
+  ```text
+  [ERROR] TicketReopeningTest.thirdReopeningIsRejectedInsideTheWindow:80
+  Expecting code to raise a throwable.
+  [ERROR] Tests run: 195, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`48877f2`). The ticket rejects a reopening when it was already reopened 2 times. All 195 tests passed.
+
+### TDD-023 — New resolution time (2026-12-22)
+
+- **Red** (`8f7274d`, tag `tdd-red-23`). The old deadline stayed, so a ticket could be breached at the moment of its reopening. The commit also adds the SLA policy as a parameter of `reopen`.
+
+  ```text
+  [ERROR] TicketReopeningTest.resolutionTimeStartsAgainWithTheSamePriority:100
+  expected: 2026-12-21T07:00:00Z
+   but was: 2026-12-18T07:00:00Z
+  [ERROR] TicketReopeningTest.loweredPriorityCountsFromTheReopening:111
+  expected: 2026-12-22T07:00:00Z
+   but was: 2026-12-18T07:00:00Z
+  [ERROR] Tests run: 197, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`db73fab`). The ticket stores the reopening time and gets a new deadline with the same priority. A lowered priority now counts from the reopening. All 197 tests passed.
+
+### TDD-024 — Reopen endpoint (2026-12-22)
+
+- **Red** (`2346908`, tag `tdd-red-24`). The endpoint did not exist, so all 10 new test cases got 404.
+
+  ```text
+  [ERROR] TicketReopeningIntegrationTest.ownerReopensTheTicket:99 Response status expected:<200> but was:<404>
+  [ERROR] TicketReopeningIntegrationTest.onlyTheOwnerCanReopen:119 Response status expected:<403> but was:<404>
+  [ERROR] Tests run: 207, Failures: 10, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`7f93ec7`). Added the endpoint, the owner check and `reopenCount` in the response. Closing and reopening now share one owner check, which was changed in the same commit. The service got the calendar as a new constructor parameter, so three older test classes pass it too. Their checks did not change. All 207 tests passed.
+
+### TDD-025 — Paused time after a reopening (2026-12-22)
+
+Cemil Koca found this error in the review of PR #31.
+
+- **Red** (`1a82d8d`, tag `tdd-red-25`). Command: `mvn -B -ntp test -Dtest=TicketReopeningIntegrationTest`. The ticket was on hold for one hour before it was resolved and reopened.
+
+  ```text
+  [ERROR] TicketReopeningIntegrationTest.pausedTimeStartsAgainFromZero:168
+  expected: 0L
+   but was: 3600L
+  [ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`084bdc1`). Reopening sets the paused time to zero. All 221 tests passed with `mvn -B -ntp test`.
 
 ## Fault injection (#25)
 

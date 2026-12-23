@@ -99,7 +99,7 @@ classDiagram
         +hold(reason, actor, now, policy)
         +resume(actor, now, policy)
         +resolve(note, actor, now)
-        +reopen(now, calendar)
+        +reopen(actor, now, calendar, policy)
         +close(actor, supervisor, reason, now)
         +closeIfExpired(now, calendar)
     }
@@ -184,7 +184,7 @@ The dashboard summary (REQ-07) only reads tickets and is not saved, and the clos
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Remaining work.** T8, `reopenCount` and `reopenedAt` belong to #9. The first response fields and deadline are planned separately. T7 and the planned T8 use the same inclusive reopening cutoff. T9 and T10 accept an already reopened ticket.
+**Remaining work.** The first response fields and deadline are planned in #30. T7 and T8 use the same inclusive reopening cutoff. T9 and T10 accept an already reopened ticket.
 
 **Pause (REQ-10), split between two issues:**
 
@@ -272,7 +272,7 @@ sequenceDiagram
 
 ## UML-4: Sequence diagram, failure flow
 
-This models the planned #9 behavior in scenario SC-2 of the SRS. The owner tries to reopen a ticket after the window has ended. The other branches show an unknown ticket (404) and the remaining results of decision table DT-3.
+This shows scenario SC-2 of the SRS (#9). The owner tries to reopen a ticket after the window has ended. The other branches show an unknown ticket (404) and the remaining results of decision table DT-3.
 
 ```mermaid
 sequenceDiagram
@@ -286,7 +286,7 @@ sequenceDiagram
     participant DB as TicketRepository
 
     R->>C: reopen ticket
-    C->>S: reopenTicket(id, userId)
+    C->>S: reopen(id, version, userId, role)
     S->>DB: findById(id)
     alt ticket does not exist
         DB-->>S: nothing found
@@ -296,11 +296,15 @@ sequenceDiagram
         DB-->>S: ticket
         S-->>C: not allowed
         C-->>R: 403 Forbidden
-    else caller is the owner
+    else version is missing or stale
+        DB-->>S: ticket
+        S-->>C: wrong version
+        C-->>R: 400 Bad Request or 409 Conflict
+    else caller is the owner and the version is current
         DB-->>S: ticket
         S->>K: instant()
         K-->>S: now
-        S->>D: reopen(now, calendar)
+        S->>D: reopen(userId, now, calendar, policy)
         alt status is not RESOLVED
             D-->>S: wrong state
             S-->>C: wrong state
@@ -317,7 +321,7 @@ sequenceDiagram
                 S-->>C: limit reached
                 C-->>R: 409 Conflict, open a new ticket
             else allowed
-                D-->>S: status REOPENED, count + 1, history entry
+                D-->>S: status REOPENED, count + 1, new deadline, history entry
                 S->>DB: save(ticket)
                 S-->>C: reopened ticket
                 C-->>R: 200 OK, REOPENED
@@ -326,7 +330,7 @@ sequenceDiagram
     end
 ```
 
-**Rules.** The checks run in the same order as in DT-3 (REQ-06). The service checks the owner, and the ticket checks its own status, window and count. In every failure branch nothing is changed and `save` is not called. Exactly at the end of the window reopening is still allowed, because only a later time is rejected.
+**Rules.** The checks run in the same order as in DT-3 (REQ-06). The service checks the owner and the version, and the ticket checks its own status, window and count. In every failure branch nothing is changed and `save` is not called. Exactly at the end of the window reopening is still allowed, because only a later time is rejected.
 
 ## UML-5: State diagram
 

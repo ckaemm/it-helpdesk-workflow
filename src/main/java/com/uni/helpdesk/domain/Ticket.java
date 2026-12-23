@@ -29,6 +29,7 @@ public class Ticket {
     public static final int MAX_DESCRIPTION_LENGTH = 2000;
     public static final int MAX_REQUESTER_ID_LENGTH = 100;
     public static final int MAX_ASSIGNEE_ID_LENGTH = 100;
+    public static final int MAX_REOPENINGS = 2;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -78,6 +79,11 @@ public class Ticket {
 
     @Column(length = 2000)
     private String resolutionNote;
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int reopenCount;
+
+    private Instant reopenedAt;
 
     @ElementCollection
     @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
@@ -257,6 +263,38 @@ public class Ticket {
             throw new TicketConflictException("Only resolved tickets can be closed.");
         }
         transition(TicketStatus.CLOSED, actor, now, supervisor ? requireReason(reason) : null);
+    }
+
+    /**
+     * Returns a resolved ticket to its assignee. The end of the window itself is still accepted (DT-3).
+     */
+    public void reopen(String actor, Instant now, WorkingHoursCalendar calendar, SlaPolicy policy) {
+        if (status != TicketStatus.RESOLVED) {
+            throw new TicketConflictException("Only resolved tickets can be reopened.");
+        }
+        if (now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
+            throw new TicketConflictException("The time to reopen this ticket is over. Please open a new ticket.");
+        }
+        if (reopenCount >= MAX_REOPENINGS) {
+            throw new TicketConflictException(
+                    "This ticket was already reopened " + MAX_REOPENINGS + " times. Please open a new ticket.");
+        }
+        reopenCount++;
+        reopenedAt = now;
+        pausedTime = Duration.ZERO;
+        resolutionDeadline = policy.resolutionDeadline(priority, now);
+        transition(TicketStatus.REOPENED, actor, now, null);
+    }
+
+    public int getReopenCount() {
+        return reopenCount;
+    }
+
+    /**
+     * Returns when the current resolution time started: the last reopening, or else the first classification.
+     */
+    Instant getResolutionStart() {
+        return reopenedAt == null ? firstClassifiedAt : reopenedAt;
     }
 
     private static String requireReason(String reason) {

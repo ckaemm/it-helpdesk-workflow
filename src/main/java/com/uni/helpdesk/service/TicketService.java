@@ -11,6 +11,7 @@ import com.uni.helpdesk.domain.TicketNotFoundException;
 import com.uni.helpdesk.domain.TicketPriority;
 import com.uni.helpdesk.domain.UnauthorizedRoleException;
 import com.uni.helpdesk.domain.UserRole;
+import com.uni.helpdesk.domain.WorkingHoursCalendar;
 import com.uni.helpdesk.repository.TicketRepository;
 import java.time.Clock;
 import java.util.List;
@@ -27,11 +28,14 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final Clock clock;
     private final SlaPolicy slaPolicy;
+    private final WorkingHoursCalendar calendar;
 
-    public TicketService(TicketRepository ticketRepository, Clock clock, SlaPolicy slaPolicy) {
+    public TicketService(
+            TicketRepository ticketRepository, Clock clock, SlaPolicy slaPolicy, WorkingHoursCalendar calendar) {
         this.ticketRepository = ticketRepository;
         this.clock = clock;
         this.slaPolicy = slaPolicy;
+        this.calendar = calendar;
     }
 
     public Ticket createTicket(String title, String description, String requesterId) {
@@ -97,15 +101,32 @@ public class TicketService {
     public Ticket close(Long id, Long version, String callerId, UserRole role, String reason) {
         Ticket ticket = getTicket(id);
         boolean supervisor = role == UserRole.SUPERVISOR;
-        boolean owner = role == UserRole.REQUESTER && callerId != null
-                && ticket.getRequesterId().equals(callerId.trim());
-        if (callerId == null || callerId.isBlank() || (!supervisor && !owner)) {
+        if (callerId == null || callerId.isBlank() || (!supervisor && !isOwner(ticket, callerId, role))) {
             throw new UnauthorizedRoleException("Only the owner or a supervisor can close a ticket.");
         }
         requireVersion(version);
         requireCurrentVersion(ticket, version);
         ticket.close(callerId.trim(), supervisor, reason, clock.instant());
         return ticketRepository.save(ticket);
+    }
+
+    /**
+     * Reopens a resolved ticket for its owner. The ticket checks the other conditions of DT-3.
+     */
+    public Ticket reopen(Long id, Long version, String callerId, UserRole role) {
+        Ticket ticket = getTicket(id);
+        if (!isOwner(ticket, callerId, role)) {
+            throw new UnauthorizedRoleException("Only the owner can reopen a ticket.");
+        }
+        requireVersion(version);
+        requireCurrentVersion(ticket, version);
+        ticket.reopen(callerId.trim(), clock.instant(), calendar, slaPolicy);
+        return ticketRepository.save(ticket);
+    }
+
+    private static boolean isOwner(Ticket ticket, String callerId, UserRole role) {
+        return role == UserRole.REQUESTER && callerId != null
+                && ticket.getRequesterId().equals(callerId.trim());
     }
 
     @Transactional(readOnly = true)
