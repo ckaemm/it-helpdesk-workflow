@@ -179,6 +179,13 @@ public class TicketService {
         return slaPolicy.stateOf(ticket, clock.instant());
     }
 
+    /**
+     * Returns whether the first response is late at this moment, or null when this is not known.
+     */
+    public Boolean isFirstResponseLate(Ticket ticket) {
+        return ticket.isFirstResponseLate(clock.instant());
+    }
+
     @Transactional(readOnly = true)
     public List<Ticket> listTickets() {
         return ticketRepository.findAll();

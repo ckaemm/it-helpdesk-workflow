@@ -145,6 +145,7 @@ public class TicketController {
     }
 
     private TicketResponse toResponse(Ticket ticket) {
-        return TicketResponse.from(ticket, ticketService.slaStateOf(ticket));
+        return TicketResponse.from(
+                ticket, ticketService.slaStateOf(ticket), ticketService.isFirstResponseLate(ticket));
     }
 }
