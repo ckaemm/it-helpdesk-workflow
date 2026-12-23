@@ -375,6 +375,15 @@ public class Ticket {
         return resolutionDeadline;
     }
 
+    // Scaffold for the failing tests of #30.
+    public Instant getFirstResponseAt() {
+        return null;
+    }
+
+    public Boolean isFirstResponseLate(Instant now) {
+        return null;
+    }
+
     public Instant getFirstResponseDeadline() {
         return firstResponseDeadline;
     }

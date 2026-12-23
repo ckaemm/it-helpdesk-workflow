@@ -6,6 +6,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * First response rules of REQ-08 and decision table DT-2. Istanbul is three hours ahead of UTC.
@@ -59,5 +60,69 @@ class FirstResponseTest {
 
         classify(ticket, TicketPriority.HIGH, CREATED.plusSeconds(1500));
         assertThat(ticket.getFirstResponseDeadline()).isEqualTo(CREATED.plusSeconds(3600));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"3600, false", "3601, true"})
+    void firstAssignmentIsLateOnlyAfterTheDeadline(long seconds, boolean late) {
+        Ticket ticket = createdAt(CREATED);
+        classify(ticket, TicketPriority.HIGH, CREATED.plusSeconds(300));
+        Instant assigned = CREATED.plusSeconds(seconds);
+
+        ticket.assignTo("tech", "tech", assigned);
+
+        assertThat(ticket.getFirstResponseAt()).isEqualTo(assigned);
+        assertThat(ticket.isFirstResponseLate(assigned.plusSeconds(86_400))).isEqualTo(late);
+    }
+
+    @Test
+    void reassignmentAndNewPriorityDoNotChangeTheResult() {
+        Ticket ticket = createdAt(CREATED);
+        classify(ticket, TicketPriority.HIGH, CREATED.plusSeconds(300));
+        Instant assigned = CREATED.plusSeconds(1200);
+        ticket.assignTo("tech", "tech", assigned);
+
+        ticket.assignTo("other", "boss", CREATED.plusSeconds(7200));
+        classify(ticket, TicketPriority.CRITICAL, CREATED.plusSeconds(7200));
+
+        assertThat(ticket.getFirstResponseAt()).isEqualTo(assigned);
+        assertThat(ticket.getFirstResponseDeadline()).isEqualTo(CREATED.plusSeconds(3600));
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(7200))).isFalse();
+    }
+
+    @Test
+    void assignmentBeforeTheClassificationIsComparedWithTheFirstPriority() {
+        Ticket ticket = createdAt(CREATED);
+        Instant assigned = CREATED.plusSeconds(1200);
+        ticket.assignTo("tech", "tech", assigned);
+        assertThat(ticket.isFirstResponseLate(assigned)).isNull();
+
+        classify(ticket, TicketPriority.CRITICAL, CREATED.plusSeconds(1800));
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(1800))).isTrue();
+
+        classify(ticket, TicketPriority.LOW, CREATED.plusSeconds(1900));
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(1900))).isTrue();
+    }
+
+    @Test
+    void waitingTicketIsLateAfterTheDeadline() {
+        Ticket ticket = createdAt(CREATED);
+        classify(ticket, TicketPriority.HIGH, CREATED.plusSeconds(300));
+
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(3600))).isFalse();
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(3601))).isTrue();
+    }
+
+    @Test
+    void oldAssignedTicketWithoutRecordedResponseHasNoResult() {
+        Ticket ticket = createdAt(CREATED);
+        ReflectionTestUtils.setField(ticket, "status", TicketStatus.ASSIGNED);
+        ReflectionTestUtils.setField(ticket, "assigneeId", "tech");
+
+        classify(ticket, TicketPriority.HIGH, CREATED.plusSeconds(300));
+        ticket.assignTo("other", "boss", CREATED.plusSeconds(7200));
+
+        assertThat(ticket.getFirstResponseAt()).isNull();
+        assertThat(ticket.isFirstResponseLate(CREATED.plusSeconds(7200))).isNull();
     }
 }
