@@ -31,6 +31,9 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-023 | REQ-06, REQ-03 | The resolution time starts again after a reopening | `TicketReopeningTest#resolutionTimeStartsAgainWithTheSamePriority`, `#loweredPriorityCountsFromTheReopening` | `8f7274d` (`tdd-red-23`) | `db73fab` | Not needed | Okay Sezer | Pending | Issue #9 |
 | TDD-024 | REQ-06, REQ-15 | Reopen endpoint, only for the owner | `TicketReopeningIntegrationTest` | `2346908` (`tdd-red-24`) | `7f93ec7` | See notes | Okay Sezer | Pending | Issue #9 |
 | TDD-025 | REQ-10 / DEF-009 | The paused time starts from zero after a reopening | `TicketReopeningIntegrationTest#pausedTimeStartsAgainFromZero` | `1a82d8d` (`tdd-red-25`) | `084bdc1` | Not needed | Okay Sezer | Pending | #31 |
+| TDD-026 | REQ-08 | First response deadline from the creation time | `FirstResponseTest` | `b19025c` (`tdd-red-26`) | `848ab54` | Not needed | Okay Sezer | Pending | Issue #30 |
+| TDD-027 | REQ-08 | The first assignment is the response, and its result stays fixed | `FirstResponseTest` | `163ce81` (`tdd-red-27`) | `344e8d0` | Not needed | Okay Sezer | Pending | Issue #30 |
+| TDD-028 | REQ-08 | First response in the ticket response of the API | `FirstResponseIntegrationTest`, `TicketScenariosAcceptanceTest#normalFlow` | `f377275` (`tdd-red-28`) | `516e25a` | Not needed | Okay Sezer | Pending | Issue #30 |
 
 ## Cycle details
 
@@ -542,6 +545,54 @@ Cemil Koca found this error in the review of PR #31.
   ```
 
 - **Green** (`084bdc1`). Reopening sets the paused time to zero. All 221 tests passed with `mvn -B -ntp test`.
+
+## First response (#30)
+
+The rule was clarified in `cdc21b1` after the independent requirement review, before any test or code was written. The Red and Green runs used `mvn -B -ntp test` on H2.
+
+TDD-027 and TDD-028 were written on 2026-12-22 and committed on 2026-12-23, after main with #9 was merged into the branch. Their Red and Green runs were repeated on the merged code before the commits, and the results below are from these runs.
+
+### TDD-026 — First response deadline (2026-12-22)
+
+- **Red** (`b19025c`, tag `tdd-red-26`). The commit has 8 new test cases and a method that returns no deadline. The case without a priority already passed.
+
+  ```text
+  [ERROR] FirstResponseTest.deadlineCountsFromTheCreation:44
+  expected: 2026-12-21T07:15:00Z
+   but was: null
+  [ERROR] Tests run: 228, Failures: 7, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`848ab54`). The SLA policy calculates the deadline from the creation time with the targets of DT-2. All 228 tests passed.
+
+### TDD-027 — First response time (2026-12-22)
+
+- **Red** (`163ce81`, tag `tdd-red-27`). Six new test cases. The case with an old ticket already passed, because the scaffold returns no result.
+
+  ```text
+  [ERROR] FirstResponseTest.firstAssignmentIsLateOnlyAfterTheDeadline:74
+  expected: 2026-12-21T08:00:00Z
+   but was: null
+  [ERROR] Tests run: 235, Failures: 5, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`344e8d0`). The first assignment stores its time. After that, a new priority does not change the deadline. All 235 tests passed.
+
+### TDD-028 — First response in the API (2026-12-22)
+
+- **Red** (`f377275`, tag `tdd-red-28`). Two new tests and two new checks in SC-1. The fields did not exist in the response.
+
+  ```text
+  [ERROR] FirstResponseIntegrationTest.savedResultStaysLateAfterAReassignment:64
+  expected: "2026-12-21T08:00:00Z"
+   but was: ""
+  [ERROR] Tests run: 237, Failures: 3, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`516e25a`). The ticket response shows `firstResponseDeadline`, `firstResponseAt` and `firstResponseLate`. All 237 tests passed with `mvn -B -ntp clean verify`.
 
 ## Fault injection (#25)
 

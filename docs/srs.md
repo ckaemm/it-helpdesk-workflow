@@ -231,10 +231,10 @@ Attributes used for every requirement:
 | Rationale | Users call again when they do not know that their request was seen. |
 | Priority | Should |
 | Dependencies | REQ-02, REQ-04, REQ-09 |
-| Status | Proposed (#30) |
+| Status | In review (#30) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock |
-| Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification, but the time always counts from the creation. If the target time has already passed at the classification, the response is late at once. A `HIGH` ticket created on Monday at 22:00 has its deadline on Tuesday at 09:30. If the priority changes before the first assignment, the deadline is calculated again from the creation time. After the first assignment and the first classification the result stays fixed (TD-10). A later reassignment does not change the recorded response time. |
+| Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification, but the time always counts from the creation. If the target time has already passed at the classification, the response is late at once. A `HIGH` ticket created on Monday at 22:00 has its deadline on Tuesday at 09:30. If the priority changes before the first assignment, the deadline is calculated again from the creation time. After the first assignment and the first classification the result stays fixed (TD-10). A later reassignment does not change the recorded response time. Tickets that were assigned before this function existed have no recorded response and no result. |
 
 ### REQ-09: Working hours
 
