@@ -71,6 +71,8 @@ public class Ticket {
 
     private Instant firstResponseDeadline;
 
+    private Instant firstResponseAt;
+
     private Instant resolvedAt;
     private Instant onHoldSince;
     private Instant segmentStart;
@@ -162,7 +164,10 @@ public class Ticket {
             creditSegment(now, slaPolicy);
         }
         this.resolutionDeadline = slaPolicy.deadlineAfterClassification(this, priority, now);
-        this.firstResponseDeadline = slaPolicy.firstResponseDeadline(priority, createdAt);
+        // After the first assignment a new priority does not change the result (TD-10).
+        if (firstResponseAt == null || firstResponseDeadline == null) {
+            this.firstResponseDeadline = slaPolicy.firstResponseDeadline(priority, createdAt);
+        }
         if (firstClassifiedAt == null) {
             this.firstClassifiedAt = now;
         }
@@ -187,6 +192,7 @@ public class Ticket {
         }
         this.assigneeId = technicianId;
         if (status == TicketStatus.NEW) {
+            this.firstResponseAt = now;
             transition(TicketStatus.ASSIGNED, actor, now, null);
         } else {
             this.updatedAt = now;
@@ -375,13 +381,20 @@ public class Ticket {
         return resolutionDeadline;
     }
 
-    // Scaffold for the failing tests of #30.
     public Instant getFirstResponseAt() {
-        return null;
+        return firstResponseAt;
     }
 
+    /**
+     * Returns whether the first assignment was or is late, or null when this is not known.
+     * It is not known without a priority, and for old tickets that were assigned before the time was recorded.
+     */
     public Boolean isFirstResponseLate(Instant now) {
-        return null;
+        boolean responseNotRecorded = firstResponseAt == null && status != TicketStatus.NEW;
+        if (firstResponseDeadline == null || responseNotRecorded) {
+            return null;
+        }
+        return (firstResponseAt == null ? now : firstResponseAt).isAfter(firstResponseDeadline);
     }
 
     public Instant getFirstResponseDeadline() {
