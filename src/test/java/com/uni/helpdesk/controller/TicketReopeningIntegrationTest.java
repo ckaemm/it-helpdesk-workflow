@@ -160,6 +160,16 @@ class TicketReopeningIntegrationTest {
     }
 
     @Test
+    void pausedTimeStartsAgainFromZero() throws Exception {
+        assertThat(read("").path("pausedSeconds").asLong()).isEqualTo(3600);
+
+        var reopened = ownerReopens(200);
+
+        assertThat(reopened.path("pausedSeconds").asLong()).isZero();
+        assertThat(read("").path("pausedSeconds").asLong()).isZero();
+    }
+
+    @Test
     void holdBeforeTheReopeningAddsNoTime() throws Exception {
         when(clock.instant()).thenReturn(FRIDAY);
         ownerReopens(200);

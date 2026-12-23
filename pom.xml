@@ -13,7 +13,7 @@
 
     <groupId>com.uni</groupId>
     <artifactId>it-helpdesk</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1-SNAPSHOT</version>
     <name>it-helpdesk</name>
     <description>IT Help Desk and Service Request Workflow (University IT Unit)</description>
 
