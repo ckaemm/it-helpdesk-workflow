@@ -51,7 +51,7 @@ class TicketStartIntegrationTest {
 
     private long classify() {
         return service.classifyTicket(id, TicketCategory.HARDWARE, TicketPriority.HIGH,
-                UserRole.TECHNICIAN).getVersion();
+                service.getTicket(id).getVersion(), UserRole.TECHNICIAN).getVersion();
     }
 
     private MockHttpServletRequestBuilder start(String user, String role, String version) {

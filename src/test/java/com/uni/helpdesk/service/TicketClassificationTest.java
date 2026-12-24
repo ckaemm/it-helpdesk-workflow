@@ -76,7 +76,7 @@ class TicketClassificationTest {
     @Test
     void technicianClassifiesTicketAndUpdatesTimestamp() {
         Ticket updated = ticketService.classifyTicket(
-                1L, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN);
+                1L, TicketCategory.HARDWARE, TicketPriority.HIGH, 0L, UserRole.TECHNICIAN);
 
         assertThat(updated.getCategory()).isEqualTo(TicketCategory.HARDWARE);
         assertThat(updated.getPriority()).isEqualTo(TicketPriority.HIGH);
@@ -90,7 +90,7 @@ class TicketClassificationTest {
         existingTicket.classify(TicketCategory.HARDWARE, TicketPriority.LOW, CREATED_AT.plusSeconds(60), SLA_POLICY);
 
         Ticket updated = ticketService.classifyTicket(
-                1L, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
+                1L, TicketCategory.NETWORK, TicketPriority.CRITICAL, 0L, UserRole.SUPERVISOR);
 
         assertThat(updated.getCategory()).isEqualTo(TicketCategory.NETWORK);
         assertThat(updated.getPriority()).isEqualTo(TicketPriority.CRITICAL);
@@ -106,7 +106,7 @@ class TicketClassificationTest {
         ReflectionTestUtils.setField(existingTicket, "status", TicketStatus.CLOSED);
 
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                1L, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN))
+                1L, TicketCategory.HARDWARE, TicketPriority.HIGH, 0L, UserRole.TECHNICIAN))
                 .isInstanceOf(TicketConflictException.class)
                 .hasMessageContaining("Closed");
 
@@ -120,7 +120,7 @@ class TicketClassificationTest {
     @Test
     void rejectsRequesterRole() {
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                1L, TicketCategory.SOFTWARE, TicketPriority.LOW, UserRole.REQUESTER))
+                1L, TicketCategory.SOFTWARE, TicketPriority.LOW, 0L, UserRole.REQUESTER))
                 .isInstanceOf(UnauthorizedRoleException.class);
 
         assertThat(existingTicket.getCategory()).isNull();
@@ -131,7 +131,7 @@ class TicketClassificationTest {
     @Test
     void rejectsNullCallerRole() {
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                1L, TicketCategory.SOFTWARE, TicketPriority.LOW, null))
+                1L, TicketCategory.SOFTWARE, TicketPriority.LOW, 0L, null))
                 .isInstanceOf(UnauthorizedRoleException.class);
 
         assertThat(saveCalls).isZero();
@@ -140,7 +140,7 @@ class TicketClassificationTest {
     @Test
     void rejectsNullCategory() {
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                1L, null, TicketPriority.MEDIUM, UserRole.TECHNICIAN))
+                1L, null, TicketPriority.MEDIUM, 0L, UserRole.TECHNICIAN))
                 .isInstanceOf(InvalidTicketException.class)
                 .hasMessageContaining("category");
 
@@ -150,7 +150,7 @@ class TicketClassificationTest {
     @Test
     void rejectsNullPriority() {
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                1L, TicketCategory.ACCOUNT, null, UserRole.TECHNICIAN))
+                1L, TicketCategory.ACCOUNT, null, 0L, UserRole.TECHNICIAN))
                 .isInstanceOf(InvalidTicketException.class)
                 .hasMessageContaining("priority");
 
@@ -160,7 +160,7 @@ class TicketClassificationTest {
     @Test
     void rejectsUnknownTicketId() {
         assertThatThrownBy(() -> ticketService.classifyTicket(
-                99L, TicketCategory.OTHER, TicketPriority.LOW, UserRole.SUPERVISOR))
+                99L, TicketCategory.OTHER, TicketPriority.LOW, 0L, UserRole.SUPERVISOR))
                 .isInstanceOf(TicketNotFoundException.class);
     }
 }

@@ -65,7 +65,7 @@ class FirstResponseIntegrationTest {
 
     @Test
     void savedResultStaysLateAfterAReassignment() throws Exception {
-        service.classifyTicket(id, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.SUPERVISOR);
+        service.classifyTicket(id, TicketCategory.HARDWARE, TicketPriority.HIGH, version(), UserRole.SUPERVISOR);
         assertThat(read().path("firstResponseDeadline").asText()).isEqualTo("2026-12-21T08:00:00Z");
         assertThat(read().path("firstResponseLate").asText()).isEqualTo("false");
 
@@ -82,7 +82,7 @@ class FirstResponseIntegrationTest {
 
     @Test
     void ticketClassifiedBeforeTheUpgradeGetsItsDeadline() throws Exception {
-        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
+        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, version(), UserRole.SUPERVISOR);
         clearFirstResponseColumns();
         long versionBefore = version();
 
@@ -97,7 +97,7 @@ class FirstResponseIntegrationTest {
 
     @Test
     void ticketListShowsTheDeadlineOfATicketClassifiedBeforeTheUpgrade() throws Exception {
-        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
+        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, version(), UserRole.SUPERVISOR);
         clearFirstResponseColumns();
 
         JsonNode tickets = mapper.readTree(mvc.perform(get("/api/tickets"))
@@ -114,7 +114,7 @@ class FirstResponseIntegrationTest {
 
     @Test
     void ticketAssignedBeforeTheUpgradeKeepsAnUnknownResult() throws Exception {
-        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, UserRole.SUPERVISOR);
+        service.classifyTicket(id, TicketCategory.NETWORK, TicketPriority.CRITICAL, version(), UserRole.SUPERVISOR);
         service.assignTicket(id, "tech", version(), "tech", UserRole.TECHNICIAN);
         clearFirstResponseColumns();
 

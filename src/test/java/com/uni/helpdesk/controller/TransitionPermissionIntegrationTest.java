@@ -122,7 +122,7 @@ class TransitionPermissionIntegrationTest {
 
     private long ticketIn(TicketStatus status) {
         long id = service.createTicket("Projector fault", "No picture in B-104.", "staff-12").getId();
-        service.classifyTicket(id, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.SUPERVISOR);
+        service.classifyTicket(id, TicketCategory.HARDWARE, TicketPriority.HIGH, version(id), UserRole.SUPERVISOR);
         if (status == TicketStatus.NEW) {
             return id;
         }
