@@ -397,6 +397,16 @@ public class Ticket {
         return (firstResponseAt == null ? now : firstResponseAt).isAfter(firstResponseDeadline);
     }
 
+    /**
+     * Sets the deadline of a ticket that was classified before the deadline was recorded.
+     * Tickets that are already assigned stay unknown, because their first response was not recorded.
+     */
+    public void addMissingFirstResponseDeadline(SlaPolicy slaPolicy) {
+        if (firstResponseDeadline == null && status == TicketStatus.NEW && priority != null) {
+            firstResponseDeadline = slaPolicy.firstResponseDeadline(priority, createdAt);
+        }
+    }
+
     public Instant getFirstResponseDeadline() {
         return firstResponseDeadline;
     }

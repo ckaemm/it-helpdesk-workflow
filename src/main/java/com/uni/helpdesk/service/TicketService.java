@@ -168,8 +168,10 @@ public class TicketService {
 
     @Transactional(readOnly = true)
     public Ticket getTicket(Long id) {
-        return ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new TicketNotFoundException(id));
+        ticket.addMissingFirstResponseDeadline(slaPolicy);
+        return ticket;
     }
 
     /**
@@ -188,6 +190,8 @@ public class TicketService {
 
     @Transactional(readOnly = true)
     public List<Ticket> listTickets() {
-        return ticketRepository.findAll();
+        List<Ticket> tickets = ticketRepository.findAll();
+        tickets.forEach(ticket -> ticket.addMissingFirstResponseDeadline(slaPolicy));
+        return tickets;
     }
 }
