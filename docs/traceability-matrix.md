@@ -20,17 +20,17 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | REQ-10 | Resolution time stops while `ON_HOLD` | C5 | EC-10, EC-23, CH-008, CH-011 | UML-2, 5 | #8 and #6 | `Ticket.creditSegment`, `SlaPolicy` | `TicketLifecycleTest`, `TicketLifecycleIntegrationTest` (TDD-013), `HoldPriorityRegressionTest` (TDD-015/016), `TicketReopeningIntegrationTest` (TDD-025) | Implemented |
 | REQ-11 | Automatic closing after the reopening window | C4 | EC-14, EC-26, CH-010 | UML-1, 5 | #8 | `ClosingJob`, `Ticket.closeIfExpired`, `WorkingHoursCalendar.reopeningCutoff` | `WorkingHoursCalendarTest`, `TicketLifecycleTest`, `TicketLifecycleIntegrationTest` (TDD-014) | Implemented |
 | REQ-12 | At risk when 30 minutes or less are left | C5 | EC-15, EC-23, CH-008 | UML-2 | #6, #8, #10 | `SlaPolicy`, `SlaState` | `SlaPolicyTest`, `TicketLifecycleIntegrationTest` ([TDD-008/013](tdd-evidence.md)) | Implemented |
-| REQ-13 | Read one ticket and the ticket list | C1 | Proposal §4 | UML-1 | #3 | `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketControllerIntegrationTest` | Implemented |
+| REQ-13 | Read one ticket and the ticket list | C1 | Proposal §4 | UML-1 | #3 | `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketControllerIntegrationTest` | Verified |
 | REQ-14 | History entry for every status change | C4 | Proposal §4, EC-24, CH-009 | UML-1, 2, 3, 4 | #8, #9 | `StatusChange`, `Ticket`, `TicketService.history` | `TicketLifecycleIntegrationTest` (TDD-012 to 014) | Implemented |
 | REQ-15 | Second of two simultaneous changes is rejected | C3 | Q1, EC-04 | UML-2, 3 | #5 assignment, #8 lifecycle, #9 reopening, #35 classification (open) | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `ParallelAssignmentIntegrationTest`, `TicketStartIntegrationTest` ([TDD-005/011](tdd-evidence.md)) | In Progress |
 
-REQ-13 is not `Verified` yet, because no test covers an empty ticket list.
+REQ-13 is `Verified`. `TicketControllerIntegrationTest#returnsEmptyListWhenThereAreNoTickets` (`4daf519`, #25) covers the empty ticket list.
 
 ## Coverage check
 
 | Capability | Requirements | All verified? |
 |---|---|---|
-| C1 Ticket creation | REQ-01, REQ-13 | REQ-01 yes. REQ-13 still needs a test for an empty list |
+| C1 Ticket creation | REQ-01, REQ-13 | Yes |
 | C2 Classification | REQ-04 | Yes, CH-004 was reviewed in PR #20 |
 | C3 Assignment | REQ-02, REQ-15 | REQ-02 yes, reviewed in PR #18. REQ-15 no, classification does not check the version yet (#35) |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | Yes, reviewed in PR #20 and PR #31 |

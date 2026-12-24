@@ -110,7 +110,7 @@ Recep Göktuğ Avcı answered three open team decisions as the simulated client 
 |---|---|---|
 | F27 | Are the targets of the non-functional requirements acceptable (TD-7)? | Accepted, NFR-01 to NFR-06 as written. This accepts the targets, not the results. A setup time for NFR-06 is still missing. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/36#issuecomment-8036083210)) |
 | F28 | Are the counting and the order of the dashboard list correct (TD-9)? | Confirmed as written. Overdue work comes first. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/10#issuecomment-8036082475)) |
-| F29 | What happens to the first response when the priority changes (TD-10)? | Confirmed as written. Before the first assignment a new priority changes the deadline, and the time counts from the creation. After the first assignment and the first classification the result stays fixed. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/30#issuecomment-8036081758)) |
+| F29 | What happens to the first response when the priority changes (TD-10)? | Confirmed as written. Before the first assignment a new priority changes the deadline, and the time counts from the creation. A raised ticket can be late at once, and a lowered ticket can be on time again. The client accepted this difference from the resolution deadline (F15, F17). After the first assignment and the first classification the result stays fixed. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/30#issuecomment-8036081758)) |
 
 ## 3. Technique 2: Analysis of the current workflow
 
