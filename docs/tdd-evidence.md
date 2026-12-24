@@ -35,6 +35,8 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-027 | REQ-08 | The first assignment is the response, and its result stays fixed | `FirstResponseTest` | `163ce81` (`tdd-red-27`) | `344e8d0` | Not needed | Okay Sezer | Cemil Koca (changes requested, then approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/34#pullrequestreview-6496900124)) | Issue #30 |
 | TDD-028 | REQ-08 | First response in the ticket response of the API | `FirstResponseIntegrationTest`, `TicketScenariosAcceptanceTest#normalFlow` | `f377275` (`tdd-red-28`) | `516e25a` | Not needed | Okay Sezer | Cemil Koca (changes requested, then approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/34#pullrequestreview-6496900124)) | Issue #30 |
 | TDD-029 | REQ-08 / DEF-010 | A ticket classified before the upgrade gets its deadline | `FirstResponseIntegrationTest#ticketClassifiedBeforeTheUpgradeGetsItsDeadline`, `#ticketListShowsTheDeadlineOfATicketClassifiedBeforeTheUpgrade` | `5b7a26e` (`tdd-red-29`) | `7e04a99` | Not needed | Okay Sezer | Cemil Koca (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/34#pullrequestreview-6496900124)) | #34 |
+| TDD-030 | REQ-15 | A classification with an old version is rejected and changes nothing | `TicketControllerIntegrationTest#rejectsClassificationWithAnOldVersionAndKeepsTheTicket` | `65a72b0` (`tdd-red-30`) | `1c9e3a3` | Not needed | Recep Göktuğ Avcı | Okay Sezer (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/40#pullrequestreview-6497703987)) | #40 |
+| TDD-031 | REQ-15 | A classification without a version is rejected | `TicketControllerIntegrationTest#rejectsClassificationWithoutAVersionAndKeepsTheTicket` | `bc8cd18` (`tdd-red-31`) | `0602ab3` | Not needed | Recep Göktuğ Avcı | Okay Sezer (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/40#pullrequestreview-6497703987)) | #40 |
 
 ## Cycle details
 
@@ -610,6 +612,38 @@ Cemil Koca found this error in the review of PR #34 with an upgrade test on Post
   ```
 
 - **Green** (`7e04a99`). The service calculates a missing deadline when it reads a ticket that is classified and still `NEW`. The first assignment saves it. All 240 tests passed on H2.
+
+## Classification version (#35)
+
+All runs used the command `mvn -B -ntp test` on H2.
+
+### TDD-030 — Old version in a classification (2026-12-24)
+
+Two technicians see the same version of a ticket. The first one classifies it as `HIGH`. The second one sends the old version with `CRITICAL`.
+
+- **Red** (`65a72b0`, tag `tdd-red-30`). The second classification was accepted.
+
+  ```text
+  [ERROR]   TicketControllerIntegrationTest.rejectsClassificationWithAnOldVersionAndKeepsTheTicket:251 Status expected:<409> but was:<200>
+  [ERROR] Tests run: 241, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`1c9e3a3`). The request has a `version` and the service compares it with the ticket, using the same method as the assignment. A missing version was still accepted. Older tests that call the service in Java now send a version, their checks did not change. All 241 tests passed.
+
+### TDD-031 — Classification without a version (2026-12-24)
+
+- **Red** (`bc8cd18`, tag `tdd-red-31`). A classification without a version was accepted.
+
+  ```text
+  [ERROR]   TicketControllerIntegrationTest.rejectsClassificationWithoutAVersionAndKeepsTheTicket:271 Status expected:<400> but was:<200>
+  [ERROR] Tests run: 242, Failures: 1, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`0602ab3`). The version is required. Older tests that classify over HTTP and `tools/LoadCheck.java` now send a version, the checks of the tests did not change. All 242 tests passed.
+
+**Regression tests** (`029aa37`). These tests passed the first time, so they are not Red steps. The version 0.9 gets 400. A requester or a missing role gets 403, also when the version is missing or old. The older test `rejectsClosedTicketClassificationWithConflict` now sends the current version and still gets 409. All 247 tests passed.
 
 ## Fault injection (#25)
 

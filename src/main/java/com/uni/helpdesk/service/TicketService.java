@@ -43,12 +43,15 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
-    public Ticket classifyTicket(Long id, TicketCategory category, TicketPriority priority, UserRole callerRole) {
+    public Ticket classifyTicket(
+            Long id, TicketCategory category, TicketPriority priority, Long expectedVersion, UserRole callerRole) {
         if (callerRole == null || !callerRole.canManageTickets()) {
             throw new UnauthorizedRoleException("Only technicians or supervisors can classify tickets.");
         }
 
         Ticket ticket = getTicket(id);
+        requireVersion(expectedVersion);
+        requireCurrentVersion(ticket, expectedVersion);
         ticket.classify(category, priority, clock.instant(), slaPolicy);
         return ticketRepository.save(ticket);
     }

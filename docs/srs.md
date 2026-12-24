@@ -344,7 +344,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Implemented for assignment (PR #18), the #8 transitions (PR #20) and reopening (PR #31). Classification does not check the version yet (#35). |
+| Status | Implemented for assignment (PR #18), the #8 transitions (PR #20), reopening (PR #31) and classification (PR #40) |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |

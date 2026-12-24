@@ -110,7 +110,9 @@ public class LoadCheck {
         }
         String technician = "tech-" + number % 7;
         String priority = PRIORITIES[number % 4];
-        long version = change(id, "classify", "{\"category\":\"HARDWARE\",\"priority\":\"" + priority + "\"}");
+        long version = number(VERSION, created.body());
+        version = change(id, "classify", "{\"category\":\"HARDWARE\",\"priority\":\"" + priority
+                + "\",\"version\":" + version + "}");
         version = change(id, "assign", "{\"technicianId\":\"" + technician + "\",\"version\":" + version + "}");
         if (kind > 2) {
             version = change(id, "start", "{\"version\":" + version + "}");

@@ -66,6 +66,7 @@ public class TicketController {
                 id,
                 request.category(),
                 request.priority(),
+                request.version(),
                 callerRole);
         return toResponse(updated);
     }

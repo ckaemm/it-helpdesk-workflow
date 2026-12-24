@@ -52,7 +52,8 @@ class TicketLifecycleIntegrationTest {
     }
 
     private long classify(TicketPriority priority) {
-        return service.classifyTicket(id, TicketCategory.HARDWARE, priority, UserRole.SUPERVISOR).getVersion();
+        long version = service.getTicket(id).getVersion();
+        return service.classifyTicket(id, TicketCategory.HARDWARE, priority, version, UserRole.SUPERVISOR).getVersion();
     }
 
     private JsonNode read(String path) throws Exception {

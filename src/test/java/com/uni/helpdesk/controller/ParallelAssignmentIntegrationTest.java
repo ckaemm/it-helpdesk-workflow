@@ -94,7 +94,7 @@ class ParallelAssignmentIntegrationTest {
     @Test
     void concurrentHoldAndResolutionRecordOnlyTheWinningTransition() throws Exception {
         ticketService.assignTicket(ticketId, "tech-a", 0L, "tech-a", UserRole.TECHNICIAN);
-        ticketService.classifyTicket(ticketId, TicketCategory.HARDWARE, TicketPriority.HIGH, UserRole.TECHNICIAN);
+        ticketService.classifyTicket(ticketId, TicketCategory.HARDWARE, TicketPriority.HIGH, 1L, UserRole.TECHNICIAN);
         ticketService.startWork(ticketId, 2L, "tech-a", UserRole.TECHNICIAN);
         synchronizeAfterVersionCheck();
 

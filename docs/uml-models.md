@@ -222,11 +222,12 @@ sequenceDiagram
     C-->>R: 201 Created, NEW
 
     Note over T,DB: Classify (REQ-04)
-    T->>C: classify (HARDWARE, HIGH)
+    T->>C: classify (HARDWARE, HIGH, version)
     C->>S: classifyTicket(...)
     S->>S: check role
     S->>DB: findById(id)
     DB-->>S: ticket
+    S->>S: check version
     S->>K: instant()
     K-->>S: now
     S->>D: classify(HARDWARE, HIGH, now, slaPolicy)

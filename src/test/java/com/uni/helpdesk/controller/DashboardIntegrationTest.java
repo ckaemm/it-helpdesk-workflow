@@ -75,7 +75,7 @@ class DashboardIntegrationTest {
         long criticalId = createTicket("Projector fault").getId();
         ticketService.assignTicket(criticalId, "tech-a", 0L, "tech-a", UserRole.TECHNICIAN);
         ticketService.classifyTicket(
-                criticalId, TicketCategory.HARDWARE, TicketPriority.CRITICAL, UserRole.TECHNICIAN);
+                criticalId, TicketCategory.HARDWARE, TicketPriority.CRITICAL, 1L, UserRole.TECHNICIAN);
         createTicket("Password reset");
 
         mockMvc.perform(get(SUMMARY).header("X-User-Role", "SUPERVISOR"))

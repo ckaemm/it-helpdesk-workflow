@@ -57,7 +57,8 @@ class TicketReopeningIntegrationTest {
     }
 
     private long classify(TicketPriority priority) {
-        return service.classifyTicket(id, TicketCategory.HARDWARE, priority, UserRole.SUPERVISOR).getVersion();
+        return service.classifyTicket(id, TicketCategory.HARDWARE, priority, version(), UserRole.SUPERVISOR)
+                .getVersion();
     }
 
     private void resolve() {
