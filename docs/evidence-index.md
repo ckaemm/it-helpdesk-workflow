@@ -12,6 +12,7 @@ Central index of process and delivery evidence for assessment.
 | EV-004 | 2026-12-16 | Demo | PostgreSQL 16 smoke checks on fresh volumes with the configuration in `8ea860d`. | [Verification steps](../README.md#verify) and results below | #13, DEF-003, REQ-01, REQ-04 | Cemil Koca |
 | EV-005 | 2026-12-16 | Code review | Classification fixes approved after re-review | [Review and CI results](#review-and-ci-results) | #11, DEF-002, TDD-002, TDD-003 | Okay Sezer (review) |
 | EV-006 | 2026-12-17 | Demo | Independent setup on Windows 11 | [Setup results](#independent-windows-setup) and [CI](#review-and-ci-results) | #13, #14, DEF-003 | Recep Göktuğ Avcı (verification) |
+| EV-007 | 2026-12-24 | CI run | Causes of the failed CI runs of 18 December | [Failed CI runs](#failed-ci-runs) | #8, #20, #26, DEF-006, DEF-007 | Recep Göktuğ Avcı |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 
@@ -59,6 +60,22 @@ JaCoCo line coverage in the PostgreSQL run was 171/173 for domain, 47/47 for ser
 
 The reviewer did not test the default host port, HTTP port overrides or reused volumes. The [review follow-up](https://github.com/ckaemm/it-helpdesk-workflow/pull/14#issuecomment-7809333081) led to a [PowerShell example](../README.md#run-locally) in #16. The Windows run used Git Bash. Application port binding remains unchanged.
 
+### Failed CI runs
+
+**EV-007.** Until 24 December 2026, three CI runs failed. All three belong to [PR #20](https://github.com/ckaemm/it-helpdesk-workflow/pull/20) (#8) and have the same background. Times are UTC.
+
+| Run | Started | Revision | Failed tests | Cause |
+|---|---|---|---:|---|
+| [50355977001](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50355977001) | 18 Dec 18:02:23 | `b443ad3` | 4 of 168 | Red tests for DEF-006 and DEF-007, no fix yet |
+| [50356197145](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50356197145) | 18 Dec 18:03:35 | `84209dd` | 2 of 168 | DEF-007 fixed in `039bd81`, DEF-006 still open |
+| [50358929512](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50358929512) | 18 Dec 18:18:19 | `9289a29` | 2 of 168 | main was merged into the branch, DEF-006 still open |
+| [50675189737](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50675189737) | 20 Dec 20:21:00 | `5e07638` | 0 of 168 | Green after the fix of DEF-006 in `6f87fac` |
+
+- **Cause.** The build and the CI environment worked. Okay Sezer found two errors in the review of PR #20. Cemil Koca first pushed tests that show them (`tdd-red-15` and `tdd-red-16`), so CI had to fail. For DEF-006, `HoldPriorityRegressionTest` expected 22 December 06:30 UTC but got 31 December 14:30 UTC, because 65 normal hours on hold were added as working hours.
+- **Fix.** DEF-007 was fixed on the same day. DEF-006 needed a client decision first. It was [given](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7860963534) on 19 December at 04:39 (CH-011), and `6f87fac` followed on 20 December at 20:20.
+- **Duration.** The branch was red for about 50 hours: about 10.5 hours until the client decision and about 40 hours from the decision to the fix. The records do not show how much of this time was active work.
+- **Effect.** main was not affected, because PR #20 was merged only after the green run.
+
 ### Assistance record for #16
 
 An AI assistant drafted the evidence summaries and shell instructions and checked them against GitHub reviews, workflow runs and Compose configuration. The setup record distinguishes the tested Git Bash commands from the added PowerShell example.
@@ -95,6 +112,29 @@ Snapshot taken on Sunday 20 December at 23:27:54 Istanbul time (20:27:54 UTC). T
 Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](https://github.com/ckaemm/it-helpdesk-workflow/issues/8) also stayed in Review while the team clarified a rule, fixed two findings and requested another review on [PR #20](https://github.com/ckaemm/it-helpdesk-workflow/pull/20). This makes Review worth discussing. The history alone cannot establish reviewer availability as the cause. A team conclusion, agreed action and follow-up measurement are still pending.
 
 **Assistance.** An AI assistant extracted GitHub Projects status-change events, calculated the durations, replayed WIP and drafted this entry. It checked the resulting column totals against the 11 current board cards and the eight Done items against closed issues and merged PRs. The #6 calculation excludes its recorded return to the queue.
+
+### Measurements before the process changes (#26)
+
+Measured on 24 December 2026 from the GitHub data of pull requests and CI runs.
+
+**Waiting time for the first review.** This is the time from opening a PR to the first review by another member, nights included. All 19 merged PRs from #7 to #40 are counted.
+
+| Measure | Value |
+|---|---|
+| PRs that waited more than 12 hours | 7 of 19 (#7, #14, #17, #22, #28, #31, #34) |
+| Median | 2.6 hours |
+| Longest | 27.8 hours (#34) |
+
+The numbers do not show why a PR waited.
+
+**CI runs on main.** Before PR #28, all pushes to main shared one concurrency group, so a new push could cancel the run of the commit before it. This happened to [`c786893`](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50839701197) on 21 December, when PR #20 and PR #22 were merged 9 seconds apart. Since `38e6f05` (PR #28) every commit on main has its own group.
+
+| Period | Runs on main | Cancelled |
+|---|---:|---:|
+| Before PR #28 (15 to 21 December) | 12 | 1 |
+| From PR #28 (22 to 24 December) | 8 | 0 |
+
+This is little data. Since the change, no run on main started before the previous one had finished. So the situation that caused the problem has not happened again, and these runs do not prove that the change works.
 
 ## Client and requirement reviews
 
