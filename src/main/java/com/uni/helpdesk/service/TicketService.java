@@ -50,9 +50,8 @@ public class TicketService {
         }
 
         Ticket ticket = getTicket(id);
-        if (expectedVersion != null) {
-            requireCurrentVersion(ticket, expectedVersion);
-        }
+        requireVersion(expectedVersion);
+        requireCurrentVersion(ticket, expectedVersion);
         ticket.classify(category, priority, clock.instant(), slaPolicy);
         return ticketRepository.save(ticket);
     }

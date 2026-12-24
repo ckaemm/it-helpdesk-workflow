@@ -93,8 +93,8 @@ class TicketSlaIntegrationTest {
         return mockMvc.perform(patch("/api/tickets/{id}/classify", ticketId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"category": "HARDWARE", "priority": "%s"}
-                                """.formatted(priority))
+                                {"category": "HARDWARE", "priority": "%s", "version": %d}
+                                """.formatted(priority, ticketService.getTicket(ticketId).getVersion()))
                         .header("X-User-Role", "TECHNICIAN"))
                 .andExpect(status().isOk());
     }

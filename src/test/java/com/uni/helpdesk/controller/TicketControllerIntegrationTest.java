@@ -130,7 +130,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("Printer jam in Room C-102", "stu-2026-077");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "HARDWARE", "priority": "HIGH"}
+                        {"category": "HARDWARE", "priority": "HIGH", "version": 0}
                         """)
                         .header("X-User-Role", "TECHNICIAN"))
                 .andExpect(status().isOk())
@@ -150,7 +150,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("Invalid classification", "stu-2026-082");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "%s", "priority": "%s"}
+                        {"category": "%s", "priority": "%s", "version": 0}
                         """.formatted(category, priority))
                         .header("X-User-Role", "TECHNICIAN"))
                 .andExpect(status().isBadRequest())
@@ -162,7 +162,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("Missing caller role", "stu-2026-081");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "NETWORK", "priority": "HIGH"}
+                        {"category": "NETWORK", "priority": "HIGH", "version": 0}
                         """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("FORBIDDEN"));
@@ -173,7 +173,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("VPN login error", "stu-2026-078");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "NETWORK", "priority": "MEDIUM"}
+                        {"category": "NETWORK", "priority": "MEDIUM", "version": 0}
                         """)
                         .header("X-User-Role", "REQUESTER"))
                 .andExpect(status().isForbidden())
@@ -190,7 +190,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("Lab account locked", "stu-2026-079");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "ACCOUNT"}
+                        {"category": "ACCOUNT", "version": 0}
                         """)
                         .header("X-User-Role", "SUPERVISOR"))
                 .andExpect(status().isBadRequest())
@@ -202,7 +202,7 @@ class TicketControllerIntegrationTest {
         long ticketId = createSampleTicket("Software install request", "stu-2026-080");
 
         mockMvc.perform(classificationRequest(ticketId, """
-                        {"category": "SOFTWARE", "priority": "LOW"}
+                        {"category": "SOFTWARE", "priority": "LOW", "version": 0}
                         """)
                         .header("X-User-Role", "ADMIN"))
                 .andExpect(status().isBadRequest())
@@ -216,7 +216,7 @@ class TicketControllerIntegrationTest {
         db.update("update tickets set status = 'CLOSED' where id = ?", id);
 
         mockMvc.perform(classificationRequest(id, """
-                        {"category": "NETWORK", "priority": "HIGH"}
+                        {"category": "NETWORK", "priority": "HIGH", "version": 0}
                         """).header("X-User-Role", "SUPERVISOR"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("TICKET_CONFLICT"));
@@ -278,7 +278,7 @@ class TicketControllerIntegrationTest {
     @Test
     void returnsNotFoundWhenClassifyingUnknownTicket() throws Exception {
         mockMvc.perform(classificationRequest(999999L, """
-                        {"category": "NETWORK", "priority": "HIGH"}
+                        {"category": "NETWORK", "priority": "HIGH", "version": 0}
                         """)
                         .header("X-User-Role", "SUPERVISOR"))
                 .andExpect(status().isNotFound())

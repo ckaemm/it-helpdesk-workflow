@@ -67,7 +67,7 @@ class TicketScenariosAcceptanceTest {
         assertThat(created.text("status")).isEqualTo("NEW");
 
         timeIs("2026-12-21T10:05");
-        Answer classified = act(id, "classify", "tech-a", "TECHNICIAN",
+        Answer classified = actOnCurrentVersion(id, "classify", "tech-a", "TECHNICIAN",
                 Map.of("category", "HARDWARE", "priority", "HIGH"));
         assertThat(classified.status()).isEqualTo(200);
         assertThat(classified.text("resolutionDeadline")).isEqualTo(istanbul("2026-12-22T10:05").toString());
@@ -169,7 +169,7 @@ class TicketScenariosAcceptanceTest {
     void resolvingWithoutPermissionOrNote() throws Exception {
         timeIs("2026-12-21T10:00");
         long id = createTicket("Printer does not print").body().path("id").asLong();
-        act(id, "classify", "tech-a", "TECHNICIAN", Map.of("category", "HARDWARE", "priority", "HIGH"));
+        actOnCurrentVersion(id, "classify", "tech-a", "TECHNICIAN", Map.of("category", "HARDWARE", "priority", "HIGH"));
         actOnCurrentVersion(id, "assign", "tech-a", "TECHNICIAN", Map.of("technicianId", "tech-a"));
         actOnCurrentVersion(id, "start", "tech-a", "TECHNICIAN", Map.of());
         JsonNode ticketBefore = ticket(id).body();
@@ -189,7 +189,7 @@ class TicketScenariosAcceptanceTest {
     private long ticketResolvedOnThursdayAtTen() throws Exception {
         timeIs("2026-12-17T10:00");
         long id = createTicket("Projector in B-104 does not turn on").body().path("id").asLong();
-        act(id, "classify", "tech-a", "TECHNICIAN", Map.of("category", "HARDWARE", "priority", "HIGH"));
+        actOnCurrentVersion(id, "classify", "tech-a", "TECHNICIAN", Map.of("category", "HARDWARE", "priority", "HIGH"));
         actOnCurrentVersion(id, "assign", "tech-a", "TECHNICIAN", Map.of("technicianId", "tech-a"));
         actOnCurrentVersion(id, "start", "tech-a", "TECHNICIAN", Map.of());
         resolve(id);
