@@ -102,6 +102,16 @@ After the [independent review](issue-8-independent-review.md), Recep Göktuğ Av
 | F25 | Can a reopened ticket be resolved directly? | Yes, with the same required resolution note. |
 | F26 | Can a supervisor close without owner confirmation? | Yes, with a mandatory reason visible in history because closure ends the right to reopen. Owners need no reason to confirm their own solution. |
 
+### 2.8 Round 8
+
+Recep Göktuğ Avcı answered three open team decisions as the simulated client representative on 24 December 2026, in written comments on the issues.
+
+| ID | Question | Client decision |
+|---|---|---|
+| F27 | Are the targets of the non-functional requirements acceptable (TD-7)? | Accepted, NFR-01 to NFR-06 as written. This accepts the targets, not the results. A setup time for NFR-06 is still missing. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/36#issuecomment-8036083210)) |
+| F28 | Are the counting and the order of the dashboard list correct (TD-9)? | Confirmed as written. Overdue work comes first. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/10#issuecomment-8036082475)) |
+| F29 | What happens to the first response when the priority changes (TD-10)? | Confirmed as written. Before the first assignment a new priority changes the deadline, and the time counts from the creation. A raised ticket can be late at once, and a lowered ticket can be on time again. The client accepted this difference from the resolution deadline (F15, F17). After the first assignment and the first classification the result stays fixed. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/30#issuecomment-8036081758)) |
+
 ## 3. Technique 2: Analysis of the current workflow
 
 ### 3.1 Observation focus
