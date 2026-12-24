@@ -4,8 +4,8 @@ IT Help Desk and Service Request Workflow
 
 | Item | Value |
 |---|---|
-| Version | 1.3 (dashboard rules) |
-| Date | 2026-12-21 |
+| Version | 1.6 (client decisions and status update) |
+| Date | 2026-12-24 |
 | Authors | Okay Sezer (baseline), Cemil Koca (#8) |
 | Issues | #2, #8 |
 | Based on | [proposal.md](proposal.md), [elicitation.md](elicitation.md) |
@@ -86,6 +86,7 @@ The first version does not include:
 | 1.3 | 2026-12-21 | Okay Sezer | Clear counting and sorting rules for the dashboard (REQ-07, TD-9) |
 | 1.4 | 2026-12-22 | Okay Sezer | Assignee and priority changes after a reopening (REQ-06) |
 | 1.5 | 2026-12-22 | Okay Sezer | Priority changes and tickets outside working hours for the first response (REQ-08, TD-10) |
+| 1.6 | 2026-12-24 | Okay Sezer | Client decisions on TD-7, TD-9 and TD-10, and the current status of the requirements. No rule changed |
 
 ## 2. User requirements
 
@@ -151,7 +152,7 @@ Attributes used for every requirement:
 | Rationale | The unit cannot measure its response commitments today. |
 | Priority | Must |
 | Dependencies | REQ-04, REQ-09, REQ-10 |
-| Status | Baseline implemented in #6. Downgrade clarification in review in #8. |
+| Status | Implemented (#6, PR #19). Downgrade rule implemented in #8 (PR #20) |
 | Version | 1.2 |
 | Verification | Fixed-time tests, including both downgrade cases in TDD-015 |
 | Boundaries and exceptions | Targets are in decision table DT-2. One second before the deadline the ticket is not breached, exactly at the deadline it is breached. A ticket resolved before the deadline is never breached. An unclassified ticket has no resolution deadline. If the priority is raised, the new time counts from the moment of the change, but the deadline never moves later. If the priority is lowered, the deadline is calculated again from the first classification time, including hold credit under the new priority as specified in REQ-10. The deadline never moves earlier. If the deadline has already passed, a priority change does not move it (TD-8). Example: a ticket is classified as `HIGH` on Monday 2026-12-21 at 09:00 and raised to `CRITICAL` at 13:30. The new deadline is 17:30 on the same day. Example for a lowered priority: a ticket is `LOW` since Monday 2026-12-21 at 08:30, `HIGH` since Wednesday at 10:00 (deadline Thursday at 10:00) and `MEDIUM` since Wednesday at 11:00. The deadline stays on Thursday at 10:00. After a reopening the time starts again from the reopening time (TD-3). |
@@ -199,7 +200,7 @@ Attributes used for every requirement:
 | Rationale | Unfixed problems must come back, but old tickets must not stay open forever. |
 | Priority | Must |
 | Dependencies | REQ-05, REQ-09 |
-| Status | In review (#9) |
+| Status | Implemented (#9, PR #31) |
 | Version | 1.2 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Exactly at the end of the window reopening is accepted, one second later it is rejected with 409. The third reopening is also rejected with 409. In both cases the message tells the user to open a new ticket. `CLOSED` tickets cannot be reopened (409). Other users get 403. All conditions are in DT-3. The ticket keeps its assignee. If the priority changes after a reopening, the rules of REQ-03 apply and the time counts from the reopening instead of the first classification. |
@@ -231,7 +232,7 @@ Attributes used for every requirement:
 | Rationale | Users call again when they do not know that their request was seen. |
 | Priority | Should |
 | Dependencies | REQ-02, REQ-04, REQ-09 |
-| Status | In review (#30) |
+| Status | Implemented (#30, PR #34) |
 | Version | 1.1 |
 | Verification | Unit test with a fixed clock |
 | Boundaries and exceptions | Targets are in DT-2. A response exactly at the deadline is on time, one second later it is late. The deadline is known only after classification, but the time always counts from the creation. If the target time has already passed at the classification, the response is late at once. A `HIGH` ticket created on Monday at 22:00 has its deadline on Tuesday at 09:30. If the priority changes before the first assignment, the deadline is calculated again from the creation time. After the first assignment and the first classification the result stays fixed (TD-10). A later reassignment does not change the recorded response time. A ticket that was classified but not assigned before this function existed gets its deadline from its creation time and priority. Tickets that were assigned before this function existed have no recorded response and no result. |
@@ -327,7 +328,7 @@ Attributes used for every requirement:
 | Rationale | The unit needs proof when a user says a request was ignored. |
 | Priority | Should |
 | Dependencies | REQ-05 |
-| Status | Implemented for the #8 transitions (PR #20), reopening in review (#9) |
+| Status | Implemented (#8, PR #20), reopening in #9 (PR #31) |
 | Version | 1.1 |
 | Verification | Integration test |
 | Boundaries and exceptions | History must show hold and supervisor closure reasons. A rejected transition creates no history entry. Automatic closing is stored with the user `SYSTEM`. Entries cannot be edited or deleted. |
@@ -343,7 +344,7 @@ Attributes used for every requirement:
 | Rationale | Two technicians must not believe that they own the same ticket. |
 | Priority | Must |
 | Dependencies | REQ-01 |
-| Status | Implemented for assignment (#5), in review for #8 transitions. Classification still lacks a client version. |
+| Status | Implemented for assignment (PR #18), the #8 transitions (PR #20) and reopening (PR #31). Classification does not check the version yet (#35). |
 | Version | 1.0 |
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
@@ -546,15 +547,15 @@ Direction of calls: controller → service → domain and repository → databas
 | `GET /api/tickets` | List tickets | Implemented |
 | `PATCH /api/tickets/{id}/classify` | Set category and priority | Implemented (PR #11) |
 | `PATCH /api/tickets/{id}/assign` | Assign or reassign a ticket | Implemented (PR #18) |
-| `PATCH /api/tickets/{id}/start` with version and caller headers | Start assigned or reopened work | In review (#8) |
-| `PATCH /api/tickets/{id}/hold` and `/resume` | Pause with a reason or resume work | In review (#8) |
-| `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | In review (#8) |
-| `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | In review (#8) |
-| `PATCH /api/tickets/{id}/reopen` with version and caller headers | Reopen a resolved ticket (REQ-06) | In review (#9) |
+| `PATCH /api/tickets/{id}/start` with version and caller headers | Start assigned or reopened work | Implemented (PR #20) |
+| `PATCH /api/tickets/{id}/hold` and `/resume` | Pause with a reason or resume work | Implemented (PR #20) |
+| `PATCH /api/tickets/{id}/resolve` and `/close` | Resolve with a note or close a resolved ticket | Implemented (PR #20) |
+| `GET /api/tickets/{id}/history` | Ordered status changes with actor, time and applicable reason | Implemented (PR #20) |
+| `PATCH /api/tickets/{id}/reopen` with version and caller headers | Reopen a resolved ticket (REQ-06) | Implemented (PR #31) |
 | `GET /api/dashboard/summary` | Dashboard numbers | Implemented (#10, PR #23) |
 | `GET /health` | Health check | Implemented |
 | Header `X-User-Role` | Role of the caller | Implemented (PR #11) |
-| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), in review for #8 transitions |
+| Header `X-User-Id` | ID of the caller, needed for owner and assignee checks | Implemented for assignment (PR #18), the #8 transitions (PR #20) and reopening (PR #31) |
 
 ### 8.3 Architecture decisions
 
@@ -568,7 +569,7 @@ Direction of calls: controller → service → domain and repository → databas
 
 ## 9. Team decisions
 
-The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6. Round 7 qualified TD-4 and confirmed TD-6.
+The first three interview rounds did not answer these points, so the team proposed a simple rule. The client representative confirmed TD-1 to TD-5 in round 4 and TD-8 in round 6. Round 7 qualified TD-4 and confirmed TD-6. Round 8 confirmed TD-7, TD-9 and TD-10.
 
 | ID | Decision | Used in | Status |
 |---|---|---|---|
@@ -578,10 +579,10 @@ The first three interview rounds did not answer these points, so the team propos
 | TD-4 | A supervisor can also do the assignee's transitions and can close a resolved ticket without waiting for the owner if a reason is recorded | REQ-05 | Confirmed (F11, F26) |
 | TD-5 | Only technicians and supervisors can open the dashboard | REQ-07 | Confirmed (F12) |
 | TD-6 | Automatic closing happens at most 10 minutes after the window | REQ-11 | Confirmed (F23) |
-| TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | To be confirmed |
+| TD-7 | The thresholds of the non-functional requirements | NFR-01 to NFR-06 | Confirmed (F27) |
 | TD-8 | A raised priority counts from the moment of the change and never moves the deadline later. A lowered priority counts from the first classification and never moves the deadline earlier. A passed deadline does not move | REQ-03 | Confirmed (F15, F16, F17) |
-| TD-9 | Resolved and closed tickets are counted only by status. The dashboard list shows breached critical tickets first, then other breached tickets, then the remaining critical tickets | REQ-07 | To be confirmed |
-| TD-10 | A priority change before the first assignment changes the first response deadline, which always counts from the creation. After the first assignment and the first classification the result stays fixed | REQ-08 | To be confirmed |
+| TD-9 | Resolved and closed tickets are counted only by status. The dashboard list shows breached critical tickets first, then other breached tickets, then the remaining critical tickets | REQ-07 | Confirmed (F28) |
+| TD-10 | A priority change before the first assignment changes the first response deadline, which always counts from the creation. After the first assignment and the first classification the result stays fixed | REQ-08 | Confirmed (F29) |
 
 ## 10. Differences from earlier documents
 

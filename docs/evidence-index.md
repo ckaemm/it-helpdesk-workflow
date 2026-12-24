@@ -108,6 +108,7 @@ Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](htt
 | 2026-12-21 | Independent requirement review | Student from another team (name not published), Okay Sezer | #10 (REQ-07) | Before any code was written. The reviewer found the updated rules, the order of the list and the numbers for tickets on hold clear. One open point: whether critical or breached tickets on hold are in the list. They are, and REQ-07 says it now. Suggested for a later version: tickets resolved per week and repeated faults per building (outside the first version, CH-005) | TD-9 |
 | 2026-12-22 | Independent requirement review | Student from another team (name not published), Okay Sezer | #9 (REQ-06) | Before any code was written. The reviewer found the rule and the example dates clear. Questions about the exact end of the window, the assignee and status after reopening, and automatic closing are already answered in REQ-06, FS-2 and REQ-11. If the priority is lowered after a reopening, the time counts from the reopening, and the deadline never moves earlier. REQ-06 says it now. The reviewer also proposed to require a reason for reopening. This would change the approved rule and needs a client decision, so it is not part of #9. It is kept as an idea for a later version | None |
 | 2026-12-22 | Independent requirement review | Student from another team (name not published), Okay Sezer | #30 (REQ-08) | Before any code was written. The reviewer found the rule clear. Two cases should be written down: (1) a ticket created outside working hours, (2) a ticket that gets its priority after the target time has already passed. The reviewer agreed that a new priority before the first assignment changes the deadline, and that the result stays fixed after it. REQ-08 says all of this now | TD-10 |
+| 2026-12-24 | Written client decision | Recep Göktuğ Avcı (simulated client), Okay Sezer | TD-7 (NFR targets), TD-9 (REQ-07), TD-10 (REQ-08) | All three confirmed as written, see [elicitation](elicitation.md#28-round-8) (F27 to F29). The client noted that the setup time for NFR-06 is not recorded yet | No change |
 
 ### Issue #24 packaging rehearsal
 
@@ -137,7 +138,7 @@ This first increment lets a requester create a ticket and staff classify, assign
 | Requirements baseline and Kanban measurements | #1, #2, #21 |
 | Versioned image and deployment instructions | #24 ([merged PR #28](https://github.com/ckaemm/it-helpdesk-workflow/pull/28)) |
 
-Ticket reopening (#9) and first-response tracking (REQ-08) remain outside this increment. The [dashboard integration CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50875999356) covers the earlier application baseline.
+Ticket reopening (#9) and first-response tracking (REQ-08) are not part of v0.1.0. They were merged later with PR #31 and PR #34. The [dashboard integration CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/50875999356) covers the earlier application baseline.
 
 ## Releases
 
