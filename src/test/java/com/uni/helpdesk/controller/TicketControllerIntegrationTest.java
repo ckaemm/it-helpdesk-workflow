@@ -1,5 +1,6 @@
 package com.uni.helpdesk.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
@@ -16,6 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uni.helpdesk.domain.Ticket;
 import com.uni.helpdesk.dto.CreateTicketRequest;
 import com.uni.helpdesk.repository.TicketRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -228,6 +230,36 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    void rejectsClassificationWithAnOldVersionAndKeepsTheTicket() throws Exception {
+        long id = createSampleTicket("Projector has no picture", "acad-105");
+        long seenVersion = readTicket(id).get("version").asLong();
+
+        // Both technicians opened the same version. The first one classifies the ticket.
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "HARDWARE", "priority": "HIGH", "version": %d}
+                        """.formatted(seenVersion))
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isOk());
+        JsonNode afterFirst = readTicket(id);
+        assertThat(afterFirst.get("version").asLong()).isGreaterThan(seenVersion);
+
+        // The second one still sends the old version.
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "NETWORK", "priority": "CRITICAL", "version": %d}
+                        """.formatted(seenVersion))
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("TICKET_CONFLICT"));
+
+        JsonNode afterSecond = readTicket(id);
+        assertThat(afterSecond.get("category").asText()).isEqualTo("HARDWARE");
+        assertThat(afterSecond.get("priority").asText()).isEqualTo("HIGH");
+        for (String field : List.of("resolutionDeadline", "firstResponseDeadline", "version")) {
+            assertThat(afterSecond.get(field)).as(field).isEqualTo(afterFirst.get(field));
+        }
+    }
+
+    @Test
     void returnsNotFoundWhenClassifyingUnknownTicket() throws Exception {
         mockMvc.perform(classificationRequest(999999L, """
                         {"category": "NETWORK", "priority": "HIGH"}
@@ -235,6 +267,13 @@ class TicketControllerIntegrationTest {
                         .header("X-User-Role", "SUPERVISOR"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("TICKET_NOT_FOUND"));
+    }
+
+    private JsonNode readTicket(long id) throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/tickets/{id}", id))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 
     private MockHttpServletRequestBuilder classificationRequest(long ticketId, String payload) {
