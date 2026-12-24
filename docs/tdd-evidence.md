@@ -34,6 +34,7 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-026 | REQ-08 | First response deadline from the creation time | `FirstResponseTest` | `b19025c` (`tdd-red-26`) | `848ab54` | Not needed | Okay Sezer | Pending | Issue #30 |
 | TDD-027 | REQ-08 | The first assignment is the response, and its result stays fixed | `FirstResponseTest` | `163ce81` (`tdd-red-27`) | `344e8d0` | Not needed | Okay Sezer | Pending | Issue #30 |
 | TDD-028 | REQ-08 | First response in the ticket response of the API | `FirstResponseIntegrationTest`, `TicketScenariosAcceptanceTest#normalFlow` | `f377275` (`tdd-red-28`) | `516e25a` | Not needed | Okay Sezer | Pending | Issue #30 |
+| TDD-029 | REQ-08 / DEF-010 | A ticket classified before the upgrade gets its deadline | `FirstResponseIntegrationTest#ticketClassifiedBeforeTheUpgradeGetsItsDeadline`, `#ticketListShowsTheDeadlineOfATicketClassifiedBeforeTheUpgrade` | `5b7a26e` (`tdd-red-29`) | `7e04a99` | Not needed | Okay Sezer | Pending | #34 |
 
 ## Cycle details
 
@@ -593,6 +594,22 @@ TDD-027 and TDD-028 were written on 2026-12-22 and committed on 2026-12-23, afte
   ```
 
 - **Green** (`516e25a`). The ticket response shows `firstResponseDeadline`, `firstResponseAt` and `firstResponseLate`. All 237 tests passed with `mvn -B -ntp clean verify`.
+
+### TDD-029 — Tickets classified before the upgrade (2026-12-24)
+
+Cemil Koca found this error in the review of PR #34 with an upgrade test on PostgreSQL 16. The tests clear the two columns to repeat the state after an upgrade.
+
+- **Red** (`5b7a26e`, tag `tdd-red-29`). Command: `mvn -B -ntp test -Dtest=FirstResponseIntegrationTest`. Three new tests. The test for a ticket that was already assigned passed before the fix, it checks that its result stays unknown.
+
+  ```text
+  [ERROR] FirstResponseIntegrationTest.ticketClassifiedBeforeTheUpgradeGetsItsDeadline:89->assertFirstResponse:141 [deadline]
+  expected: "2026-12-21T07:15:00Z"
+   but was: null
+  [ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+  [INFO] BUILD FAILURE
+  ```
+
+- **Green** (`7e04a99`). The service calculates a missing deadline when it reads a ticket that is classified and still `NEW`. The first assignment saves it. All 240 tests passed on H2.
 
 ## Fault injection (#25)
 

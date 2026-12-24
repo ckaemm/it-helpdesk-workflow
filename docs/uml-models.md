@@ -103,6 +103,7 @@ classDiagram
         +reopen(actor, now, calendar, policy)
         +close(actor, supervisor, reason, now)
         +closeIfExpired(now, calendar)
+        +addMissingFirstResponseDeadline(policy)
         +isFirstResponseLate(now) Boolean
     }
 
