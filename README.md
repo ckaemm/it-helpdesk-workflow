@@ -97,11 +97,11 @@ curl -i 'http://localhost:8080/api/tickets/<id>'
 # Expect 200 and the same ticket.
 ```
 
-To verify classification, replace `<id>` below and repeat the GET. Both responses should contain `HARDWARE` and `HIGH`. Omitting the role header should return 403.
+To verify classification, replace `<id>` below and repeat the GET. A new ticket has version 0, otherwise use the `version` from the last response. Both responses should contain `HARDWARE` and `HIGH`. An old version returns 409, a missing version returns 400. Omitting the role header should return 403.
 
 ```bash
 curl -i -X PATCH -H 'Content-Type: application/json' -H 'X-User-Role: TECHNICIAN' \
-  -d '{"category":"HARDWARE","priority":"HIGH"}' \
+  -d '{"category":"HARDWARE","priority":"HIGH","version":0}' \
   'http://localhost:8080/api/tickets/<id>/classify'
 ```
 
