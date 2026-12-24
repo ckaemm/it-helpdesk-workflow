@@ -276,6 +276,51 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    void rejectsClassificationWithADecimalVersionAndKeepsTheTicket() throws Exception {
+        long id = createSampleTicket("Mouse does not work", "acad-107");
+        JsonNode before = readTicket(id);
+
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "HARDWARE", "priority": "HIGH", "version": 0.9}
+                        """)
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+
+        assertThat(readTicket(id)).isEqualTo(before);
+    }
+
+    // The ticket has version 1, so version 0 is old. An empty value means that it is not sent.
+    @ParameterizedTest
+    @CsvSource({"REQUESTER, ", "REQUESTER, 0", ", ", ", 0"})
+    void checksTheRoleBeforeTheVersion(String role, Long version) throws Exception {
+        long id = createSampleTicket("Monitor stays black", "acad-108");
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "HARDWARE", "priority": "HIGH", "version": 0}
+                        """)
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isOk());
+        JsonNode before = readTicket(id);
+        assertThat(before.get("version").asLong()).isEqualTo(1);
+
+        String versionField = version == null ? "" : ", \"version\": " + version;
+        MockHttpServletRequestBuilder request = classificationRequest(id, """
+                {"category": "NETWORK", "priority": "LOW"%s}
+                """.formatted(versionField));
+        if (role != null) {
+            request.header("X-User-Role", role);
+        }
+        mockMvc.perform(request)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+
+        JsonNode after = readTicket(id);
+        for (String field : List.of("category", "priority", "resolutionDeadline", "firstResponseDeadline", "version")) {
+            assertThat(after.get(field)).as(field).isEqualTo(before.get(field));
+        }
+    }
+
+    @Test
     void returnsNotFoundWhenClassifyingUnknownTicket() throws Exception {
         mockMvc.perform(classificationRequest(999999L, """
                         {"category": "NETWORK", "priority": "HIGH", "version": 0}
