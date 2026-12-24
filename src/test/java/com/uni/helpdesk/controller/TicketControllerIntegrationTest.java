@@ -260,6 +260,22 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    void rejectsClassificationWithoutAVersionAndKeepsTheTicket() throws Exception {
+        long id = createSampleTicket("Keyboard does not work", "acad-106");
+        JsonNode before = readTicket(id);
+
+        mockMvc.perform(classificationRequest(id, """
+                        {"category": "HARDWARE", "priority": "HIGH"}
+                        """)
+                        .header("X-User-Role", "TECHNICIAN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_TICKET"))
+                .andExpect(jsonPath("$.message", containsString("version")));
+
+        assertThat(readTicket(id)).isEqualTo(before);
+    }
+
+    @Test
     void returnsNotFoundWhenClassifyingUnknownTicket() throws Exception {
         mockMvc.perform(classificationRequest(999999L, """
                         {"category": "NETWORK", "priority": "HIGH"}
