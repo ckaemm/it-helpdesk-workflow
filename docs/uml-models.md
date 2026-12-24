@@ -85,6 +85,7 @@ classDiagram
         -Instant updatedAt
         -Instant firstClassifiedAt
         -Instant resolutionDeadline
+        -Instant firstResponseDeadline
         -Instant firstResponseAt
         -Instant resolvedAt
         -Instant reopenedAt
@@ -102,6 +103,8 @@ classDiagram
         +reopen(actor, now, calendar, policy)
         +close(actor, supervisor, reason, now)
         +closeIfExpired(now, calendar)
+        +addMissingFirstResponseDeadline(policy)
+        +isFirstResponseLate(now) Boolean
     }
 
     class StatusChange {
@@ -113,7 +116,7 @@ classDiagram
     }
 
     class SlaPolicy {
-        +firstResponseDeadline(ticket) Instant
+        +firstResponseDeadline(priority, createdAt) Instant
         +deadlineAfterClassification(ticket, newPriority, now) Instant
         +stateOf(ticket, now) SlaState
         +countedTime(priority, start, end) Duration
@@ -184,7 +187,7 @@ The dashboard summary (REQ-07) only reads tickets and is not saved, and the clos
 
 Users are not stored in version 1.0. A user is only an ID and a `UserRole` that come with the request, so `UserRole` has no line to `Ticket`.
 
-**Remaining work.** The first response fields and deadline are planned in #30. T7 and T8 use the same inclusive reopening cutoff. T9 and T10 accept an already reopened ticket.
+**Notes.** The first assignment sets `firstResponseAt` (REQ-08). T7 and T8 use the same inclusive reopening cutoff. T9 and T10 accept an already reopened ticket.
 
 **Pause (REQ-10), split between two issues:**
 

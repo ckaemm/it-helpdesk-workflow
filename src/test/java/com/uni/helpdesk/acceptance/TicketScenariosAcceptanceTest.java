@@ -71,11 +71,14 @@ class TicketScenariosAcceptanceTest {
                 Map.of("category", "HARDWARE", "priority", "HIGH"));
         assertThat(classified.status()).isEqualTo(200);
         assertThat(classified.text("resolutionDeadline")).isEqualTo(istanbul("2026-12-22T10:05").toString());
+        assertThat(classified.text("firstResponseDeadline")).isEqualTo(istanbul("2026-12-21T11:00").toString());
 
         timeIs("2026-12-21T10:10");
         Answer assigned = actOnCurrentVersion(id, "assign", "tech-a", "TECHNICIAN", Map.of("technicianId", "tech-a"));
         assertThat(assigned.text("status")).isEqualTo("ASSIGNED");
         assertThat(assigned.text("assigneeId")).isEqualTo("tech-a");
+        assertThat(assigned.text("firstResponseAt")).isEqualTo(istanbul("2026-12-21T10:10").toString());
+        assertThat(assigned.text("firstResponseLate")).isEqualTo("false");
 
         timeIs("2026-12-21T10:15");
         Answer started = actOnCurrentVersion(id, "start", "tech-a", "TECHNICIAN", Map.of());

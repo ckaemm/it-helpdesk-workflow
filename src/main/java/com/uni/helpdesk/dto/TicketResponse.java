@@ -28,9 +28,12 @@ public record TicketResponse(
         Instant resolvedAt,
         Instant onHoldSince,
         long pausedSeconds,
-        int reopenCount) {
+        int reopenCount,
+        Instant firstResponseDeadline,
+        Instant firstResponseAt,
+        Boolean firstResponseLate) {
 
-    public static TicketResponse from(Ticket ticket, SlaState slaState) {
+    public static TicketResponse from(Ticket ticket, SlaState slaState, Boolean firstResponseLate) {
         return new TicketResponse(
                 ticket.getId(),
                 ticket.getTitle(),
@@ -49,6 +52,9 @@ public record TicketResponse(
                 ticket.getResolvedAt(),
                 ticket.getOnHoldSince(),
                 ticket.getPausedTime().toSeconds(),
-                ticket.getReopenCount());
+                ticket.getReopenCount(),
+                ticket.getFirstResponseDeadline(),
+                ticket.getFirstResponseAt(),
+                firstResponseLate);
     }
 }
