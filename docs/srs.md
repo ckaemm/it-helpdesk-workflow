@@ -87,7 +87,7 @@ The first version does not include:
 | 1.4 | 2026-12-22 | Okay Sezer | Assignee and priority changes after a reopening (REQ-06) |
 | 1.5 | 2026-12-22 | Okay Sezer | Priority changes and tickets outside working hours for the first response (REQ-08, TD-10) |
 | 1.6 | 2026-12-24 | Okay Sezer | Client decisions on TD-7, TD-9 and TD-10, and the current status of the requirements. No rule changed |
-| 1.7 (draft) | 2026-12-25 | Okay Sezer | Proposed escalation of overdue urgent tickets (REQ-16, CH-014) |
+| 1.7 | 2026-12-25 | Okay Sezer | Escalation of overdue urgent tickets (REQ-16, CH-014), confirmed by the client in round 9 |
 
 ## 2. User requirements
 
@@ -357,12 +357,12 @@ Attributes used for every requirement:
 | ID | REQ-16 |
 | Statement | The system shall escalate a `HIGH` or `CRITICAL` ticket to the supervisor once when its resolution deadline passes before it is resolved, and shall save the time of the escalation. |
 | Classification | Functional, business rule |
-| Source | UR-04, UR-07, Q8, F7, CH-014 |
+| Source | UR-04, UR-07, EC-27, Q8, F30 to F35, CH-014 |
 | Rationale | The supervisor must see urgent tickets that nobody solved in time. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-07, REQ-10 |
-| Status | Proposed (#45), the client has not confirmed the details yet |
-| Version | 0.1 |
+| Status | In review (#45) |
+| Version | 1.0 |
 | Verification | Unit test with a fixed clock, integration test |
 | Boundaries and exceptions | The escalation happens at most 10 minutes after the deadline. A ticket exactly at its deadline is overdue. `MEDIUM` and `LOW` tickets are not escalated. A second run does not change the saved time. A ticket on hold is escalated only if it was overdue before the hold. If the priority is lowered later, the escalation stays visible. An overdue ticket that is raised to `HIGH` or `CRITICAL` is escalated. A reopening removes the old escalation, and the ticket can be escalated again. The escalation is shown in the ticket and on the dashboard. No e-mail or SMS is sent. The escalation changes the version of the ticket, so a user who opened the ticket before it gets 409 and must load it again. |
 

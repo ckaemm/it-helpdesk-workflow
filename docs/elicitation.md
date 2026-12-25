@@ -9,10 +9,10 @@ Issue: #1. This record is an input for the SRS (#2).
 | Client | Simulated University IT Unit |
 | Technique 1 | Written interview with the client representative (direct stakeholder interaction) |
 | Technique 2 | Analysis of the current e-mail and spreadsheet workflow, using synthetic records |
-| Interviewer | Okay Sezer (rounds 1–6), Cemil Koca (round 7) |
+| Interviewer | Okay Sezer (rounds 1–6), Cemil Koca (round 7), Okay Sezer (rounds 8 and 9) |
 | Client representative | IT unit manager, **role-played by Recep Göktuğ Avcı** (team member) |
-| Date | 2026-12-16 (rounds 1 to 5), 2026-12-17 (round 6), 2026-12-18 (round 7) |
-| Form | Messages in seven rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 question about the working day, then 3 rules about priority changes and 9 decisions on ticket transitions |
+| Date | 2026-12-16 (rounds 1 to 5), 2026-12-17 (round 6), 2026-12-18 (round 7), 2026-12-24 (round 8), 2026-12-25 (round 9) |
+| Form | Messages in nine rounds: 10 questions, then 4 and 3 follow-up questions, then 6 rules to confirm, then 1 question about the working day, then 3 rules about priority changes, 9 decisions on ticket transitions, 3 open team decisions and 6 escalation rules |
 | Language | The interview was in Turkish. The answers are summarized here in English. |
 
 The client is simulated. No real IT staff were interviewed and no real university data was used.
@@ -111,6 +111,19 @@ Recep Göktuğ Avcı answered three open team decisions as the simulated client 
 | F27 | Are the targets of the non-functional requirements acceptable (TD-7)? | Accepted, NFR-01 to NFR-06 as written. This accepts the targets, not the results. A setup time for NFR-06 is still missing. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/36#issuecomment-8036083210)) |
 | F28 | Are the counting and the order of the dashboard list correct (TD-9)? | Confirmed as written. Overdue work comes first. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/10#issuecomment-8036082475)) |
 | F29 | What happens to the first response when the priority changes (TD-10)? | Confirmed as written. Before the first assignment a new priority changes the deadline, and the time counts from the creation. A raised ticket can be late at once, and a lowered ticket can be on time again. The client accepted this difference from the resolution deadline (F15, F17). After the first assignment and the first classification the result stays fixed. ([comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/30#issuecomment-8036081758)) |
+
+### 2.9 Round 9
+
+The team proposed six rules for the escalation (CH-014). Recep Göktuğ Avcı answered them as the simulated client representative on 25 December 2026 in a written message. All six were accepted as proposed.
+
+| ID | Question | Client decision |
+|---|---|---|
+| F30 | Which priorities are escalated? | Only High and Critical. With Medium and Low there would be too many warnings, and nobody would look at them. |
+| F31 | How often and how fast? | Once per ticket, at most 10 minutes after the deadline. Repeated warnings distract. |
+| F32 | What happens to a ticket on hold? | It is not escalated if it was not overdue before the hold. The time is stopped, so an escalation would be unfair to the technician. |
+| F33 | What happens when the priority changes? | A lowered priority keeps the escalation, because removing it would hide the delay. An overdue ticket that is raised to High or Critical is escalated. |
+| F34 | What happens after a reopening? | The old escalation is removed and the time starts again. The ticket can be escalated again. |
+| F35 | How does the supervisor see it? | Only on the dashboard in this version. Messages can be added later. |
 
 ## 3. Technique 2: Analysis of the current workflow
 
@@ -219,8 +232,9 @@ These are candidates. Final IDs and wording will be set in the SRS (#2).
 | EC-24 | Require and retain hold and supervisor closure reasons | F19, F26 | #8 | Confirmed |
 | EC-25 | Classify before work, allow assignment earlier, require 15–2,000 characters for both resolution paths | F20, F24, F25 | #8 | Confirmed |
 | EC-26 | Share the Istanbul cutoff for reopening and automatic closure, with up to ten minutes for the job | F22, F23 | #8, #9 | Confirmed |
+| EC-27 | An overdue High or Critical ticket is escalated once and shown to the supervisor on the dashboard | Q8, F30 to F35 | #45 | Confirmed |
 
-**Deferred:** faults per building, user satisfaction and monthly average resolution time (Q10, F4), automatic alerts for overdue tickets (Q8, F7).
+**Deferred:** faults per building, user satisfaction and monthly average resolution time (Q10, F4), e-mail and SMS alerts for overdue tickets (F7, F35).
 
 ## 8. Limitations
 

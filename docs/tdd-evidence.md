@@ -652,7 +652,7 @@ Two technicians see the same version of a ticket. The first one classifies it as
 
 ## Escalation (#45)
 
-The rules are proposed in CH-014, the client has not confirmed them yet. All runs used `mvn -B -ntp test -Dtest=...` on H2. The outputs are shortened.
+The tests and the code were written from the proposed rules of CH-014, before the client answered. The client confirmed all six rules later on the same day without changes (F30 to F35). All runs used `mvn -B -ntp test -Dtest=...` on H2. The outputs are shortened.
 
 ### TDD-032 — Escalation at the deadline (2026-12-25)
 
