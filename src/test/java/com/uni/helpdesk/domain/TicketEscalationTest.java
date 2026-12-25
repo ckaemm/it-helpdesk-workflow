@@ -39,6 +39,27 @@ class TicketEscalationTest {
         assertThat(ticket.getEscalatedAt()).isEqualTo(deadline);
     }
 
+    @ParameterizedTest
+    @EnumSource(names = {"MEDIUM", "LOW"})
+    void otherPrioritiesAreNotEscalated(TicketPriority priority) {
+        Ticket ticket = ticketWith(priority);
+
+        ticket.escalateIfOverdue(ticket.getResolutionDeadline().plusSeconds(60), policy);
+
+        assertThat(ticket.getEscalatedAt()).isNull();
+    }
+
+    @Test
+    void resolvedTicketIsNotEscalated() {
+        Ticket ticket = ticketWith(TicketPriority.HIGH);
+        Instant late = ticket.getResolutionDeadline().plusSeconds(60);
+        ticket.resolve("Replaced the projector lamp", "tech", late);
+
+        ticket.escalateIfOverdue(late.plusSeconds(60), policy);
+
+        assertThat(ticket.getEscalatedAt()).isNull();
+    }
+
     @Test
     void escalationTimeIsSavedOnlyOnce() {
         Ticket ticket = ticketWith(TicketPriority.CRITICAL);
