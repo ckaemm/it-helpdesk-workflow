@@ -85,4 +85,48 @@ class TicketEscalationTest {
 
         assertThat(ticket.getEscalatedAt()).isEqualTo(first);
     }
+
+    @Test
+    void ticketOnHoldIsNotEscalatedWhileItsTimeIsStopped() {
+        Ticket ticket = ticketWith(TicketPriority.CRITICAL);
+        Instant oldDeadline = ticket.getResolutionDeadline();
+        ticket.hold("Waiting for a part", "tech", START.plusSeconds(3600), policy);
+
+        ticket.escalateIfOverdue(oldDeadline.plusSeconds(3600), policy);
+
+        assertThat(ticket.getEscalatedAt()).isNull();
+    }
+
+    @Test
+    void ticketThatWasOverdueBeforeTheHoldIsEscalated() {
+        Ticket ticket = ticketWith(TicketPriority.CRITICAL);
+        Instant late = ticket.getResolutionDeadline().plusSeconds(10);
+        ticket.hold("Waiting for a part", "tech", late, policy);
+
+        ticket.escalateIfOverdue(late.plusSeconds(60), policy);
+
+        assertThat(ticket.getEscalatedAt()).isEqualTo(late.plusSeconds(60));
+    }
+
+    @Test
+    void loweredPriorityKeepsTheEscalation() {
+        Ticket ticket = ticketWith(TicketPriority.HIGH);
+        Instant late = ticket.getResolutionDeadline().plusSeconds(60);
+        ticket.escalateIfOverdue(late, policy);
+
+        ticket.classify(TicketCategory.HARDWARE, TicketPriority.LOW, late.plusSeconds(60), policy);
+
+        assertThat(ticket.getEscalatedAt()).isEqualTo(late);
+    }
+
+    @Test
+    void overdueTicketIsEscalatedAfterItsPriorityIsRaised() {
+        Ticket ticket = ticketWith(TicketPriority.MEDIUM);
+        Instant late = ticket.getResolutionDeadline().plusSeconds(60);
+        ticket.classify(TicketCategory.HARDWARE, TicketPriority.HIGH, late, policy);
+
+        ticket.escalateIfOverdue(late.plusSeconds(60), policy);
+
+        assertThat(ticket.getEscalatedAt()).isEqualTo(late.plusSeconds(60));
+    }
 }
