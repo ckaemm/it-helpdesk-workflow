@@ -31,7 +31,8 @@ public record TicketResponse(
         int reopenCount,
         Instant firstResponseDeadline,
         Instant firstResponseAt,
-        Boolean firstResponseLate) {
+        Boolean firstResponseLate,
+        Instant escalatedAt) {
 
     public static TicketResponse from(Ticket ticket, SlaState slaState, Boolean firstResponseLate) {
         return new TicketResponse(
@@ -55,6 +56,7 @@ public record TicketResponse(
                 ticket.getReopenCount(),
                 ticket.getFirstResponseDeadline(),
                 ticket.getFirstResponseAt(),
-                firstResponseLate);
+                firstResponseLate,
+                ticket.getEscalatedAt());
     }
 }
