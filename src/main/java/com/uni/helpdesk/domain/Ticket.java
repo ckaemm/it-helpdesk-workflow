@@ -335,7 +335,13 @@ public class Ticket {
         }
     }
 
+    /**
+     * Saves the time of the escalation once, when the deadline has passed (REQ-16).
+     */
     public void escalateIfOverdue(Instant now, SlaPolicy policy) {
+        if (escalatedAt == null && policy.stateOf(this, now) == SlaState.BREACHED) {
+            escalatedAt = now;
+        }
     }
 
     public Instant getEscalatedAt() {
