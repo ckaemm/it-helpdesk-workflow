@@ -23,6 +23,7 @@ Requirements are defined in [srs.md](srs.md), diagrams in [uml-models.md](uml-mo
 | REQ-13 | Read one ticket and the ticket list | C1 | Proposal §4 | UML-1 | #3 | `TicketService`, `TicketController`, `GlobalExceptionHandler` | `TicketControllerIntegrationTest` | Verified |
 | REQ-14 | History entry for every status change | C4 | Proposal §4, EC-24, CH-009 | UML-1, 2, 3, 4 | #8, #9 | `StatusChange`, `Ticket`, `TicketService.history` | `TicketLifecycleIntegrationTest` (TDD-012 to 014) | Implemented |
 | REQ-15 | Second of two simultaneous changes is rejected | C3 | Q1, EC-04 | UML-2, 3 | #5 assignment, #8 lifecycle, #9 reopening, #35 classification | `Ticket`, `TicketService`, `TicketController`, `GlobalExceptionHandler`, `TicketConflictException` | `TicketAssignmentTest`, `ParallelAssignmentIntegrationTest`, `TicketStartIntegrationTest`, `TicketControllerIntegrationTest` ([TDD-005/011/030/031](tdd-evidence.md)) | Implemented |
+| REQ-16 | Overdue `HIGH` or `CRITICAL` ticket is escalated once | C5 | Q8, F7, CH-014 | UML-2 | #45 | `Ticket.escalateIfOverdue`, `EscalationJob`, `TicketRepository`, `TicketResponse`, `DashboardSummary`, `index.html` | `TicketEscalationTest`, `EscalationIntegrationTest`, `DashboardPageScriptTest` ([TDD-032 to 036](tdd-evidence.md)) | In Progress |
 
 REQ-13 is `Verified`. `TicketControllerIntegrationTest#returnsEmptyListWhenThereAreNoTickets` (`4daf519`, #25) covers the empty ticket list.
 
@@ -34,7 +35,7 @@ REQ-13 is `Verified`. `TicketControllerIntegrationTest#returnsEmptyListWhenThere
 | C2 Classification | REQ-04 | Yes, CH-004 was reviewed in PR #20 |
 | C3 Assignment | REQ-02, REQ-15 | Yes, reviewed in PR #18, PR #20, PR #31 and PR #40 |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | Yes, reviewed in PR #20 and PR #31 |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 | Yes, reviewed in PR #19, PR #20, PR #23 and PR #34. The client confirmed TD-9 and TD-10 |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12, REQ-16 | Not yet. REQ-16 is not reviewed, and the client has not confirmed it (#45). The others were reviewed in PR #19, PR #20, PR #23 and PR #34, and the client confirmed TD-9 and TD-10 |
 
 The non-functional requirements are checked with the methods in SRS section 4. Results so far:
 

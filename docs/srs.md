@@ -34,7 +34,7 @@ The first version does not include:
 - e-mail and SMS messages
 - login with university accounts (SSO)
 - statistics per building, user satisfaction and monthly average resolution time
-- automatic escalation (planned as a requirement change, see section 11)
+- e-mail or SMS alerts for escalated tickets (the escalation itself is REQ-16)
 
 ### 1.3 Stakeholders
 
@@ -87,6 +87,7 @@ The first version does not include:
 | 1.4 | 2026-12-22 | Okay Sezer | Assignee and priority changes after a reopening (REQ-06) |
 | 1.5 | 2026-12-22 | Okay Sezer | Priority changes and tickets outside working hours for the first response (REQ-08, TD-10) |
 | 1.6 | 2026-12-24 | Okay Sezer | Client decisions on TD-7, TD-9 and TD-10, and the current status of the requirements. No rule changed |
+| 1.7 (draft) | 2026-12-25 | Okay Sezer | Proposed escalation of overdue urgent tickets (REQ-16, CH-014) |
 
 ## 2. User requirements
 
@@ -363,7 +364,7 @@ Attributes used for every requirement:
 | Status | Proposed (#45), the client has not confirmed the details yet |
 | Version | 0.1 |
 | Verification | Unit test with a fixed clock, integration test |
-| Boundaries and exceptions | The escalation happens at most 10 minutes after the deadline. A ticket exactly at its deadline is overdue. `MEDIUM` and `LOW` tickets are not escalated. A second run does not change the saved time. A ticket on hold is escalated only if it was overdue before the hold. If the priority is lowered later, the escalation stays visible. An overdue ticket that is raised to `HIGH` or `CRITICAL` is escalated. A reopening removes the old escalation, and the ticket can be escalated again. The escalation is shown in the ticket and on the dashboard. No e-mail or SMS is sent. |
+| Boundaries and exceptions | The escalation happens at most 10 minutes after the deadline. A ticket exactly at its deadline is overdue. `MEDIUM` and `LOW` tickets are not escalated. A second run does not change the saved time. A ticket on hold is escalated only if it was overdue before the hold. If the priority is lowered later, the escalation stays visible. An overdue ticket that is raised to `HIGH` or `CRITICAL` is escalated. A reopening removes the old escalation, and the ticket can be escalated again. The escalation is shown in the ticket and on the dashboard. No e-mail or SMS is sent. The escalation changes the version of the ticket, so a user who opened the ticket before it gets 409 and must load it again. |
 
 ## 4. Non-functional requirements
 
@@ -549,6 +550,7 @@ Acceptance criteria:
 | Repository | Saves and loads tickets |
 | Clock | Gives the current time. Tests use a fixed clock |
 | Closing job | Runs regularly and closes tickets after the reopening window |
+| Escalation job | Runs regularly and escalates overdue urgent tickets (REQ-16) |
 | Dashboard page | Simple web page that shows the summary |
 | PostgreSQL | Stores the data |
 
@@ -614,9 +616,8 @@ Issues #5, #6, #8 and #9 already use the new rules. The decisions are recorded i
 
 ## 11. Planned requirement changes
 
-These rules remain outside the current scope. They will be handled in the [change log](change-log.md) with new acceptance criteria and tests.
+This rule remains outside the current scope. It will be handled in the [change log](change-log.md) with new acceptance criteria and tests. The escalation policy was also planned here and is now REQ-16 (CH-014).
 
 | Topic | Description | Source |
 |---|---|---|
-| Escalation policy | Alert the supervisor when an urgent ticket is overdue | Q8, F7 |
 | Automatic priority | Raise an unsolved classroom fault from `HIGH` to `CRITICAL` 30 minutes before the lecture | F6, EC-18 |
