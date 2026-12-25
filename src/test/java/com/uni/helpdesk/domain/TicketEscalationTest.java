@@ -61,6 +61,21 @@ class TicketEscalationTest {
     }
 
     @Test
+    void reopenedTicketCanBeEscalatedAgain() {
+        Ticket ticket = ticketWith(TicketPriority.CRITICAL);
+        Instant late = ticket.getResolutionDeadline().plusSeconds(60);
+        ticket.escalateIfOverdue(late, policy);
+        ticket.resolve("Restarted the network switch", "tech", late.plusSeconds(60));
+
+        ticket.reopen("owner", late.plusSeconds(120), calendar, policy);
+        assertThat(ticket.getEscalatedAt()).isNull();
+
+        Instant newDeadline = ticket.getResolutionDeadline();
+        ticket.escalateIfOverdue(newDeadline, policy);
+        assertThat(ticket.getEscalatedAt()).isEqualTo(newDeadline);
+    }
+
+    @Test
     void escalationTimeIsSavedOnlyOnce() {
         Ticket ticket = ticketWith(TicketPriority.CRITICAL);
         Instant first = ticket.getResolutionDeadline().plusSeconds(60);
