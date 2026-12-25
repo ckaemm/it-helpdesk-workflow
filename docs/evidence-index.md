@@ -14,6 +14,7 @@ Central index of process and delivery evidence for assessment.
 | EV-006 | 2026-12-17 | Demo | Independent setup on Windows 11 | [Setup results](#independent-windows-setup) and [CI](#review-and-ci-results) | #13, #14, DEF-003 | Recep Göktuğ Avcı (verification) |
 | EV-007 | 2026-12-24 | CI run | Causes of the failed CI runs of 18 December | [Failed CI runs](#failed-ci-runs) | #8, #20, #26, DEF-006, DEF-007 | Recep Göktuğ Avcı |
 | EV-008 | 2026-12-25 | Flow review | Team decision on two process improvements | [Decision and results](#process-improvements-26) | #26, CH-012, CH-013 | Recep Göktuğ Avcı |
+| EV-009 | 2026-12-25 | Demo | Independent setup reported by Anıl Güler: 6 min 17 sec. The terminal output was not kept. The result is based on the time that the participant reported. | [Setup report and limits](#independent-setup-for-nfr-06-38) | #38, NFR-06 | Anıl Güler (participant), Cemil Koca (record) |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 
@@ -76,6 +77,38 @@ The reviewer did not test the default host port, HTTP port overrides or reused v
 - **Fix.** DEF-007 was fixed on the same day. DEF-006 needed a client decision first. It was [given](https://github.com/ckaemm/it-helpdesk-workflow/issues/8#issuecomment-7860963534) on 19 December at 04:39 (CH-011), and `6f87fac` followed on 20 December at 20:20.
 - **Duration.** The branch was red for about 50 hours: about 10.5 hours until the client decision and about 40 hours from the decision to the fix. The records do not show how much of this time was active work.
 - **Effect.** main was not affected, because PR #20 was merged only after the green run.
+
+### Independent setup for NFR-06 (#38)
+
+**EV-009.** On 25 December 2026, Anıl Güler reported starting the system from a clean checkout of `f7cc82884f721036de173ec0356eb88f47cc9734`, using only that revision's README. Cemil relayed the participant's report and confirmed that Anıl had not previously examined, developed or run the project and had not contributed to the setup guide. Anıl ran the commands and resolved the port problem himself. AI assistance was used only afterwards to prepare the report, not for setup guidance or execution.
+
+| Measurement or condition | Reported result |
+|---|---|
+| Date and timezone | 2026-12-25, UTC+03:00 (Türkiye) |
+| Computer | Monster ABRA A7 V14.3, Intel Core i7-12700H, 32 GB RAM |
+| Operating system and shell | Windows 11 Home (10.0.26300), PowerShell 7.7.0 |
+| Docker / Compose | Docker 29.10.2 / Compose v5.8.1; installed and running before timing |
+| Initial project state | New clone in a separate directory; participant reported zero Docker images, containers and volumes |
+| Start | 12:01:01 |
+| First `/health` UP and end | 12:07:18 |
+| Total | 6 min 17 sec (377 sec), including downloads, dependency installation, build, port troubleshooting and readiness waits; no interruption |
+| Target | At most 15 minutes; reported duration is 8 min 43 sec below the threshold |
+| Health command | `curl http://localhost:8080/health` |
+| Health response | `{"status":"UP","service":"it-helpdesk"}` |
+
+**Correction history.** The initial report said 12:01:00–12:04:17 and 3 min 17 sec. Cemil corrected the duration to 6 min 17 sec as a reporting typo and then explicitly supplied 12:01:01–12:07:18. Those corrected timestamps differ by exactly 377 seconds. The initial answer to the negatively worded prior-familiarity question was also corrected: Cemil confirmed no prior project involvement and no setup-guide contribution. No timestamps were inferred from the duration.
+
+**Port problem.** `docker compose up --build --wait` initially failed to bind host port 5432 with the reported Windows message `An attempt was made to access a socket in a way forbidden by its access permissions.` The participant found the PowerShell override in the README's Run locally section, set `$env:DB_PORT = "15432"` and reran the Compose command successfully. The error establishes a bind failure, not its underlying cause.
+
+**README improvements in #38.** The Compose section now includes the alternative host-port instructions and a startup troubleshooting section. The optional `.env` copy has a PowerShell example that preserves existing files. Prerequisites describe the required Compose command capabilities and link the reported version instead of implying only major version 2 can be used. Startup guidance also reminds readers to start the Docker daemon and allow for first-build downloads. The participant tested the original revision above, not these later documentation changes.
+
+**Additional checks reported after timing.** Using synthetic data, the participant reported ticket creation (201, NEW), retrieval (200), classification (HARDWARE/HIGH), assignment (ASSIGNED), start (IN_PROGRESS), hold (ON_HOLD), resume (IN_PROGRESS), resolve (RESOLVED), requester close (CLOSED), history retrieval (200, six entries) and the supervisor dashboard (200). These checks were outside the measured interval. The complete Maven test suite was not run by the participant. No reopening check was reported.
+
+**Evidence and limitations.** The terminal output was not kept. The result is based on the time that the participant reported. Although the initial report named `NFR06-terminal.txt`, no terminal file will be supplied; no screenshots were supplied either. Environment versions and outcomes above are participant-reported, not independently checked against raw output. The reported duration meets the NFR-06 threshold, with this evidence limitation retained. Okay reviewed the timing and documentation at `f453d76`; his review does not independently verify the participant's execution. Do not substitute an AI-run setup for this participant's attempt.
+
+**Assistance for #38.** AI helped the participant format the report after the manual attempt, as clarified by Cemil. An AI assistant then translated the supplied report into this record, updated the traceability entry and drafted the README changes. Verification compared the port guidance with `docker-compose.yml`, checked the corrected timestamp arithmetic and distinguished reported results from uninspected terminal evidence. Substantial corrections include the duration and timestamps, the prior-familiarity answer, the reporting-only scope of AI help and avoiding an unsupported diagnosis of the Windows port error. Local checks of the documentation changes are reported separately from the participant's measurement.
+
+**Documentation-change verification (Cemil's workspace).** `git diff --check` passed. Rendering `docker compose config --format json` with `DB_PORT=15432` confirmed host port 15432 and app-to-database port 5432, without starting containers. `mvn -B -ntp clean verify` passed all 247 tests on H2 after rerunning outside the sandbox; the first attempt failed during Mockito initialization (98 errors, no assertion failures). That environment failure is not TDD evidence. PowerShell was unavailable locally. [Okay's review](https://github.com/ckaemm/it-helpdesk-workflow/pull/44#pullrequestreview-6506273123) reports checking the copy command on Windows PowerShell 5.1: it creates a missing `.env` and preserves an existing one. These checks do not independently verify Anıl's reported execution or claim that he ran Maven.
 
 ### Assistance record for #16
 

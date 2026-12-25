@@ -34,7 +34,7 @@ docs/             Proposal, Kanban policies and evidence logs
 ### Prerequisites
 
 - JDK 21 and Maven 3.9+ (for local runs)
-- Docker with Compose v2 (for containerised runs)
+- Docker with the `docker compose` plugin and support for `up --build --wait` (for containerised runs). See the [reported Compose 5.8.1 setup](docs/evidence-index.md#independent-setup-for-nfr-06-38) for the participant's environment; this is not a claim that every plugin version has been tested.
 
 ### Run the tests
 
@@ -72,12 +72,32 @@ Compose reads `.env` automatically. Maven inherits the shell environment. If you
 
 ### Run with Docker Compose
 
+Start Docker Desktop (or your Docker daemon) before running these commands. Run them from the repository root. On a first build, base images and Maven dependencies must be downloaded; allow for this when measuring setup time.
+
+Optionally create `.env` to customize the defaults. These commands preserve an existing file:
+
+| Shell | Command |
+|---|---|
+| Bash, Git Bash or Zsh | `cp -n .env.example .env` |
+| PowerShell | `if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }` |
+
+Then, in the same terminal:
+
 ```bash
-cp -n .env.example .env   # optional, preserves an existing .env
 docker compose up --build --wait
 ```
 
 Stop any local Maven server using the same port first. The container connects to `db:5432` even when the host uses another database port. Set `APP_PORT` to change the published application port (default 8080).
+
+#### Troubleshooting startup
+
+- **Cannot connect to the Docker daemon:** start Docker Desktop or your Docker daemon, wait until it is ready, then retry.
+- **PostgreSQL host port 5432 is unavailable:** this can also appear on Windows as a socket access-permissions error. Choose an available host port, for example 15432, using the command for your shell below, then rerun `docker compose up --build --wait` in the same terminal. This changes only the database's host port; the app container still connects to `db:5432`. The error alone does not establish why the port is unavailable.
+
+| Shell | Alternative database host port |
+|---|---|
+| Bash, Git Bash or Zsh | `export DB_PORT=15432` |
+| PowerShell | `$env:DB_PORT = "15432"` |
 
 ### Verify
 
