@@ -76,10 +76,12 @@ Time in `Backlog` and `Ready` is excluded from cycle time. Metrics are recorded 
 - **A pull request is mandatory** for every change to `main`. Direct pushes to `main` are not allowed.
 - The PR title references the issue ID; the description states what changed, which requirement/acceptance criteria it covers, and how it was tested.
 - **Passing CI checks are required** before merge.
+- Every commit on `main` keeps its own CI run. A later merge must not cancel it (CH-013).
 
 ### Review
 
 - At least **1 approval from a team member other than the author** is required.
+- The author tells the group when a PR is ready for review. The reviewer looks at it **on the same day**, and a review comes before new work (CH-012).
 - For **paired work**, the reviewer must be the **third member** who did not participate in the pairing.
 - Review comments must address at least one of: **behaviour, requirements, tests, or maintainability**. Approvals without any substantive comment or explicit statement of what was checked are not accepted ("LGTM" alone is insufficient).
 - The author resolves or responds to every comment before merge.

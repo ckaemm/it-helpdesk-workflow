@@ -13,6 +13,7 @@ Central index of process and delivery evidence for assessment.
 | EV-005 | 2026-12-16 | Code review | Classification fixes approved after re-review | [Review and CI results](#review-and-ci-results) | #11, DEF-002, TDD-002, TDD-003 | Okay Sezer (review) |
 | EV-006 | 2026-12-17 | Demo | Independent setup on Windows 11 | [Setup results](#independent-windows-setup) and [CI](#review-and-ci-results) | #13, #14, DEF-003 | Recep Göktuğ Avcı (verification) |
 | EV-007 | 2026-12-24 | CI run | Causes of the failed CI runs of 18 December | [Failed CI runs](#failed-ci-runs) | #8, #20, #26, DEF-006, DEF-007 | Recep Göktuğ Avcı |
+| EV-008 | 2026-12-25 | Flow review | Team decision on two process improvements | [Decision and results](#process-improvements-26) | #26, CH-012, CH-013 | Recep Göktuğ Avcı |
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 
@@ -109,7 +110,7 @@ Snapshot taken on Sunday 20 December at 23:27:54 Istanbul time (20:27:54 UTC). T
 
 **Interpretation and limits.** #6 spent 5:50:27 between its first start and Done. Its return to Backlog and Ready accounts for the 4:42:09 excluded above. The #5 timeline also has inconsistent prior-state labels between Ready and Backlog before work started. Those entries do not affect its measured cycle. The figures measure recorded board occupancy. They cannot establish hands-on effort, the cause of each wait, or when a card should have moved.
 
-Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](https://github.com/ckaemm/it-helpdesk-workflow/issues/8) also stayed in Review while the team clarified a rule, fixed two findings and requested another review on [PR #20](https://github.com/ckaemm/it-helpdesk-workflow/pull/20). This makes Review worth discussing. The history alone cannot establish reviewer availability as the cause. A team conclusion, agreed action and follow-up measurement are still pending.
+Review accounted for nearly all the recorded cycle time on #13 and #16. [#8](https://github.com/ckaemm/it-helpdesk-workflow/issues/8) also stayed in Review while the team clarified a rule, fixed two findings and requested another review on [PR #20](https://github.com/ckaemm/it-helpdesk-workflow/pull/20). This makes Review worth discussing. The history alone cannot establish reviewer availability as the cause. A team conclusion, agreed action and follow-up measurement are still pending. Update of 25 December: see the [team decision](#process-improvements-26).
 
 **Assistance.** An AI assistant extracted GitHub Projects status-change events, calculated the durations, replayed WIP and drafted this entry. It checked the resulting column totals against the 11 current board cards and the eight Done items against closed issues and merged PRs. The #6 calculation excludes its recorded return to the queue.
 
@@ -135,6 +136,19 @@ The numbers do not show why a PR waited.
 | From PR #28 (22 to 24 December) | 8 | 0 |
 
 This is little data. Since the change, no run on main started before the previous one had finished. So the situation that caused the problem has not happened again, and these runs do not prove that the change works.
+
+### Process improvements (#26)
+
+**EV-008.** Decision of 25 December 2026. Participants: Okay Sezer, Cemil Koca and Recep Göktuğ Avcı. We decided in a group chat, there was no meeting. Okay proposed both improvements, and Cemil and Göktuğ agreed.
+
+| Improvement | Before | Action | After |
+|---|---|---|---|
+| Reviews without waiting (CH-012) | 7 of 19 PRs waited more than 12 hours for the first review, median 2.6 hours | The author tells the group when a PR is ready. The reviewer looks at it on the same day. A review comes before new work. | No data yet. No PR has been reviewed since the decision. |
+| Every commit on main keeps its own CI run (CH-013) | 1 of 12 runs on main was cancelled | Own concurrency group for every commit on main (`38e6f05`, PR #28) | 0 of 8 runs were cancelled |
+
+- **Reviews.** PR #37 and PR #40 got their first review in less than 15 minutes on 24 December. This was before the decision, so they count as before and do not show an effect of the new rule. [PR #41](https://github.com/ckaemm/it-helpdesk-workflow/pull/41) is the first PR under the rule. Its waiting time counts from the moment it was marked as ready for review.
+- **CI.** The change was made on 22 December, before this decision. The team decided to keep it as a rule. The limits of the numbers are explained in the section above.
+- **Conclusion.** We cannot say yet that either change made the process better. Only a few items are left in the project, so the later comparison will also be small.
 
 ## Client and requirement reviews
 
