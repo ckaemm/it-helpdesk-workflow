@@ -349,6 +349,22 @@ Attributes used for every requirement:
 | Verification | Unit test with an old version, integration test with two parallel requests and a database |
 | Boundaries and exceptions | A changing request sends the `version` that the user has seen. An old version gets 409. A missing version, or one that is not a whole number (for example 0.9), gets 400. If two requests pass this check at the same time, the version check of the database rejects the second one, also with 409. The rejected user must reload the ticket. The rejected change leaves no partial data. |
 
+### REQ-16: Escalation of overdue urgent tickets
+
+| Attribute | Value |
+|---|---|
+| ID | REQ-16 |
+| Statement | The system shall escalate a `HIGH` or `CRITICAL` ticket to the supervisor once when its resolution deadline passes before it is resolved, and shall save the time of the escalation. |
+| Classification | Functional, business rule |
+| Source | UR-04, UR-07, Q8, F7, CH-014 |
+| Rationale | The supervisor must see urgent tickets that nobody solved in time. |
+| Priority | Should |
+| Dependencies | REQ-03, REQ-07, REQ-10 |
+| Status | Proposed (#45), the client has not confirmed the details yet |
+| Version | 0.1 |
+| Verification | Unit test with a fixed clock, integration test |
+| Boundaries and exceptions | The escalation happens at most 10 minutes after the deadline. A ticket exactly at its deadline is overdue. `MEDIUM` and `LOW` tickets are not escalated. A second run does not change the saved time. A ticket on hold is escalated only if it was overdue before the hold. If the priority is lowered later, the escalation stays visible. An overdue ticket that is raised to `HIGH` or `CRITICAL` is escalated. A reopening removes the old escalation, and the ticket can be escalated again. The escalation is shown in the ticket and on the dashboard. No e-mail or SMS is sent. |
+
 ## 4. Non-functional requirements
 
 Test environment for all values: the application and PostgreSQL run with Docker Compose on one laptop with at least 4 CPU cores and 8 GB RAM. The values are proposed by the team and must be confirmed by the client.
