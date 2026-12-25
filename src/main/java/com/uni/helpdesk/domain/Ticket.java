@@ -89,6 +89,8 @@ public class Ticket {
 
     private Instant reopenedAt;
 
+    private Instant escalatedAt;
+
     @ElementCollection
     @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
     @OrderColumn(name = "sequence_number")
@@ -331,6 +333,13 @@ public class Ticket {
         if (status == TicketStatus.RESOLVED && now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
             transition(TicketStatus.CLOSED, "SYSTEM", now, null);
         }
+    }
+
+    public void escalateIfOverdue(Instant now, SlaPolicy policy) {
+    }
+
+    public Instant getEscalatedAt() {
+        return escalatedAt;
     }
 
     public boolean isFinished() {

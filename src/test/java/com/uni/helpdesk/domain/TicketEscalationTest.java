@@ -1,0 +1,52 @@
+package com.uni.helpdesk.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/**
+ * Escalation rules of REQ-16. Istanbul is three hours ahead of UTC.
+ */
+class TicketEscalationTest {
+
+    // Monday 2026-12-21 at 10:00 in Istanbul.
+    private static final Instant START = Instant.parse("2026-12-21T07:00:00Z");
+
+    private final WorkingHoursCalendar calendar = new WorkingHoursCalendar();
+    private final SlaPolicy policy = new SlaPolicy(calendar);
+
+    private Ticket ticketWith(TicketPriority priority) {
+        Ticket ticket = Ticket.create("Projector", "No picture", "owner", START);
+        ticket.classify(TicketCategory.HARDWARE, priority, START, policy);
+        ticket.assignTo("tech", "tech", START);
+        ticket.startWork("tech", START);
+        return ticket;
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = {"HIGH", "CRITICAL"})
+    void urgentTicketIsEscalatedAtItsDeadline(TicketPriority priority) {
+        Ticket ticket = ticketWith(priority);
+        Instant deadline = ticket.getResolutionDeadline();
+
+        ticket.escalateIfOverdue(deadline.minusSeconds(1), policy);
+        assertThat(ticket.getEscalatedAt()).isNull();
+
+        ticket.escalateIfOverdue(deadline, policy);
+        assertThat(ticket.getEscalatedAt()).isEqualTo(deadline);
+    }
+
+    @Test
+    void escalationTimeIsSavedOnlyOnce() {
+        Ticket ticket = ticketWith(TicketPriority.CRITICAL);
+        Instant first = ticket.getResolutionDeadline().plusSeconds(60);
+
+        ticket.escalateIfOverdue(first, policy);
+        ticket.escalateIfOverdue(first.plusSeconds(3600), policy);
+
+        assertThat(ticket.getEscalatedAt()).isEqualTo(first);
+    }
+}
