@@ -37,6 +37,11 @@ Evidence that business rules were developed test-first (red → green → refact
 | TDD-029 | REQ-08 / DEF-010 | A ticket classified before the upgrade gets its deadline | `FirstResponseIntegrationTest#ticketClassifiedBeforeTheUpgradeGetsItsDeadline`, `#ticketListShowsTheDeadlineOfATicketClassifiedBeforeTheUpgrade` | `5b7a26e` (`tdd-red-29`) | `7e04a99` | Not needed | Okay Sezer | Cemil Koca (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/34#pullrequestreview-6496900124)) | #34 |
 | TDD-030 | REQ-15 | A classification with an old version is rejected and changes nothing | `TicketControllerIntegrationTest#rejectsClassificationWithAnOldVersionAndKeepsTheTicket` | `65a72b0` (`tdd-red-30`) | `1c9e3a3` | Not needed | Recep Göktuğ Avcı | Okay Sezer (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/40#pullrequestreview-6497703987)) | #40 |
 | TDD-031 | REQ-15 | A classification without a version is rejected | `TicketControllerIntegrationTest#rejectsClassificationWithoutAVersionAndKeepsTheTicket` | `bc8cd18` (`tdd-red-31`) | `0602ab3` | Not needed | Recep Göktuğ Avcı | Okay Sezer (approved, [review](https://github.com/ckaemm/it-helpdesk-workflow/pull/40#pullrequestreview-6497703987)) | #40 |
+| TDD-032 | REQ-16 | An urgent ticket is escalated once at its deadline | `TicketEscalationTest#urgentTicketIsEscalatedAtItsDeadline`, `#escalationTimeIsSavedOnlyOnce` | `c0a5286` (`tdd-red-32`) | `b934d7c` | Not needed | Okay Sezer | Pending | Issue #45 |
+| TDD-033 | REQ-16 | `MEDIUM`, `LOW` and resolved tickets are not escalated | `TicketEscalationTest#otherPrioritiesAreNotEscalated`, `#resolvedTicketIsNotEscalated` | `3667f18` (`tdd-red-33`) | `63a40e1` | Not needed | Okay Sezer | Pending | Issue #45 |
+| TDD-034 | REQ-16 | A reopened ticket can be escalated again | `TicketEscalationTest#reopenedTicketCanBeEscalatedAgain` | `ed68b92` (`tdd-red-34`) | `fcf872c` | Not needed | Okay Sezer | Pending | Issue #45 |
+| TDD-035 | REQ-16 | The job saves the escalation, the API and the dashboard summary show it | `EscalationIntegrationTest` | `d4a19d1` (`tdd-red-35`) | `71a7028` | Not needed | Okay Sezer | Pending | Issue #45 |
+| TDD-036 | REQ-16 | The dashboard page shows the escalation time | `DashboardPageScriptTest#showsTheEscalationTime` | `843348c` (`tdd-red-36`) | `5929072` | Not needed | Okay Sezer | Pending | Issue #45 |
 
 ## Cycle details
 
@@ -644,6 +649,75 @@ Two technicians see the same version of a ticket. The first one classifies it as
 - **Green** (`0602ab3`). The version is required. Older tests that classify over HTTP and `tools/LoadCheck.java` now send a version, the checks of the tests did not change. All 242 tests passed.
 
 **Regression tests** (`029aa37`). These tests passed the first time, so they are not Red steps. The version 0.9 gets 400. A requester or a missing role gets 403, also when the version is missing or old. The older test `rejectsClosedTicketClassificationWithConflict` now sends the current version and still gets 409. All 247 tests passed.
+
+## Escalation (#45)
+
+The tests and the code were written from the proposed rules of CH-014, before the client answered. The client confirmed all six rules later on the same day without changes (F30 to F35). All runs used `mvn -B -ntp test -Dtest=...` on H2. The outputs are shortened.
+
+### TDD-032 — Escalation at the deadline (2026-12-25)
+
+- **Red** (`c0a5286`, tag `tdd-red-32`). A HIGH and a CRITICAL ticket got no escalation time at the deadline, because the method did nothing yet.
+
+  ```text
+  [ERROR]   TicketEscalationTest.escalationTimeIsSavedOnlyOnce:50
+  expected: 2026-12-21T11:01:00Z
+   but was: null
+  [ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0
+  ```
+
+- **Green** (`b934d7c`). The first overdue check saves the time, later checks keep it. All 3 tests passed.
+
+### TDD-033 — Tickets that are not escalated (2026-12-25)
+
+- **Red** (`3667f18`, tag `tdd-red-33`). The first version escalated every overdue ticket, also `MEDIUM`, `LOW` and tickets that were resolved late.
+
+  ```text
+  [ERROR]   TicketEscalationTest.otherPrioritiesAreNotEscalated:49
+  [ERROR]   TicketEscalationTest.resolvedTicketIsNotEscalated:60
+  [ERROR] Tests run: 6, Failures: 3, Errors: 0, Skipped: 0
+  ```
+
+- **Green** (`63a40e1`). Only open tickets with `HIGH` or `CRITICAL` are escalated. All 6 tests passed.
+
+### TDD-034 — Escalation after a reopening (2026-12-25)
+
+- **Red** (`ed68b92`, tag `tdd-red-34`). The old escalation stayed on the ticket after the reopening.
+
+  ```text
+  [ERROR]   TicketEscalationTest.reopenedTicketCanBeEscalatedAgain:71
+  expected: null
+   but was: 2026-12-21T11:01:00Z
+  [ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+  ```
+
+- **Green** (`fcf872c`). The reopening removes the old time. All 7 tests passed.
+
+### TDD-035 — Job, API and dashboard summary (2026-12-25)
+
+- **Red** (`d4a19d1`, tag `tdd-red-35`). The job did nothing, and the answers had no `escalatedAt` field.
+
+  ```text
+  [ERROR]   EscalationIntegrationTest.dashboardListShowsTheEscalation:89
+  [ERROR]   EscalationIntegrationTest.jobEscalatesOnlyTheOverdueUrgentTicketAndOnlyOnce:72
+  [ERROR] Tests run: 13, Failures: 2, Errors: 0, Skipped: 0
+  ```
+
+- **Green** (`71a7028`). The job runs every minute. `DashboardSummaryTest` got the new empty field, its checks did not change. All 26 tests of the escalation and the dashboard summary passed.
+
+### TDD-036 — Dashboard page (2026-12-25)
+
+- **Red** (`843348c`, tag `tdd-red-36`). The last column of the list was still the SLA state.
+
+  ```text
+  [ERROR]   DashboardPageScriptTest.showsTheEscalationTime:82
+  expected: "No"
+   but was: "Breached"
+  [ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+  ```
+
+- **Green** (`5929072`). The list has the column "Escalated". All 5 tests of the page script passed.
+
+**Regression tests** (`0026719`). The four tests for tickets on hold and for priority changes passed the first time, so they are not Red steps. At `5929072` all 262 tests passed: the 247 older tests and 15 new ones.
 
 ## Fault injection (#25)
 
