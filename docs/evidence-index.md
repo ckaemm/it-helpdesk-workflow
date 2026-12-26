@@ -15,6 +15,14 @@ Central index of process and delivery evidence for assessment.
 | EV-007 | 2026-12-24 | CI run | Causes of the failed CI runs of 18 December | [Failed CI runs](#failed-ci-runs) | #8, #20, #26, DEF-006, DEF-007 | Recep Göktuğ Avcı |
 | EV-008 | 2026-12-25 | Flow review | Team decision on two process improvements | [Decision and results](#process-improvements-26) | #26, CH-012, CH-013 | Recep Göktuğ Avcı |
 | EV-009 | 2026-12-25 | Demo | Independent setup reported by Anıl Güler: 6 min 17 sec. The terminal output was not kept. The result is based on the time that the participant reported. | [Setup report and limits](#independent-setup-for-nfr-06-38) | #38, NFR-06 | Anıl Güler (participant), Cemil Koca (record) |
+| EV-010 | 2026-12-16 | Requirement review | Five UML models: use case, class, two sequence diagrams (one failure path) and ticket states | [UML models](uml-models.md) | #2 | Okay Sezer |
+| EV-011 | 2026-12-17 to 2026-12-26 | Requirement review | Independent requirement reviews of #5, #6, #8, #9, #10, #30 and #45. The review of #45 was after the code | [Reviews](#client-and-requirement-reviews) and [review of #8](issue-8-independent-review.md) | CH-006 to CH-010, CH-014 | Okay Sezer, Cemil Koca |
+| EV-012 | 2026-12-16 to 2026-12-25 | Client review | Nine rounds of written questions and decisions with the simulated client | [Elicitation](elicitation.md) | F1 to F35 | Okay Sezer, Cemil Koca |
+| EV-013 | 2026-12-22 | Release | v0.1.0 with a versioned image from CI | [Releases](#releases) | #24, PR #28 | Cemil Koca |
+| EV-014 | 2026-12-22 | Demo | Simulated failed deployment and rollback. The ticket was kept | [Rehearsal](#issue-24-packaging-rehearsal) | #24 | Cemil Koca |
+| EV-015 | 2026-12-26 | Code review | Escalation checked on PostgreSQL 16 with 263 tests. An upgrade from v0.1.0 kept the old tickets | [Review of PR #46](https://github.com/ckaemm/it-helpdesk-workflow/pull/46#pullrequestreview-6514608659) | #45, REQ-16, CH-014 | Cemil Koca (review) |
+
+Test and defect evidence is in [tdd-evidence.md](tdd-evidence.md), [defect-log.md](defect-log.md) and the [fault injection record](tdd-evidence.md#fault-injection-25). Risks are in [risk-register.md](risk-register.md).
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 
