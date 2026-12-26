@@ -30,7 +30,8 @@ public record DashboardSummary(
             TicketStatus status,
             String assigneeId,
             Instant resolutionDeadline,
-            SlaState slaState) {
+            SlaState slaState,
+            Instant escalatedAt) {
 
         private static UrgentTicket from(Ticket ticket, SlaState slaState) {
             return new UrgentTicket(
@@ -40,7 +41,8 @@ public record DashboardSummary(
                     ticket.getStatus(),
                     ticket.getAssigneeId(),
                     ticket.getResolutionDeadline(),
-                    slaState);
+                    slaState,
+                    ticket.getEscalatedAt());
         }
     }
 

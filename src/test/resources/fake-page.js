@@ -29,13 +29,13 @@ function clickRefresh() {
   elements.refresh.listeners.click();
 }
 
-function answer(index, newTickets) {
+function answer(index, newTickets, urgentTickets = []) {
   const summary = {
     byStatus: {NEW: newTickets},
     byPriority: {UNCLASSIFIED: newTickets},
     bySlaState: {BREACHED: 0},
     onHoldBySlaState: {BREACHED: 0},
-    urgentTickets: [],
+    urgentTickets,
     byTechnician: {},
     unassigned: newTickets
   };
@@ -48,4 +48,9 @@ function fail(index) {
 
 function shownNewTickets() {
   return Number(elements.status.children[0].children[1].textContent);
+}
+
+// The text of the last cell of the first urgent ticket.
+function lastUrgentCell() {
+  return elements.urgent.children[0].children.at(-1).textContent;
 }

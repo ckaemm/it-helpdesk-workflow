@@ -9,6 +9,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.core.io.ClassPathResource;
 
 /**
@@ -66,6 +68,18 @@ class DashboardPageScriptTest {
 
         assertThat(isHidden("content")).isTrue();
         assertThat(isHidden("message")).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"'2026-12-21T11:00:00Z', '21 Dec 2026, 14:00'", ", No"})
+    @DisplayName("The list shows when a ticket was escalated")
+    void showsTheEscalationTime(String escalatedAt, String shown) {
+        String time = escalatedAt == null ? "null" : "'" + escalatedAt + "'";
+
+        page.eval("js", "answer(1, 1, [{id: 1, title: 'Projector', priority: 'CRITICAL', status: 'ASSIGNED', "
+                + "slaState: 'BREACHED', escalatedAt: " + time + "}])");
+
+        assertThat(page.eval("js", "lastUrgentCell()").asString()).isEqualTo(shown);
     }
 
     private int shownNewTickets() {

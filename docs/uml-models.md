@@ -19,7 +19,7 @@ flowchart LR
     requester["Requester"]
     technician["Technician"]
     supervisor["Supervisor"]
-    timer["Closing job (timer)"]
+    timer["Timer (closing and escalation jobs)"]
 
     subgraph system["IT Help Desk System"]
         create(["Create ticket"])
@@ -34,6 +34,7 @@ flowchart LR
         assign(["Assign or reassign ticket"])
         dashboard(["View dashboard"])
         autoclose(["Close ticket automatically"])
+        escalate(["Escalate overdue urgent ticket"])
     end
 
     requester --- create
@@ -57,6 +58,7 @@ flowchart LR
     dashboard --- supervisor
 
     autoclose --- timer
+    escalate --- timer
     resolve -. "&lt;&lt;include&gt;&gt;" .-> note
 ```
 
@@ -87,6 +89,7 @@ classDiagram
         -Instant resolutionDeadline
         -Instant firstResponseDeadline
         -Instant firstResponseAt
+        -Instant escalatedAt
         -Instant resolvedAt
         -Instant reopenedAt
         -Instant onHoldSince

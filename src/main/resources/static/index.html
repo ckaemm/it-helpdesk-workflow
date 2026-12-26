@@ -54,7 +54,7 @@
     <div class="panel" id="urgentPanel">
       <table>
         <thead>
-        <tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Technician</th><th>Deadline</th><th>SLA state</th></tr>
+        <tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Technician</th><th>Deadline</th><th>SLA state</th><th>Escalated</th></tr>
         </thead>
         <tbody id="urgent"></tbody>
       </table>
@@ -116,7 +116,8 @@
       status,
       element('td', ticket.assigneeId ?? 'Unassigned'),
       element('td', ticket.resolutionDeadline ? timeFormat.format(new Date(ticket.resolutionDeadline)) : 'None'),
-      element('td', ticket.slaState ? label(ticket.slaState) : 'Unknown'));
+      element('td', ticket.slaState ? label(ticket.slaState) : 'Unknown'),
+      element('td', ticket.escalatedAt ? timeFormat.format(new Date(ticket.escalatedAt)) : 'No'));
     return row;
   }
 

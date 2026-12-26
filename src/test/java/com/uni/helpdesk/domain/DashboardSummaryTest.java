@@ -127,7 +127,7 @@ class DashboardSummaryTest {
                 TicketStatus.IN_PROGRESS,
                 "tech-a",
                 at("2026-12-21T12:00"),
-                SlaState.BREACHED));
+                SlaState.BREACHED, null));
     }
 
     @Test

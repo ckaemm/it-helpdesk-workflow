@@ -89,6 +89,8 @@ public class Ticket {
 
     private Instant reopenedAt;
 
+    private Instant escalatedAt;
+
     @ElementCollection
     @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
     @OrderColumn(name = "sequence_number")
@@ -291,6 +293,7 @@ public class Ticket {
         reopenCount++;
         reopenedAt = now;
         pausedTime = Duration.ZERO;
+        escalatedAt = null;
         resolutionDeadline = policy.resolutionDeadline(priority, now);
         transition(TicketStatus.REOPENED, actor, now, null);
     }
@@ -331,6 +334,20 @@ public class Ticket {
         if (status == TicketStatus.RESOLVED && now.isAfter(calendar.reopeningCutoff(resolvedAt))) {
             transition(TicketStatus.CLOSED, "SYSTEM", now, null);
         }
+    }
+
+    /**
+     * Saves the time of the escalation once, when the deadline has passed (REQ-16).
+     */
+    public void escalateIfOverdue(Instant now, SlaPolicy policy) {
+        boolean urgent = priority == TicketPriority.HIGH || priority == TicketPriority.CRITICAL;
+        if (escalatedAt == null && urgent && !isFinished() && policy.stateOf(this, now) == SlaState.BREACHED) {
+            escalatedAt = now;
+        }
+    }
+
+    public Instant getEscalatedAt() {
+        return escalatedAt;
     }
 
     public boolean isFinished() {
