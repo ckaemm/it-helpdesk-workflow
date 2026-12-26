@@ -5,6 +5,17 @@ Semester project for Topic 4: an IT help desk and service request workflow for a
 **Team:** Cemil Koca, Okay Sezer, Recep Göktuğ Avcı
 **Method:** Kanban with XP engineering practices (TDD, CI, peer code review, collective ownership)
 
+## What the system does
+
+- **Tickets.** A requester creates a ticket. The ticket keeps its status history.
+- **Classification and assignment.** Staff set the category and the priority. Each ticket has one responsible technician.
+- **Lifecycle with rules.** Only allowed roles can change the status. A ticket needs a resolution note, can wait on hold and can be reopened at most 2 times.
+- **Deadlines.** The system calculates the first response and resolution deadlines, in working hours for most priorities. The time stops on hold.
+- **Escalation.** An overdue `HIGH` or `CRITICAL` ticket is escalated once and shown to the supervisor.
+- **Dashboard.** Technicians and the supervisor see the numbers and the urgent tickets on a web page. All other actions use the REST API.
+
+The client is simulated, there is no real login, and all data is synthetic. The limits are in the [SRS](docs/srs.md).
+
 ## Tech stack
 
 | Concern | Tool |
@@ -26,7 +37,8 @@ src/main/java/com/uni/helpdesk/
 ├── dto/          Request/response objects
 ├── repository/   Spring Data JPA repositories
 └── service/      Use-case orchestration
-docs/             Proposal, Kanban policies and evidence logs
+docs/             Requirements, UML, process and evidence documents
+tools/            Load check for the non-functional requirements
 ```
 
 ## Quick start
@@ -175,7 +187,7 @@ For a rollback exercise, start with a known working image and record a synthetic
 
 ### Dashboard
 
-Open `http://localhost:8080/` and choose the role technician or supervisor. The page shows the number of tickets and the list of critical and breached tickets. Breached critical tickets are red, and tickets on hold are marked. There is no real login, so the role is only a choice on the page.
+Open `http://localhost:8080/` and choose the role technician or supervisor. The page shows the number of tickets and the list of critical and breached tickets. Breached critical tickets are red, and tickets on hold are marked. The column "Escalated" shows when a ticket was escalated. The escalation job runs every minute. There is no real login, so the role is only a choice on the page.
 
 The page reads this endpoint, which returns 403 for requesters and for a missing role:
 
@@ -188,9 +200,14 @@ curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
 | Document | Purpose |
 |---|---|
 | [docs/proposal.md](docs/proposal.md) | Project proposal, scope, stakeholders, risks |
+| [docs/elicitation.md](docs/elicitation.md) | Client interview, workflow analysis and client decisions |
+| [docs/srs.md](docs/srs.md) | Software requirements specification: requirements, decision tables, scenarios |
+| [docs/uml-models.md](docs/uml-models.md) | Use case, class, sequence and state diagrams |
 | [docs/kanban-policies.md](docs/kanban-policies.md) | Workflow, WIP limits, Git/review policy, Definition of Done |
+| [docs/risk-register.md](docs/risk-register.md) | Risks from the proposal and what happened |
 | [docs/change-log.md](docs/change-log.md) | Requirement and scope changes |
 | [docs/defect-log.md](docs/defect-log.md) | Defects found and their resolution |
+| [docs/issue-8-independent-review.md](docs/issue-8-independent-review.md) | Independent requirement review of the ticket lifecycle |
 | [docs/tdd-evidence.md](docs/tdd-evidence.md) | Red-green-refactor evidence |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirement → design → code → test links |
 | [docs/evidence-index.md](docs/evidence-index.md) | Index of process and delivery evidence |
