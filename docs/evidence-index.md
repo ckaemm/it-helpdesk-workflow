@@ -186,12 +186,31 @@ This is little data. Since the change, no run on main started before the previou
 
 | Improvement | Before | Action | After |
 |---|---|---|---|
-| Reviews without waiting (CH-012) | 7 of 19 PRs waited more than 12 hours for the first review, median 2.6 hours. 12 of 19 were reviewed on the same day (Istanbul time) | The author tells the group when a PR is ready. The reviewer looks at it on the same day. A review comes before new work. | 1 PR: [PR #41](https://github.com/ckaemm/it-helpdesk-workflow/pull/41) waited 8 hours 9 minutes (8.1 hours) and was reviewed on the same day (Istanbul time). 1 of 1, and one PR proves nothing. |
+| Reviews without waiting (CH-012) | 7 of 19 PRs waited more than 12 hours for the first review, median 2.6 hours. 12 of 19 were reviewed on the same day (Istanbul time) | The author tells the group when a PR is ready. The reviewer looks at it on the same day. A review comes before new work. | 4 PRs (#41, #43, #44, #46): 1 of 4 waited more than 12 hours, median 4.2 hours. 3 of 4 were reviewed on the same day (Istanbul time). [PR #46](https://github.com/ckaemm/it-helpdesk-workflow/pull/46) waited 17 hours 8 minutes and was reviewed on the next day, so the rule was not followed for it. Four PRs do not show an improvement. |
 | Every commit on main keeps its own CI run (CH-013) | 1 of 12 runs on main was cancelled | Own concurrency group for every commit on main (`38e6f05`, PR #28) | 0 of 8 runs were cancelled (22 to 25 December). No two runs overlapped, so the change is not tested in the situation that caused the problem. |
 
 - **Reviews.** PR #37 and PR #40 got their first review in less than 15 minutes on 24 December. This was before the decision, so they count as before and do not show an effect of the new rule. [PR #41](https://github.com/ckaemm/it-helpdesk-workflow/pull/41) is the first PR under the rule. It was marked as ready for review on 25 December at 03:16:14 Istanbul time (00:16:14 UTC) and Okay Sezer [submitted the first review](https://github.com/ckaemm/it-helpdesk-workflow/pull/41#pullrequestreview-6505903276) at 11:24:49 Istanbul time (08:24:49 UTC). That is 8:08:35, and both moments are on 25 December in Istanbul time. The time includes the night. The PR was marked as ready before Cemil's written agreement, and the review came 23 minutes after it. This is a single PR, so it does not show that the rule works. Before and after now use the same start and end, see [the definition](#measurements-before-the-process-changes-26). Counted from its opening as a draft on 24 December at 18:05 Istanbul time, PR #41 waited 17.3 hours. That time is not used, because the PR was a draft until the decision could be recorded.
+- **Reviews after the rule, final numbers.** Measured on 26 December 2026 from the GitHub data, with the same start and end as before. Three more PRs were merged after PR #41. None of them was opened as a draft, so the start is the opening of the PR. Times are Istanbul time.
+
+  | PR | Ready for review | First review by another team member | Waiting time | Same day |
+  |---|---|---|---:|---|
+  | [#41](https://github.com/ckaemm/it-helpdesk-workflow/pull/41) | 25 Dec 03:16 | [25 Dec 11:24](https://github.com/ckaemm/it-helpdesk-workflow/pull/41#pullrequestreview-6505903276), Okay Sezer | 8 h 9 min | Yes |
+  | [#43](https://github.com/ckaemm/it-helpdesk-workflow/pull/43) | 25 Dec 12:13 | [25 Dec 12:28](https://github.com/ckaemm/it-helpdesk-workflow/pull/43#pullrequestreview-6506314470), Okay Sezer | 15 min | Yes |
+  | [#44](https://github.com/ckaemm/it-helpdesk-workflow/pull/44) | 25 Dec 12:17 | [25 Dec 12:21](https://github.com/ckaemm/it-helpdesk-workflow/pull/44#pullrequestreview-6506273123), Okay Sezer | 5 min | Yes |
+  | [#46](https://github.com/ckaemm/it-helpdesk-workflow/pull/46) | 25 Dec 21:57 | [26 Dec 15:05](https://github.com/ckaemm/it-helpdesk-workflow/pull/46#pullrequestreview-6514266768), Cemil Koca | 17 h 8 min | **No** |
+
+  PR #46 did not follow the same-day rule. It was opened at 21:57 and the first review came on the next day at 15:05, after 17 hours 8 minutes. This is the same pattern as before the rule, when five of the seven late PRs were ready between 20:46 and 23:35. The rule did not change what happens to a PR that is ready late in the evening. The data does not show why PR #46 waited.
+
+  | Measure | Before (19 PRs) | After (4 PRs) |
+  |---|---|---|
+  | PRs that waited more than 12 hours | 7 of 19 | 1 of 4 (#46) |
+  | Median | 2.6 hours | 4.2 hours |
+  | Longest | 27.8 hours (#34) | 17.1 hours (#46) |
+  | Reviewed on the same day (Istanbul time) | 12 of 19 | 3 of 4 |
+
+  The median after the rule is higher than before, and the share of late PRs is about the same (1 of 4 against 7 of 19). With four PRs these numbers can change with a single PR, so they show no improvement and also no clear worsening.
 - **CI.** The change was made on 22 December, before this decision. The team decided to keep it as a rule. Checked again on 25 December at 08:33 UTC in the [runs on main](https://github.com/ckaemm/it-helpdesk-workflow/actions/workflows/ci.yml?query=branch%3Amain): still 8 runs since PR #28, none cancelled, and no new run since 24 December. The closest pair was [51608967316](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51608967316), which ended at 14:55:11 on 24 December, and [51609819445](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51609819445), which started at 14:58:48. No run started while another was still running, so the cancel problem has not been checked under that condition. We will not make extra merges only to produce this evidence.
-- **Conclusion.** We cannot say yet that either change made the process better. The review rule has one PR after the decision, and the CI change has not met two overlapping runs. Only a few items are left in the project, so the later comparison will also be small.
+- **Conclusion.** We cannot say yet that either change made the process better. The review rule has four PRs after the decision. Three were reviewed on the same day and one, PR #46, was not, so the rule was broken once in four PRs and the numbers are not better than before. The CI change has not met two overlapping runs. Only a few items are left in the project, so the comparison stays small.
 
 ## Client and requirement reviews
 
