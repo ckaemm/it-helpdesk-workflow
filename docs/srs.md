@@ -361,7 +361,7 @@ Attributes used for every requirement:
 | Rationale | The supervisor must see urgent tickets that nobody solved in time. |
 | Priority | Should |
 | Dependencies | REQ-03, REQ-07, REQ-10 |
-| Status | In review (#45) |
+| Status | Implemented (#45, PR #46) |
 | Version | 1.0 |
 | Verification | Unit test with a fixed clock, integration test |
 | Boundaries and exceptions | The escalation happens at most 10 minutes after the deadline. A ticket exactly at its deadline is overdue. `MEDIUM` and `LOW` tickets are not escalated. A second run does not change the saved time. A ticket on hold is escalated only if it was overdue before the hold. If the priority is lowered later, the escalation stays visible. An overdue ticket that is raised to `HIGH` or `CRITICAL` is escalated. A reopening removes the old escalation, and the ticket can be escalated again. The escalation is shown in the ticket and on the dashboard. No e-mail or SMS is sent. The escalation changes the version of the ticket, so a user who opened the ticket before it gets 409 and must load it again. |
