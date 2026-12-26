@@ -3,6 +3,7 @@ package com.uni.helpdesk.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -21,7 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * The escalation job saves the escalation, and the ticket and the dashboard show it (REQ-16).
@@ -63,6 +66,12 @@ class EscalationIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
 
+    private ResultActions start(long id, long version) throws Exception {
+        return mvc.perform(patch("/api/tickets/{id}/start", id)
+                .header("X-User-Id", "tech-a").header("X-User-Role", "TECHNICIAN")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + version + "}"));
+    }
+
     @Test
     void jobEscalatesOnlyTheOverdueUrgentTicketAndOnlyOnce() throws Exception {
         long critical = createTicket(TicketPriority.CRITICAL);
@@ -76,6 +85,30 @@ class EscalationIntegrationTest {
 
         assertThat(read("/api/tickets/" + critical).path("escalatedAt").asText()).isEqualTo("2026-12-21T11:00:00Z");
         assertThat(read("/api/tickets/" + high).path("escalatedAt").isNull()).isTrue();
+    }
+
+    @Test
+    void oldVersionIsRejectedAfterTheEscalationAndTheReloadedVersionWorks() throws Exception {
+        long id = createTicket(TicketPriority.CRITICAL);
+        service.assignTicket(id, "tech-a", 1L, "manager", UserRole.SUPERVISOR);
+        String path = "/api/tickets/" + id;
+        long oldVersion = read(path).path("version").asLong();
+
+        runJobAt(DEADLINE);
+        JsonNode escalated = read(path);
+        assertThat(escalated.path("version").asLong()).isEqualTo(oldVersion + 1);
+
+        // A second run changes nothing, also not the version.
+        runJobAt(DEADLINE.plusSeconds(60));
+        assertThat(read(path)).isEqualTo(escalated);
+
+        start(id, oldVersion).andExpect(status().isConflict());
+        assertThat(read(path)).isEqualTo(escalated);
+
+        start(id, read(path).path("version").asLong()).andExpect(status().isOk());
+        JsonNode started = read(path);
+        assertThat(started.path("status").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(started.path("escalatedAt")).isEqualTo(escalated.path("escalatedAt"));
     }
 
     @Test
