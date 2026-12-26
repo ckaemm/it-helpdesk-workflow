@@ -719,6 +719,8 @@ The tests and the code were written from the proposed rules of CH-014, before th
 
 **Regression tests** (`0026719`). The four tests for tickets on hold and for priority changes passed the first time, so they are not Red steps. At `5929072` all 262 tests passed: the 247 older tests and 15 new ones.
 
+**Added after the review of PR #46** (`5a4fdab`). `EscalationIntegrationTest#oldVersionIsRejectedAfterTheEscalationAndTheReloadedVersionWorks` checks that a second run does not change the version, that the old version gets 409 and changes nothing, and that the same request works after a reload. The behavior already existed, so this is a regression test and not a Red step. All 263 tests passed on H2.
+
 ## Fault injection (#25)
 
 This is a controlled exercise from 2026-12-22, not a real defect and not a TDD cycle. Each fault was added in its own separate copy of revision `cdc689a` and was never committed or pushed. The command was `mvn -B -ntp test` on H2.

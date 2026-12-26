@@ -208,6 +208,8 @@ This is little data. Since the change, no run on main started before the previou
 | 2026-12-24 | Written client decision | Recep Göktuğ Avcı (simulated client), Okay Sezer | TD-7 (NFR targets), TD-9 (REQ-07), TD-10 (REQ-08) | All three confirmed as written, see [elicitation](elicitation.md#28-round-8) (F27 to F29). The client noted that the setup time for NFR-06 is not recorded yet | No change |
 | 2026-12-25 | Written client decision | Recep Göktuğ Avcı (simulated client), Okay Sezer | Escalation rules (REQ-16) | All six proposed rules accepted, see [elicitation](elicitation.md#29-round-9) (F30 to F35). The code was written before the answer and did not have to change | CH-014 |
 
+**Deviation for REQ-16 (#45).** The proposal asks for an independent requirement review before the implementation of a core capability. For REQ-16 this review was not done before the code was written on 25 December 2026. The client decision of the same day and the review of PR #46 do not replace it. A review by a person outside the team is still open. It will be recorded with its real date, as a review after the implementation.
+
 ### Issue #24 packaging rehearsal
 
 Before the dashboard merge, the local preview used application source at `fa21c66`, the Dockerfile and the release Compose override from the #24 branch. Maven passed all 168 tests. Docker built `it-helpdesk:issue24-preview`. In an isolated Compose project, the image started with PostgreSQL 16, the health endpoint returned `UP`, and the API created and retrieved synthetic ticket 1 (“Preview printer”, status `NEW`). The temporary project and its test volume were removed after verification. At this first rehearsal the hosted package, tagged release and rollback exercise were pending.

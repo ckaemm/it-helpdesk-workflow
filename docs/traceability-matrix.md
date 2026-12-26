@@ -35,7 +35,7 @@ REQ-13 is `Verified`. `TicketControllerIntegrationTest#returnsEmptyListWhenThere
 | C2 Classification | REQ-04 | Yes, CH-004 was reviewed in PR #20 |
 | C3 Assignment | REQ-02, REQ-15 | Yes, reviewed in PR #18, PR #20, PR #31 and PR #40 |
 | C4 Status transitions | REQ-05, REQ-06, REQ-11, REQ-14 | Yes, reviewed in PR #20 and PR #31 |
-| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12, REQ-16 | Not yet. REQ-16 is confirmed by the client but not reviewed (#45). The others were reviewed in PR #19, PR #20, PR #23 and PR #34, and the client confirmed TD-9 and TD-10 |
+| C5 SLA tracking & dashboard | REQ-03, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12, REQ-16 | Not yet. REQ-16 is confirmed by the client, but its independent requirement review was not done before the code and is still open (#45). The others were reviewed in PR #19, PR #20, PR #23 and PR #34, and the client confirmed TD-9 and TD-10 |
 
 The non-functional requirements are checked with the methods in SRS section 4. Results so far:
 
