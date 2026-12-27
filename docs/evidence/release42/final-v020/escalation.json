@@ -1,0 +1,151 @@
+{
+  "fixture": "Deadline of synthetic ticket 2 backdated by SQL only in isolated release verification database.",
+  "observedAfterSeconds": 50.922,
+  "before": {
+    "id": 2,
+    "title": "Release42 old ASSIGNED",
+    "description": "Synthetic record created with v0.1.0",
+    "requesterId": "release42-demo",
+    "assigneeId": "release42-tech",
+    "category": "HARDWARE",
+    "priority": "CRITICAL",
+    "status": "ASSIGNED",
+    "createdAt": "2026-12-27T11:13:43.096768Z",
+    "updatedAt": "2026-12-27T11:13:43.137589Z",
+    "version": 2,
+    "resolutionDeadline": "2026-12-27T11:14:38.707493Z",
+    "slaState": "BREACHED",
+    "resolutionNote": null,
+    "resolvedAt": null,
+    "onHoldSince": null,
+    "pausedSeconds": 0,
+    "reopenCount": 0,
+    "firstResponseDeadline": null,
+    "firstResponseAt": null,
+    "firstResponseLate": null,
+    "escalatedAt": null
+  },
+  "escalated": {
+    "id": 2,
+    "title": "Release42 old ASSIGNED",
+    "description": "Synthetic record created with v0.1.0",
+    "requesterId": "release42-demo",
+    "assigneeId": "release42-tech",
+    "category": "HARDWARE",
+    "priority": "CRITICAL",
+    "status": "ASSIGNED",
+    "createdAt": "2026-12-27T11:13:43.096768Z",
+    "updatedAt": "2026-12-27T11:13:43.137589Z",
+    "version": 3,
+    "resolutionDeadline": "2026-12-27T11:14:38.707493Z",
+    "slaState": "BREACHED",
+    "resolutionNote": null,
+    "resolvedAt": null,
+    "onHoldSince": null,
+    "pausedSeconds": 0,
+    "reopenCount": 0,
+    "firstResponseDeadline": null,
+    "firstResponseAt": null,
+    "firstResponseLate": null,
+    "escalatedAt": "2026-12-27T11:15:30.006437Z"
+  },
+  "staleStatus": 409,
+  "retry": {
+    "id": 2,
+    "title": "Release42 old ASSIGNED",
+    "description": "Synthetic record created with v0.1.0",
+    "requesterId": "release42-demo",
+    "assigneeId": "release42-tech",
+    "category": "HARDWARE",
+    "priority": "CRITICAL",
+    "status": "IN_PROGRESS",
+    "createdAt": "2026-12-27T11:13:43.096768Z",
+    "updatedAt": "2026-12-27T11:15:30.803473754Z",
+    "version": 4,
+    "resolutionDeadline": "2026-12-27T11:14:38.707493Z",
+    "slaState": "BREACHED",
+    "resolutionNote": null,
+    "resolvedAt": null,
+    "onHoldSince": null,
+    "pausedSeconds": 0,
+    "reopenCount": 0,
+    "firstResponseDeadline": null,
+    "firstResponseAt": null,
+    "firstResponseLate": null,
+    "escalatedAt": "2026-12-27T11:15:30.006437Z"
+  },
+  "dashboard": {
+    "byStatus": {
+      "NEW": 1,
+      "ASSIGNED": 1,
+      "IN_PROGRESS": 1,
+      "ON_HOLD": 1,
+      "RESOLVED": 1,
+      "REOPENED": 1,
+      "CLOSED": 1
+    },
+    "byPriority": {
+      "LOW": 0,
+      "MEDIUM": 0,
+      "HIGH": 0,
+      "CRITICAL": 4,
+      "UNCLASSIFIED": 1
+    },
+    "bySlaState": {
+      "ON_TRACK": 3,
+      "AT_RISK": 0,
+      "BREACHED": 1
+    },
+    "onHoldBySlaState": {
+      "ON_TRACK": 1,
+      "AT_RISK": 0,
+      "BREACHED": 0
+    },
+    "urgentTickets": [
+      {
+        "id": 2,
+        "title": "Release42 old ASSIGNED",
+        "priority": "CRITICAL",
+        "status": "ASSIGNED",
+        "assigneeId": "release42-tech",
+        "resolutionDeadline": "2026-12-27T11:14:38.707493Z",
+        "slaState": "BREACHED",
+        "escalatedAt": "2026-12-27T11:15:30.006437Z"
+      },
+      {
+        "id": 3,
+        "title": "Release42 old IN_PROGRESS",
+        "priority": "CRITICAL",
+        "status": "IN_PROGRESS",
+        "assigneeId": "release42-tech",
+        "resolutionDeadline": "2026-12-27T15:13:43.167583Z",
+        "slaState": "ON_TRACK",
+        "escalatedAt": null
+      },
+      {
+        "id": 4,
+        "title": "Release42 old ON_HOLD",
+        "priority": "CRITICAL",
+        "status": "ON_HOLD",
+        "assigneeId": "release42-tech",
+        "resolutionDeadline": "2026-12-27T15:13:43.206535Z",
+        "slaState": "ON_TRACK",
+        "escalatedAt": null
+      },
+      {
+        "id": 7,
+        "title": "Release42 new workflow",
+        "priority": "CRITICAL",
+        "status": "REOPENED",
+        "assigneeId": "release42-tech",
+        "resolutionDeadline": "2026-12-27T15:14:12.453834Z",
+        "slaState": "ON_TRACK",
+        "escalatedAt": null
+      }
+    ],
+    "byTechnician": {
+      "release42-tech": 4
+    },
+    "unassigned": 1
+  }
+}

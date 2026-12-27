@@ -2,7 +2,7 @@
 
 Central index of process and delivery evidence for assessment.
 
-**Final release candidate (#42):** [v0.2.0 release notes](release-notes-0.2.0.md) and [candidate validation](release-42-validation.md) cover escalation, 263-test H2/PostgreSQL checks and the v0.1.0 upgrade rehearsal. Final main-revision CI package verification, the tag and client acceptance are pending.
+**Tagged release (#42):** [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) identifies `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`. [Release validation](release-42-validation.md#tagged-v020-package-verification--27-december-2026) records 263 passing tests on each database and the actual CI-package upgrade/workflow checks. Göktuğ's client acceptance and the final [release-note](release-notes-0.2.0.md) wording remain pending.
 
 ## Process and delivery evidence
 
@@ -275,6 +275,7 @@ Ticket reopening (#9) and first-response tracking (REQ-08) are not part of v0.1.
 | Version / Tag | Date | Commit | Included items | CI run | Notes |
 |---|---|---|---|---|---|
 | [v0.1.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.1.0) | 2026-12-22 | [745fe7f](https://github.com/ckaemm/it-helpdesk-workflow/commit/745fe7fb526cb86d107cf253aefa200b21c8a3a8) | [Included issues](#v010-release-notes) | [Successful main CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51093018882) | Downloaded CI image passed the PostgreSQL deployment check. |
+| [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) | 2026-12-27 | [6ed2e8b](https://github.com/ckaemm/it-helpdesk-workflow/commit/6ed2e8b696197b277ad26fe6fe6d6bc5670535d5) | [Release notes](release-notes-0.2.0.md) | [Successful main CI](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/52096437937) | Downloaded CI image verified on PostgreSQL 16.16; client acceptance pending. |
 
 **Release image verification (#24).** The packaging step follows successful Maven verification in the [tagged workflow](https://github.com/ckaemm/it-helpdesk-workflow/blob/v0.1.0/.github/workflows/ci.yml). The [CI archive](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/51093018882/artifacts/17560138920) was downloaded and loaded with Docker. Its image tag was `it-helpdesk:0.1.0-745fe7fb526cb86d107cf253aefa200b21c8a3a8`. Its revision label matched the Git tag’s target. The linux/amd64 image ran on an Apple M5 arm64 Docker host with PostgreSQL 16.16 in an isolated Compose project. Health returned UP. The API created synthetic ticket 1 (“Release 010”) and returned the same ID, title and NEW status on retrieval. The supervisor dashboard counted one NEW ticket.
 

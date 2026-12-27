@@ -1,0 +1,11 @@
+H2 — source 6ed2e8b696197b277ad26fe6fe6d6bc5670535d5
+[INFO] Tests run: 263, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  9.297 s
+[INFO] Finished at: 2026-12-27T14:12:15+03:00
+
+PostgreSQL 16.16 — source 6ed2e8b696197b277ad26fe6fe6d6bc5670535d5
+[INFO] Tests run: 263, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  12.265 s
+[INFO] Finished at: 2026-12-27T14:12:58+03:00
