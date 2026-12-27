@@ -1,6 +1,6 @@
 # v0.2.0 release notes
 
-Status: candidate for #42. No release tag or final client acceptance has been recorded yet.
+Status: released as [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) at `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`. Client representative Recep Göktuğ Avcı accepted this package on 27 December 2026. See [client acceptance](release-42-validation.md#client-acceptance--27-december-2026).
 
 ## Changes since v0.1.0
 
@@ -24,4 +24,8 @@ Back up the database before upgrading. Deploy the CI-produced image identified b
 - Business-time rules exclude weekends but do not model public holidays.
 - The independent setup result is participant-reported (6 min 17 sec); terminal output was not retained.
 - The independent requirements review for escalation occurred after implementation; the deviation is recorded in the evidence index.
-- Final CI-image verification, the exact tag/commit mapping and Göktuğ's client acceptance remain pending. See [release validation](release-42-validation.md).
+- Reopening has no requester-provided reason, and resolving again retains only the latest resolution note. The client accepted v0.2.0 with requests to improve both in a later version (CH-015 and CH-016); neither is implemented in this release.
+
+## Verification and acceptance
+
+All 263 tests passed on H2 and PostgreSQL 16.16 at the tagged commit. The actual main CI image was verified, including preservation of six v0.1.0 tickets and their complete histories. The client separately accepted that package, with the untested cases and unavailable attachments explicitly recorded in [release validation](release-42-validation.md). The client did not repeat the upgrade check. The release tag remains unchanged; these notes were finalized after acceptance.
