@@ -51,13 +51,40 @@ Retained synthetic evidence:
 
 This verifies representative old records and an additive schema upgrade, not every external database state or reversal of schema changes. Preserve a database backup before deployment. Review services were stopped after the checks; their isolated database volume was retained.
 
+## Tagged v0.2.0 package verification — 27 December 2026
+
+| Item | Verified value |
+|---|---|
+| Tag and source | [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0), `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` on main |
+| Main CI | [52096437937](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/52096437937), successful |
+| Downloaded CI artifact | [17970537880](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/52096437937/artifacts/17970537880), `it-helpdesk-0.2.0-6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` |
+| Loaded image tag | `it-helpdesk:0.2.0-6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` |
+| Image ID | `sha256:6e2a8e3b2d40c00c94fcdf1fbb37b91490d5e0e6d2737d2c8a3cc7c3f106edbd` |
+| Image revision label | `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` |
+| Downloaded `it-helpdesk.tar.gz` SHA-256 | `3c493b53173f694efd513b68586052c41449eec6512ab41dc7ea704a9c8d6760` |
+| Platform | CI linux/amd64 image, tested with Docker on an arm64 host |
+| Exact-commit verification | 263 tests passed on H2 and 263 on PostgreSQL 16.16, zero failures/errors/skips |
+
+The full Maven suites were rerun from a detached checkout of the exact merge commit. [Saved test summaries](evidence/release42/final-v020/test-summary.txt) identify that revision and execution times. The downloaded CI image was loaded and deployed without rebuilding it. Its startup log identified HelpdeskApplication v0.2.0; the running container's image ID matched the loaded image.
+
+For the final package check, a fresh isolated PostgreSQL volume was initialized by the actual v0.1.0 CI image. Six tickets and their history were created, then a local database backup was taken. The database container and volume remained unchanged when the application was replaced by the downloaded v0.2.0 image. All original fields and history arrays matched; health was UP. A new ticket then completed create, classify, assign, start, resolve and reopen, including first-response recording.
+
+A controlled fixture backdated only synthetic ticket 2's resolution deadline in this isolated database. The real scheduler escalated it after 50.922 seconds of observation; the dashboard showed the same timestamp. A stale-version start request returned 409 without mutation, and a refreshed request returned 200. These were verification fixtures, not real incidents or client actions.
+
+Final-package evidence:
+
+- [v0.1.0 original records](evidence/release42/final-v020/v010-records.json)
+- [Preserved records after CI-package upgrade](evidence/release42/final-v020/v020-preserved-records.json)
+- [New workflow responses](evidence/release42/final-v020/v020-workflow.json)
+- [Scheduler, dashboard and 409/retry evidence](evidence/release42/final-v020/escalation.json)
+
+The annotated tag was pushed only after these checks, and its remote target was verified as the exact merge commit. The verification containers were stopped afterwards; isolated test data was retained. The packaged archive remains subject to GitHub artifact retention, so retain a copy for final submission.
+
 ## Remaining release gates
 
-- Obtain substantive peer review and successful CI before merging the version/release-note change.
-- On the exact release commit on main, repeat H2/PostgreSQL verification and deploy the image from that commit's CI run. Record the full image tag, revision and run URL. The local candidate image above does not satisfy this gate.
-- Göktuğ must try that exact package as client representative. Record his actual date, version, checks and acceptance/rejection. No client result has been received yet.
-- Create the final tag on the verified main revision and add the tag/commit/CI mapping to the evidence index. #42 stays open until these gates are complete.
+- Göktuğ must try the tagged package as client representative and provide the actual date, version, checks and acceptance/rejection. No client result has been received yet; #42 remains open.
+- After that response, update the release notes' candidate wording and the final evidence status through peer-reviewed documentation changes. The notes at the immutable tag remain the historical pre-acceptance text.
 
 ## Assistance
 
-Codex prepared the version/release documents and ran verification in Cemil's workspace, checking test summaries, database version, coverage and synthetic before/after records. The local image is explicitly distinguished from the future CI package. These checks are not independent participant setup or client acceptance; no application behavior changed and no TDD cycle is claimed.
+Codex prepared the version/release documents and ran verification in Cemil's workspace, checking test summaries, database version, coverage and synthetic before/after records. Local candidate checks and the subsequently downloaded, tagged CI package are distinguished. These checks are not independent participant setup or client acceptance; no application behavior changed and no TDD cycle is claimed.
