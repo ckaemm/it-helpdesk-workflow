@@ -80,11 +80,42 @@ Final-package evidence:
 
 The annotated tag was pushed only after these checks, and its remote target was verified as the exact merge commit. The verification containers were stopped afterwards; isolated test data was retained. The packaged archive remains subject to GitHub artifact retention, so retain a copy for final submission.
 
-## Remaining release gates
+## Client acceptance — 27 December 2026
 
-- Göktuğ must try the tagged package as client representative and provide the actual date, version, checks and acceptance/rejection. No client result has been received yet; #42 remains open.
-- After that response, update the release notes' candidate wording and the final evidence status through peer-reviewed documentation changes. The notes at the immutable tag remain the historical pre-acceptance text.
+Recep Göktuğ Avcı, the team's simulated client representative, [reported acceptance](https://github.com/ckaemm/it-helpdesk-workflow/issues/42#issuecomment-8122676211) after trying v0.2.0 on 27 December 2026, 17:00–17:20 Europe/Istanbul (UTC+3). He explicitly accepted the release; the two future-version requests below do not block acceptance. This section summarizes his report, not an additional test run by Cemil.
+
+He identified source `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` and downloaded the package from CI run 52096437937. He reported the same archive SHA-256 as the table above and a matching image ID prefix (`sha256:6e2a8e3b2d40…`). He started it without rebuilding, using the tagged Compose files and an empty PostgreSQL 16.16 database on Windows 11, Docker 29.8.2, amd64. Startup identified v0.2.0 and health was UP.
+
+### Reported checks
+
+- Ticket creation returned 201/NEW; a missing title returned 400.
+- Technician classification calculated response and resolution deadlines. Missing/unauthorized roles returned 403, missing version 400 and a stale version 409 without changing the ticket.
+- Assignment set ASSIGNED and recorded the first response; requester assignment was rejected with 403.
+- Resolution before starting returned 409, another technician's start returned 403 and a short resolution note returned 400; a valid resolution succeeded.
+- Only the requester could reopen; two reopenings succeeded and a third returned 409. Closed tickets could not reopen. A reopened CRITICAL ticket received a fresh resolution deadline.
+- Status history showed transitions in order with actors. An unassigned CRITICAL ticket became first-response-late after 15 minutes and stayed late after assignment.
+- Technician/supervisor dashboard counts matched the API and held tickets were shown separately; requester/missing-role access returned 403.
+- In his isolated synthetic database, he manually backdated one CRITICAL ticket's resolution deadline. The real scheduler escalated it within one minute; the dashboard showed the red row and escalation time. This was a controlled fixture, not a four-hour natural-duration test.
+
+### Limits and retained material
+
+He did not repeat the v0.1.0 database upgrade and relied on the package verification above. He did not test expiry of the three-business-day reopening window or automatic closure. The HIGH reopening deadline reset was inconclusive on Sunday because the old and new deadlines coincided. These are limits of this client session, not additional passing checks.
+
+He reports retaining a 48-step request/response transcript and three dashboard screenshots. They were not attached to the source comment and are not stored in this repository; the linked comment is the available client acceptance evidence.
+
+### Future-version requests
+
+| Record | Client request | Current disposition |
+|---|---|---|
+| CH-015 | Allow a requester to explain why a ticket is being reopened, so the technician and history retain that context. | Proposed for a later version; not implemented or committed to v0.2.0. |
+| CH-016 | Preserve earlier resolution notes when a reopened ticket is resolved again, rather than retaining only the latest note. | Proposed for a later version; not implemented or committed to v0.2.0. |
+
+The client explicitly classified these as future-version requests rather than acceptance-blocking defects. See the [change log](change-log.md) for their source and status. Requirement details and implementation approval remain future work.
+
+## Release completion
+
+The tagged package verification and client acceptance are recorded. The current release notes now describe accepted v0.2.0; the immutable tag retains the historical pre-acceptance wording. Close #42 after these documentation changes pass CI, receive peer approval and merge. The tag and application code are unchanged.
 
 ## Assistance
 
-Codex prepared the version/release documents and ran verification in Cemil's workspace, checking test summaries, database version, coverage and synthetic before/after records. Local candidate checks and the subsequently downloaded, tagged CI package are distinguished. These checks are not independent participant setup or client acceptance; no application behavior changed and no TDD cycle is claimed.
+Codex prepared the version/release documents and ran verification in Cemil's workspace, checking test summaries, database version, coverage and synthetic before/after records. Local candidate checks and the subsequently downloaded, tagged CI package are distinguished. These checks are not independent participant setup or client acceptance; no application behavior changed and no TDD cycle is claimed. Codex also summarized the linked client report in English, preserving its untested cases, evidence availability and proposed requests; this does not represent independent execution of the client checks.
