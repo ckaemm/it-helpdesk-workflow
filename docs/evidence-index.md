@@ -2,6 +2,8 @@
 
 Central index of process and delivery evidence for assessment.
 
+**Final release candidate (#42):** [v0.2.0 release notes](release-notes-0.2.0.md) and [candidate validation](release-42-validation.md) cover escalation, 263-test H2/PostgreSQL checks and the v0.1.0 upgrade rehearsal. Final main-revision CI package verification, the tag and client acceptance are pending.
+
 ## Process and delivery evidence
 
 | ID | Date | Category | Description | Location / Link | Related items | Recorded by |

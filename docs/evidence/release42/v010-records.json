@@ -1,0 +1,230 @@
+[
+  {
+    "ticket": {
+      "id": 1,
+      "title": "Release42 old NEW",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": null,
+      "category": null,
+      "priority": null,
+      "status": "NEW",
+      "createdAt": "2026-12-26T13:20:15.245640Z",
+      "updatedAt": "2026-12-26T13:20:15.245640Z",
+      "version": 0,
+      "resolutionDeadline": null,
+      "slaState": null,
+      "resolutionNote": null,
+      "resolvedAt": null,
+      "onHoldSince": null,
+      "pausedSeconds": 0
+    },
+    "history": []
+  },
+  {
+    "ticket": {
+      "id": 2,
+      "title": "Release42 old ASSIGNED",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": "release42-tech",
+      "category": "HARDWARE",
+      "priority": "CRITICAL",
+      "status": "ASSIGNED",
+      "createdAt": "2026-12-26T13:20:15.357157Z",
+      "updatedAt": "2026-12-26T13:20:15.391388Z",
+      "version": 2,
+      "resolutionDeadline": "2026-12-26T17:20:15.370902Z",
+      "slaState": "ON_TRACK",
+      "resolutionNote": null,
+      "resolvedAt": null,
+      "onHoldSince": null,
+      "pausedSeconds": 0
+    },
+    "history": [
+      {
+        "oldStatus": "NEW",
+        "newStatus": "ASSIGNED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.391388Z",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "ticket": {
+      "id": 3,
+      "title": "Release42 old IN_PROGRESS",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": "release42-tech",
+      "category": "HARDWARE",
+      "priority": "CRITICAL",
+      "status": "IN_PROGRESS",
+      "createdAt": "2026-12-26T13:20:15.417697Z",
+      "updatedAt": "2026-12-26T13:20:15.438468Z",
+      "version": 3,
+      "resolutionDeadline": "2026-12-26T17:20:15.423669Z",
+      "slaState": "ON_TRACK",
+      "resolutionNote": null,
+      "resolvedAt": null,
+      "onHoldSince": null,
+      "pausedSeconds": 0
+    },
+    "history": [
+      {
+        "oldStatus": "NEW",
+        "newStatus": "ASSIGNED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.429379Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "ASSIGNED",
+        "newStatus": "IN_PROGRESS",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.438468Z",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "ticket": {
+      "id": 4,
+      "title": "Release42 old ON_HOLD",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": "release42-tech",
+      "category": "HARDWARE",
+      "priority": "CRITICAL",
+      "status": "ON_HOLD",
+      "createdAt": "2026-12-26T13:20:15.453022Z",
+      "updatedAt": "2026-12-26T13:20:15.487870Z",
+      "version": 4,
+      "resolutionDeadline": "2026-12-26T17:20:15.461620Z",
+      "slaState": "ON_TRACK",
+      "resolutionNote": null,
+      "resolvedAt": null,
+      "onHoldSince": "2026-12-26T13:20:15.487870Z",
+      "pausedSeconds": 0
+    },
+    "history": [
+      {
+        "oldStatus": "NEW",
+        "newStatus": "ASSIGNED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.467823Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "ASSIGNED",
+        "newStatus": "IN_PROGRESS",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.475933Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "IN_PROGRESS",
+        "newStatus": "ON_HOLD",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.487870Z",
+        "reason": "Waiting for synthetic spare part"
+      }
+    ]
+  },
+  {
+    "ticket": {
+      "id": 5,
+      "title": "Release42 old RESOLVED",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": "release42-tech",
+      "category": "HARDWARE",
+      "priority": "CRITICAL",
+      "status": "RESOLVED",
+      "createdAt": "2026-12-26T13:20:15.502480Z",
+      "updatedAt": "2026-12-26T13:20:15.529121Z",
+      "version": 4,
+      "resolutionDeadline": "2026-12-26T17:20:15.507743Z",
+      "slaState": "ON_TRACK",
+      "resolutionNote": "Synthetic repair completed and checked",
+      "resolvedAt": "2026-12-26T13:20:15.529121Z",
+      "onHoldSince": null,
+      "pausedSeconds": 0
+    },
+    "history": [
+      {
+        "oldStatus": "NEW",
+        "newStatus": "ASSIGNED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.513830Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "ASSIGNED",
+        "newStatus": "IN_PROGRESS",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.521167Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "IN_PROGRESS",
+        "newStatus": "RESOLVED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.529121Z",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "ticket": {
+      "id": 6,
+      "title": "Release42 old CLOSED",
+      "description": "Synthetic record created with v0.1.0",
+      "requesterId": "release42-demo",
+      "assigneeId": "release42-tech",
+      "category": "HARDWARE",
+      "priority": "CRITICAL",
+      "status": "CLOSED",
+      "createdAt": "2026-12-26T13:20:15.547432Z",
+      "updatedAt": "2026-12-26T13:20:15.582502Z",
+      "version": 5,
+      "resolutionDeadline": "2026-12-26T17:20:15.553315Z",
+      "slaState": "ON_TRACK",
+      "resolutionNote": "Synthetic repair completed and checked",
+      "resolvedAt": "2026-12-26T13:20:15.576440Z",
+      "onHoldSince": null,
+      "pausedSeconds": 0
+    },
+    "history": [
+      {
+        "oldStatus": "NEW",
+        "newStatus": "ASSIGNED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.560639Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "ASSIGNED",
+        "newStatus": "IN_PROGRESS",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.567445Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "IN_PROGRESS",
+        "newStatus": "RESOLVED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.576440Z",
+        "reason": null
+      },
+      {
+        "oldStatus": "RESOLVED",
+        "newStatus": "CLOSED",
+        "changedBy": "release42-demo",
+        "changedAt": "2026-12-26T13:20:15.582502Z",
+        "reason": null
+      }
+    ]
+  }
+]
