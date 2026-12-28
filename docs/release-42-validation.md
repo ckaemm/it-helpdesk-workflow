@@ -82,9 +82,9 @@ The annotated tag was pushed only after these checks, and its remote target was 
 
 ## Client acceptance — 27 December 2026
 
-Recep Göktuğ Avcı, the team's simulated client representative, [reported acceptance](https://github.com/ckaemm/it-helpdesk-workflow/issues/42#issuecomment-8122676211) after trying v0.2.0 on 27 December 2026, 17:00–17:20 Europe/Istanbul (UTC+3). He explicitly accepted the release; the two future-version requests below do not block acceptance. This section summarizes his report, not an additional test run by Cemil.
+Recep Göktuğ Avcı, the team's simulated client representative, [reported acceptance](https://github.com/ckaemm/it-helpdesk-workflow/issues/42#issuecomment-8122676211) for the v0.2.0 trial on 27 December 2026, 17:00–17:20 Europe/Istanbul (UTC+3). He explicitly accepted the release; the two future-version requests below do not block acceptance. This section summarizes his report, not an additional test run by Cemil. In the final report supplied to Cemil on 28 December, Göktuğ clarified that Claude Code executed the trial and drafted the acceptance comment; he read the results and made the acceptance decision. The [retained disclosure excerpt](evidence/release42/client-trial-disclosure.md) records that source. This was tool-executed verification with a human client decision, not an independently executed manual trial by Göktuğ.
 
-He identified source `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` and downloaded the package from CI run 52096437937. He reported the same archive SHA-256 as the table above and a matching image ID prefix (`sha256:6e2a8e3b2d40…`). He started it without rebuilding, using the tagged Compose files and an empty PostgreSQL 16.16 database on Windows 11, Docker 29.8.2, amd64. Startup identified v0.2.0 and health was UP.
+His report identified source `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`; Claude Code downloaded the package from CI run 52096437937 as part of the trial. He reported the same archive SHA-256 as the table above and a matching image ID prefix (`sha256:6e2a8e3b2d40…`). The tool started it without rebuilding, using the tagged Compose files and an empty PostgreSQL 16.16 database on Windows 11, Docker 29.8.2, amd64. Startup identified v0.2.0 and health was UP.
 
 ### Reported checks
 
@@ -95,11 +95,11 @@ He identified source `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5` and downloaded t
 - Only the requester could reopen; two reopenings succeeded and a third returned 409. Closed tickets could not reopen. A reopened CRITICAL ticket received a fresh resolution deadline.
 - Status history showed transitions in order with actors. An unassigned CRITICAL ticket became first-response-late after 15 minutes and stayed late after assignment.
 - Technician/supervisor dashboard counts matched the API and held tickets were shown separately; requester/missing-role access returned 403.
-- In his isolated synthetic database, he manually backdated one CRITICAL ticket's resolution deadline. The real scheduler escalated it within one minute; the dashboard showed the red row and escalation time. This was a controlled fixture, not a four-hour natural-duration test.
+- The tool-executed trial backdated one CRITICAL ticket's resolution deadline in an isolated synthetic database. The real scheduler escalated it within one minute; the dashboard showed the red row and escalation time. This was a controlled fixture, not a four-hour natural-duration test.
 
 ### Limits and retained material
 
-He did not repeat the v0.1.0 database upgrade and relied on the package verification above. He did not test expiry of the three-business-day reopening window or automatic closure. The HIGH reopening deadline reset was inconclusive on Sunday because the old and new deadlines coincided. These are limits of this client session, not additional passing checks.
+The trial did not repeat the v0.1.0 database upgrade; the client relied on the package verification above. It did not test expiry of the three-business-day reopening window or automatic closure. The HIGH reopening deadline reset was inconclusive on Sunday because the old and new deadlines coincided. These are limits of this client session, not additional passing checks.
 
 He reports retaining a 48-step request/response transcript and three dashboard screenshots. They were not attached to the source comment and are not stored in this repository; the linked comment is the available client acceptance evidence.
 
@@ -114,7 +114,7 @@ The client explicitly classified these as future-version requests rather than ac
 
 ## Release completion
 
-The tagged package verification and client acceptance are recorded. The current release notes now describe accepted v0.2.0; the immutable tag retains the historical pre-acceptance wording. Close #42 after these documentation changes pass CI, receive peer approval and merge. The tag and application code are unchanged.
+The tagged package verification and client acceptance are recorded. The current release notes now describe accepted v0.2.0; the immutable tag retains the historical pre-acceptance wording. [PR #52](https://github.com/ckaemm/it-helpdesk-workflow/pull/52) merged at `188bcd40e009825e44cae23628a1bb4e29b4cdb1` and closed #42 on 27 December 2026. Final report work remains under #27. The tag and application code are unchanged.
 
 ## Assistance
 
