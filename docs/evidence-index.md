@@ -2,7 +2,7 @@
 
 Central index of process and delivery evidence for assessment.
 
-**Tagged release (#42):** [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) identifies `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`. [Release validation](release-42-validation.md#tagged-v020-package-verification--27-december-2026) records 263 passing tests on each database and the actual CI-package upgrade/workflow checks. [Göktuğ's client acceptance](release-42-validation.md#client-acceptance--27-december-2026) was reported on 27 December 2026; the [release notes](release-notes-0.2.0.md) record acceptance and two proposed future improvements.
+**Tagged release (#42):** [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) identifies `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`. [Release validation](release-42-validation.md#tagged-v020-package-verification--27-december-2026) records 263 passing tests on each database and the actual CI-package upgrade/workflow checks. [Göktuğ's client acceptance](release-42-validation.md#client-acceptance--27-december-2026) was reported on 27 December 2026 following a tool-executed trial and his human acceptance decision (see the [later disclosure](evidence/release42/client-trial-disclosure.md)); the [release notes](release-notes-0.2.0.md) record acceptance and two proposed future improvements.
 
 ## Process and delivery evidence
 
