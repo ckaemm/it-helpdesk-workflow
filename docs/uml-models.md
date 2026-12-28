@@ -10,7 +10,7 @@ Issue: #2. The rules and requirement IDs come from [srs.md](srs.md).
 | UML-4 | Sequence diagram, failure flow | Reopening a ticket that is not allowed |
 | UML-5 | State diagram | The life of a ticket |
 
-The diagrams show the planned design of version 1.0. Parts that are not in the code yet are listed under each diagram.
+The diagrams show the design of the final release v0.2.0. All parts are in the code.
 
 ## UML-1: Use case diagram
 
@@ -106,6 +106,7 @@ classDiagram
         +reopen(actor, now, calendar, policy)
         +close(actor, supervisor, reason, now)
         +closeIfExpired(now, calendar)
+        +escalateIfOverdue(now, policy)
         +addMissingFirstResponseDeadline(policy)
         +isFirstResponseLate(now) Boolean
     }
@@ -381,3 +382,4 @@ Classification is not a state. A ticket can be classified in every state except 
 | REQ-13 Viewing tickets | UML-1 |
 | REQ-14 Status history | UML-1, UML-2, UML-3, UML-4 |
 | REQ-15 Simultaneous changes | UML-2, UML-3 |
+| REQ-16 Escalation | UML-1, UML-2 |
