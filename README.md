@@ -211,6 +211,7 @@ curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
 | [docs/issue-8-independent-review.md](docs/issue-8-independent-review.md) | Independent requirement review of the ticket lifecycle |
 | [docs/tdd-evidence.md](docs/tdd-evidence.md) | Red-green-refactor evidence |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirement → design → code → test links |
+| [docs/dependencies.md](docs/dependencies.md) | External software and licenses |
 | [docs/evidence-index.md](docs/evidence-index.md) | Index of process and delivery evidence |
 
 ## Contributing

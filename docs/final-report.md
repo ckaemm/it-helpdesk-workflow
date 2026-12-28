@@ -141,6 +141,17 @@ These figures agree with the #26 update merged in PR #47. Four follow-up pull re
 
 All 28 pull requests merged through #52 have at least one APPROVED review by another member in GitHub. Twelve have at least one CHANGES_REQUESTED review. These counts describe review records, not an independent assessment of the substance of every review. Reviews found 9 of the 10 logged defects, before the code reached `main`.
 
+### 5.5 Deviations from the plan
+
+| Plan in the [proposal](proposal.md) | What we did | Effect |
+|---|---|---|
+| A client meeting twice a week | Nine rounds of written questions and answers, see 5.1 | The answers are recorded, but there were no regular live demonstrations |
+| An independent review before the code of each core capability | Done after the code for the escalation (#45), see 3.1 | No rule had to change, but a problem would have been found late |
+| Consulting the department or lab coordinator during elicitation | Only the supervisor role was interviewed, see [elicitation.md](elicitation.md) | The needs of the other roles come from the supervisor's answers |
+| Pairing on the first items of each layer | The records do not show pairing sessions | Knowledge was shared through the pull request reviews |
+
+Changes of the rules are not in this table. They are in the [change log](change-log.md).
+
 ## 6. Quality
 
 ### 6.1 Test-driven development
@@ -207,6 +218,10 @@ We also practised a failed deployment. The new version got a wrong database addr
 
 The final release [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v0.2.0) adds reopening (#9), first response (#30), classification version checks (#35) and escalation (#45). Its tag identifies `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`. [Main CI 52096437937](https://github.com/ckaemm/it-helpdesk-workflow/actions/runs/52096437937) passed. The downloaded CI image was tested without rebuilding: health, the ticket workflow, first response, escalation, version conflict/retry and preservation of six v0.1.0 records passed. Package identifiers, checksum, JSON evidence and limits are in [release validation](release-42-validation.md). PR #52 finalized acceptance documentation and closed #42. The release tag was not moved to the later documentation commit.
 
+### 7.3 External software and licenses
+
+The program uses open-source libraries. Most of them, for example Spring Boot, Tomcat and Jackson, have the Apache License 2.0. Hibernate has the LGPL 2.1, Logback the EPL 1.0 or LGPL, and the PostgreSQL driver the BSD 2-Clause license. The full list with versions is in [dependencies.md](dependencies.md). All data in the tests and trials is synthetic.
+
 ## 8. Risks
 
 | Risk from the proposal | What happened |
@@ -222,12 +237,19 @@ The final release [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v
 
 ## 9. Known limits
 
-- There is no real login. The program trusts the role in the request.
-- The system does not know public holidays or the lecture timetable.
-- A technician ID is checked only for its format.
-- An escalated ticket is shown on the dashboard, but nobody gets a message.
-- The load check used one laptop, so it does not show the speed in a real network.
-- Reopening does not accept a requester reason; resolving again retains only the latest resolution note. The client accepted these limits for v0.2.0 and proposed CH-015/CH-016 for a future version.
+| Limit | Effect in practice |
+|---|---|
+| There is no real login. The program trusts the role in the request | Anyone who can reach the server can act as a supervisor. It must not be used with real data |
+| Only the dashboard has a web page. All other actions use the REST API | A normal user would need a page or another program to create a ticket |
+| Public holidays are not known | On a holiday the time still runs, so a ticket can be shown as overdue too early |
+| The lecture timetable is not known | Staff must set a classroom fault to Critical by hand |
+| A technician ID is checked only for its format | A ticket can be assigned to a wrong ID, and a supervisor has to correct it |
+| An escalated ticket is shown on the dashboard, but nobody gets a message | The supervisor sees it only when the dashboard is open |
+| The load check used one laptop | It does not show the speed in a real network |
+| Reopening does not accept a reason (CH-015) | The technician has to ask the requester what is still wrong |
+| Only the latest resolution note is kept (CH-016) | The next technician cannot see what was tried before |
+
+The client accepted the last two limits for v0.2.0 and proposed them as changes for a future version.
 
 ## 10. What we learned
 
