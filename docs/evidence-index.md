@@ -23,8 +23,9 @@ Central index of process and delivery evidence for assessment.
 | EV-013 | 2026-12-22 | Release | v0.1.0 with a versioned image from CI | [Releases](#releases) | #24, PR #28 | Cemil Koca |
 | EV-014 | 2026-12-22 | Demo | Simulated failed deployment and rollback. The ticket was kept | [Rehearsal](#issue-24-packaging-rehearsal) | #24 | Cemil Koca |
 | EV-015 | 2026-12-26 | Code review | Escalation checked on PostgreSQL 16 with 263 tests. An upgrade from v0.1.0 kept the old tickets | [Review of PR #46](https://github.com/ckaemm/it-helpdesk-workflow/pull/46#pullrequestreview-6514608659) | #45, REQ-16, CH-014 | Cemil Koca (review) |
+| EV-016 | 2026-12-27 | Release | v0.2.0, the final release. The image from CI was checked and the client representative accepted it | [Release validation](release-42-validation.md) and [release notes](release-notes-0.2.0.md) | #42, PR #50 to PR #52 | Cemil Koca |
 
-Test and defect evidence is in [tdd-evidence.md](tdd-evidence.md), [defect-log.md](defect-log.md) and the [fault injection record](tdd-evidence.md#fault-injection-25). Risks are in [risk-register.md](risk-register.md).
+The [final report](final-report.md) summarizes the project. The requirements are in [srs.md](srs.md) and the diagrams in [uml-models.md](uml-models.md). Test and defect evidence is in [tdd-evidence.md](tdd-evidence.md), [defect-log.md](defect-log.md) and the [fault injection record](tdd-evidence.md#fault-injection-25). Risks are in [risk-register.md](risk-register.md).
 
 **Categories:** `Board snapshot` · `CI run` · `Coverage report` · `Code review` · `Client review` · `Requirement review` · `Flow review` · `Release` · `Demo`
 

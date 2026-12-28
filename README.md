@@ -199,6 +199,7 @@ curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
 
 | Document | Purpose |
 |---|---|
+| [docs/final-report.md](docs/final-report.md) | Final report: scope, decisions, results, limits and what we learned |
 | [docs/proposal.md](docs/proposal.md) | Project proposal, scope, stakeholders, risks |
 | [docs/elicitation.md](docs/elicitation.md) | Client interview, workflow analysis and client decisions |
 | [docs/srs.md](docs/srs.md) | Software requirements specification: requirements, decision tables, scenarios |
