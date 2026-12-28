@@ -1,0 +1,242 @@
+start 2026-12-27 17:02:26 +0300
+### 1 create
+POST /api/tickets [id= role=] {"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01"}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":null,"category":null,"priority":null,"status":"NEW","createdAt":"2026-12-27T14:02:27.208801619Z","updatedAt":"2026-12-27T14:02:27.208801619Z","version":0,"resolutionDeadline":null,"slaState":null,"resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":null,"firstResponseAt":null,"firstResponseLate":null,"escalatedAt":null}
+HTTP 201
+
+### 1b create without title
+POST /api/tickets [id= role=] {"title":"","description":"x","requesterId":"demo-01"}
+{"error":"INVALID_TICKET","message":"Ticket title must not be blank.","timestamp":"2026-12-27T14:02:27.514303179Z"}
+HTTP 400
+
+### 2 read
+GET /api/tickets/1 [id= role=] 
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":null,"category":null,"priority":null,"status":"NEW","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:27.208802Z","version":0,"resolutionDeadline":null,"slaState":null,"resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":null,"firstResponseAt":null,"firstResponseLate":null,"escalatedAt":null}
+HTTP 200
+
+### 3a classify no role
+PATCH /api/tickets/1/classify [id= role=] {"category":"HARDWARE","priority":"HIGH","version":0}
+{"error":"FORBIDDEN","message":"Only technicians or supervisors can classify tickets.","timestamp":"2026-12-27T14:02:27.861798771Z"}
+HTTP 403
+
+### 3b classify as requester
+PATCH /api/tickets/1/classify [id=demo-01 role=REQUESTER] {"category":"HARDWARE","priority":"HIGH","version":0}
+{"error":"FORBIDDEN","message":"Only technicians or supervisors can classify tickets.","timestamp":"2026-12-27T14:02:27.990286612Z"}
+HTTP 403
+
+### 3c classify missing version
+PATCH /api/tickets/1/classify [id=tech-a role=TECHNICIAN] {"category":"HARDWARE","priority":"HIGH"}
+{"error":"INVALID_TICKET","message":"Ticket version is required.","timestamp":"2026-12-27T14:02:28.126827834Z"}
+HTTP 400
+
+### 3d classify ok
+PATCH /api/tickets/1/classify [id=tech-a role=TECHNICIAN] {"category":"HARDWARE","priority":"HIGH","version":0}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":null,"category":"HARDWARE","priority":"HIGH","status":"NEW","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:28.272529654Z","version":1,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 3e classify stale version
+PATCH /api/tickets/1/classify [id=tech-a role=TECHNICIAN] {"category":"SOFTWARE","priority":"LOW","version":0}
+{"error":"TICKET_CONFLICT","message":"The ticket was changed by another user. Reload it and try again.","timestamp":"2026-12-27T14:02:28.454330324Z"}
+HTTP 409
+
+### 3f read after stale
+GET /api/tickets/1 [id= role=] 
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":null,"category":"HARDWARE","priority":"HIGH","status":"NEW","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:28.272530Z","version":1,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 4a assign as requester
+PATCH /api/tickets/1/assign [id=demo-01 role=REQUESTER] {"technicianId":"tech-a","version":1}
+{"error":"FORBIDDEN","message":"Only technicians or supervisors can assign tickets.","timestamp":"2026-12-27T14:02:39.513516908Z"}
+HTTP 403
+
+### 4b assign ok
+PATCH /api/tickets/1/assign [id=tech-a role=TECHNICIAN] {"technicianId":"tech-a","version":1}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"ASSIGNED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:39.696181374Z","version":2,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181374Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 5a resolve before start
+PATCH /api/tickets/1/resolve [id=tech-a role=TECHNICIAN] {"version":2,"resolutionNote":"Lamba degistirildi ve test edildi."}
+{"error":"TICKET_CONFLICT","message":"Only active or reopened tickets can be resolved.","timestamp":"2026-12-27T14:02:39.867117006Z"}
+HTTP 409
+
+### 5b start by other technician
+PATCH /api/tickets/1/start [id=tech-b role=TECHNICIAN] {"version":2}
+{"error":"FORBIDDEN","message":"Only the assignee or a supervisor can change work status.","timestamp":"2026-12-27T14:02:40.040394373Z"}
+HTTP 403
+
+### 5c start ok
+PATCH /api/tickets/1/start [id=tech-a role=TECHNICIAN] {"version":2}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"IN_PROGRESS","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:40.213787637Z","version":3,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 5d resolve short note
+PATCH /api/tickets/1/resolve [id=tech-a role=TECHNICIAN] {"version":3,"resolutionNote":"Tamam"}
+{"error":"INVALID_TICKET","message":"Resolution note must contain at least 15 characters.","timestamp":"2026-12-27T14:02:40.386550538Z"}
+HTTP 400
+
+### 5e resolve ok
+PATCH /api/tickets/1/resolve [id=tech-a role=TECHNICIAN] {"version":3,"resolutionNote":"HDMI kablosu degistirildi, goruntu test edildi."}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"RESOLVED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:40.541487340Z","version":4,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"HDMI kablosu degistirildi, goruntu test edildi.","resolvedAt":"2026-12-27T14:02:40.541487340Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 6a reopen by another requester
+PATCH /api/tickets/1/reopen [id=demo-02 role=REQUESTER] {"version":4}
+{"error":"FORBIDDEN","message":"Only the owner can reopen a ticket.","timestamp":"2026-12-27T14:02:40.709065159Z"}
+HTTP 403
+
+### 6b reopen by technician
+PATCH /api/tickets/1/reopen [id=tech-a role=TECHNICIAN] {"version":4}
+{"error":"FORBIDDEN","message":"Only the owner can reopen a ticket.","timestamp":"2026-12-27T14:02:40.850089134Z"}
+HTTP 403
+
+### 6c reopen by owner
+PATCH /api/tickets/1/reopen [id=demo-01 role=REQUESTER] {"version":4}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"REOPENED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:40.999079331Z","version":5,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"HDMI kablosu degistirildi, goruntu test edildi.","resolvedAt":"2026-12-27T14:02:40.541487Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":1,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 6d read
+GET /api/tickets/1 [id= role=] 
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"REOPENED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:40.999079Z","version":5,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"HDMI kablosu degistirildi, goruntu test edildi.","resolvedAt":"2026-12-27T14:02:40.541487Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":1,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 7a resolve #2
+PATCH /api/tickets/1/resolve [id=tech-a role=TECHNICIAN] {"version":5,"resolutionNote":"Projeksiyon lambasi degistirildi, 20 dk test edildi."}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"RESOLVED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:02:59.731445970Z","version":6,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"Projeksiyon lambasi degistirildi, 20 dk test edildi.","resolvedAt":"2026-12-27T14:02:59.731445970Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":1,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 7b reopen #2
+PATCH /api/tickets/1/reopen [id=demo-01 role=REQUESTER] {"version":6}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"REOPENED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:03:00.051484377Z","version":7,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"Projeksiyon lambasi degistirildi, 20 dk test edildi.","resolvedAt":"2026-12-27T14:02:59.731446Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":2,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 7c resolve #3
+PATCH /api/tickets/1/resolve [id=tech-a role=TECHNICIAN] {"version":7,"resolutionNote":"Cihaz yedegiyle degistirildi, derslikte denendi."}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"RESOLVED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:03:00.293584178Z","version":8,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"Cihaz yedegiyle degistirildi, derslikte denendi.","resolvedAt":"2026-12-27T14:03:00.293584178Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":2,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 7d reopen #3 (limit)
+PATCH /api/tickets/1/reopen [id=demo-01 role=REQUESTER] {"version":8}
+{"error":"TICKET_CONFLICT","message":"This ticket was already reopened 2 times. Please open a new ticket.","timestamp":"2026-12-27T14:03:00.550619278Z"}
+HTTP 409
+
+### 7e close by owner
+PATCH /api/tickets/1/close [id=demo-01 role=REQUESTER] {"version":8}
+{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"CLOSED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:03:00.786275930Z","version":9,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"Cihaz yedegiyle degistirildi, derslikte denendi.","resolvedAt":"2026-12-27T14:03:00.293584Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":2,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 7f reopen after close
+PATCH /api/tickets/1/reopen [id=demo-01 role=REQUESTER] {"version":9}
+{"error":"TICKET_CONFLICT","message":"Only resolved tickets can be reopened.","timestamp":"2026-12-27T14:03:01.015637308Z"}
+HTTP 409
+
+### 7g history
+GET /api/tickets/1/history [id= role=] 
+[{"oldStatus":"NEW","newStatus":"ASSIGNED","changedBy":"tech-a","changedAt":"2026-12-27T14:02:39.696181Z","reason":null},{"oldStatus":"ASSIGNED","newStatus":"IN_PROGRESS","changedBy":"tech-a","changedAt":"2026-12-27T14:02:40.213788Z","reason":null},{"oldStatus":"IN_PROGRESS","newStatus":"RESOLVED","changedBy":"tech-a","changedAt":"2026-12-27T14:02:40.541487Z","reason":null},{"oldStatus":"RESOLVED","newStatus":"REOPENED","changedBy":"demo-01","changedAt":"2026-12-27T14:02:40.999079Z","reason":null},{"oldStatus":"REOPENED","newStatus":"RESOLVED","changedBy":"tech-a","changedAt":"2026-12-27T14:02:59.731446Z","reason":null},{"oldStatus":"RESOLVED","newStatus":"REOPENED","changedBy":"demo-01","changedAt":"2026-12-27T14:03:00.051484Z","reason":null},{"oldStatus":"REOPENED","newStatus":"RESOLVED","changedBy":"tech-a","changedAt":"2026-12-27T14:03:00.293584Z","reason":null},{"oldStatus":"RESOLVED","newStatus":"CLOSED","changedBy":"demo-01","changedAt":"2026-12-27T14:03:00.786276Z","reason":null}]
+HTTP 200
+
+### 8a create #2
+POST /api/tickets [id= role=] {"title":"Ogrenci isleri sunucusuna erisilemiyor","description":"Kayit ekrani acilmiyor, tum birim etkileniyor.","requesterId":"demo-02"}
+{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","description":"Kayit ekrani acilmiyor, tum birim etkileniyor.","requesterId":"demo-02","assigneeId":null,"category":null,"priority":null,"status":"NEW","createdAt":"2026-12-27T14:03:01.465026757Z","updatedAt":"2026-12-27T14:03:01.465026757Z","version":0,"resolutionDeadline":null,"slaState":null,"resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":null,"firstResponseAt":null,"firstResponseLate":null,"escalatedAt":null}
+HTTP 201
+
+### 8b classify #2 CRITICAL
+PATCH /api/tickets/2/classify [id=sup-1 role=SUPERVISOR] {"category":"NETWORK","priority":"CRITICAL","version":0}
+{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","description":"Kayit ekrani acilmiyor, tum birim etkileniyor.","requesterId":"demo-02","assigneeId":null,"category":"NETWORK","priority":"CRITICAL","status":"NEW","createdAt":"2026-12-27T14:03:01.465027Z","updatedAt":"2026-12-27T14:03:01.698699209Z","version":1,"resolutionDeadline":"2026-12-27T18:03:01.698699209Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:18:01.465027Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 8c create #3
+POST /api/tickets [id= role=] {"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03"}
+{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":null,"category":null,"priority":null,"status":"NEW","createdAt":"2026-12-27T14:03:01.914310474Z","updatedAt":"2026-12-27T14:03:01.914310474Z","version":0,"resolutionDeadline":null,"slaState":null,"resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":null,"firstResponseAt":null,"firstResponseLate":null,"escalatedAt":null}
+HTTP 201
+
+### 8d classify #3 LOW
+PATCH /api/tickets/3/classify [id=tech-b role=TECHNICIAN] {"category":"SOFTWARE","priority":"LOW","version":0}
+{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":null,"category":"SOFTWARE","priority":"LOW","status":"NEW","createdAt":"2026-12-27T14:03:01.914310Z","updatedAt":"2026-12-27T14:03:02.163479870Z","version":1,"resolutionDeadline":"2027-01-01T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T09:30:00Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 8e assign #3
+PATCH /api/tickets/3/assign [id=tech-b role=TECHNICIAN] {"technicianId":"tech-b","version":1}
+{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":"tech-b","category":"SOFTWARE","priority":"LOW","status":"ASSIGNED","createdAt":"2026-12-27T14:03:01.914310Z","updatedAt":"2026-12-27T14:03:02.377219440Z","version":2,"resolutionDeadline":"2027-01-01T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T09:30:00Z","firstResponseAt":"2026-12-27T14:03:02.377219440Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 8f start #3
+PATCH /api/tickets/3/start [id=tech-b role=TECHNICIAN] {"version":2}
+{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":"tech-b","category":"SOFTWARE","priority":"LOW","status":"IN_PROGRESS","createdAt":"2026-12-27T14:03:01.914310Z","updatedAt":"2026-12-27T14:03:02.611411345Z","version":3,"resolutionDeadline":"2027-01-01T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T09:30:00Z","firstResponseAt":"2026-12-27T14:03:02.377219Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 8g hold #3
+PATCH /api/tickets/3/hold [id=tech-b role=TECHNICIAN] {"version":3,"reason":"Lisans anahtari bekleniyor"}
+{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":"tech-b","category":"SOFTWARE","priority":"LOW","status":"ON_HOLD","createdAt":"2026-12-27T14:03:01.914310Z","updatedAt":"2026-12-27T14:03:02.852553817Z","version":4,"resolutionDeadline":"2027-01-01T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":"2026-12-27T14:03:02.852553817Z","pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T09:30:00Z","firstResponseAt":"2026-12-27T14:03:02.377219Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 9a dashboard supervisor
+GET /api/dashboard/summary [id=sup-1 role=SUPERVISOR] 
+{"byStatus":{"NEW":1,"ASSIGNED":0,"IN_PROGRESS":0,"ON_HOLD":1,"RESOLVED":0,"REOPENED":0,"CLOSED":1},"byPriority":{"LOW":1,"MEDIUM":0,"HIGH":0,"CRITICAL":1,"UNCLASSIFIED":0},"bySlaState":{"ON_TRACK":2,"AT_RISK":0,"BREACHED":0},"onHoldBySlaState":{"ON_TRACK":1,"AT_RISK":0,"BREACHED":0},"urgentTickets":[{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","priority":"CRITICAL","status":"NEW","assigneeId":null,"resolutionDeadline":"2026-12-27T18:03:01.698699Z","slaState":"ON_TRACK","escalatedAt":null}],"byTechnician":{"tech-b":1},"unassigned":1}
+HTTP 200
+
+### 9b dashboard technician
+GET /api/dashboard/summary [id=tech-a role=TECHNICIAN] 
+{"byStatus":{"NEW":1,"ASSIGNED":0,"IN_PROGRESS":0,"ON_HOLD":1,"RESOLVED":0,"REOPENED":0,"CLOSED":1},"byPriority":{"LOW":1,"MEDIUM":0,"HIGH":0,"CRITICAL":1,"UNCLASSIFIED":0},"bySlaState":{"ON_TRACK":2,"AT_RISK":0,"BREACHED":0},"onHoldBySlaState":{"ON_TRACK":1,"AT_RISK":0,"BREACHED":0},"urgentTickets":[{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","priority":"CRITICAL","status":"NEW","assigneeId":null,"resolutionDeadline":"2026-12-27T18:03:01.698699Z","slaState":"ON_TRACK","escalatedAt":null}],"byTechnician":{"tech-b":1},"unassigned":1}
+HTTP 200
+
+### 9c dashboard requester
+GET /api/dashboard/summary [id=demo-01 role=REQUESTER] 
+{"error":"FORBIDDEN","message":"Only technicians or supervisors can see the dashboard.","timestamp":"2026-12-27T14:03:03.610199737Z"}
+HTTP 403
+
+### 9d dashboard no role
+GET /api/dashboard/summary [id= role=] 
+{"error":"FORBIDDEN","message":"Only technicians or supervisors can see the dashboard.","timestamp":"2026-12-27T14:03:03.850034252Z"}
+HTTP 403
+
+### 9e list tickets
+GET /api/tickets [id= role=] 
+[{"id":1,"title":"Derslik B-204 projeksiyon cihazi acilmiyor","description":"Guc dugmesine basinca isik yaniyor ama goruntu gelmiyor. Yarin 09:00 dersi var.","requesterId":"demo-01","assigneeId":"tech-a","category":"HARDWARE","priority":"HIGH","status":"CLOSED","createdAt":"2026-12-27T14:02:27.208802Z","updatedAt":"2026-12-27T14:03:00.786276Z","version":9,"resolutionDeadline":"2026-12-28T14:30:00Z","slaState":"ON_TRACK","resolutionNote":"Cihaz yedegiyle degistirildi, derslikte denendi.","resolvedAt":"2026-12-27T14:03:00.293584Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":2,"firstResponseDeadline":"2026-12-28T06:30:00Z","firstResponseAt":"2026-12-27T14:02:39.696181Z","firstResponseLate":false,"escalatedAt":null},{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","description":"Kayit ekrani acilmiyor, tum birim etkileniyor.","requesterId":"demo-02","assigneeId":null,"category":"NETWORK","priority":"CRITICAL","status":"NEW","createdAt":"2026-12-27T14:03:01.465027Z","updatedAt":"2026-12-27T14:03:01.698699Z","version":1,"resolutionDeadline":"2026-12-27T18:03:01.698699Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:18:01.465027Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null},{"id":3,"title":"Ofis lisansi suresi doldu","description":"Word acilirken lisans uyarisi cikiyor.","requesterId":"demo-03","assigneeId":"tech-b","category":"SOFTWARE","priority":"LOW","status":"ON_HOLD","createdAt":"2026-12-27T14:03:01.914310Z","updatedAt":"2026-12-27T14:03:02.852554Z","version":4,"resolutionDeadline":"2027-01-01T14:30:00Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":"2026-12-27T14:03:02.852554Z","pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-28T09:30:00Z","firstResponseAt":"2026-12-27T14:03:02.377219Z","firstResponseLate":false,"escalatedAt":null}]
+HTTP 200
+
+### 9f unknown ticket
+GET /api/tickets/999 [id= role=] 
+{"error":"TICKET_NOT_FOUND","message":"Ticket not found with id: 999","timestamp":"2026-12-27T14:03:04.342395191Z"}
+HTTP 404
+
+### 10a create #4
+POST /api/tickets [id= role=] {"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01"}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":null,"category":null,"priority":null,"status":"NEW","createdAt":"2026-12-27T14:05:02.011859582Z","updatedAt":"2026-12-27T14:05:02.011859582Z","version":0,"resolutionDeadline":null,"slaState":null,"resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":null,"firstResponseAt":null,"firstResponseLate":null,"escalatedAt":null}
+HTTP 201
+
+### 10b classify CRITICAL
+PATCH /api/tickets/4/classify [id=tech-a role=TECHNICIAN] {"category":"NETWORK","priority":"CRITICAL","version":0}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":null,"category":"NETWORK","priority":"CRITICAL","status":"NEW","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:02.244559614Z","version":1,"resolutionDeadline":"2026-12-27T18:05:02.244559614Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":null,"firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10c assign
+PATCH /api/tickets/4/assign [id=sup-1 role=SUPERVISOR] {"technicianId":"tech-a","version":1}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"ASSIGNED","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:02.498838274Z","version":2,"resolutionDeadline":"2026-12-27T18:05:02.244560Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":"2026-12-27T14:05:02.498838274Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10d start
+PATCH /api/tickets/4/start [id=tech-a role=TECHNICIAN] {"version":2}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"IN_PROGRESS","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:02.724690320Z","version":3,"resolutionDeadline":"2026-12-27T18:05:02.244560Z","slaState":"ON_TRACK","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":"2026-12-27T14:05:02.498838Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10e resolve
+PATCH /api/tickets/4/resolve [id=tech-a role=TECHNICIAN] {"version":3,"resolutionNote":"Switch yeniden baslatildi, 40 bilgisayar agda."}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"RESOLVED","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:02.962991867Z","version":4,"resolutionDeadline":"2026-12-27T18:05:02.244560Z","slaState":"ON_TRACK","resolutionNote":"Switch yeniden baslatildi, 40 bilgisayar agda.","resolvedAt":"2026-12-27T14:05:02.962991867Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":"2026-12-27T14:05:02.498838Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10f reopen
+PATCH /api/tickets/4/reopen [id=demo-01 role=REQUESTER] {"version":4}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"REOPENED","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:03.234241488Z","version":5,"resolutionDeadline":"2026-12-27T18:05:03.234241488Z","slaState":"ON_TRACK","resolutionNote":"Switch yeniden baslatildi, 40 bilgisayar agda.","resolvedAt":"2026-12-27T14:05:02.962992Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":1,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":"2026-12-27T14:05:02.498838Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10g start after reopen
+PATCH /api/tickets/4/start [id=tech-a role=TECHNICIAN] {"version":5}
+{"id":4,"title":"Sinav salonu ag baglantisi yok","description":"Cevrimici sinav 30 dk sonra basliyor, 40 bilgisayar agda degil.","requesterId":"demo-01","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"IN_PROGRESS","createdAt":"2026-12-27T14:05:02.011860Z","updatedAt":"2026-12-27T14:05:03.470478470Z","version":6,"resolutionDeadline":"2026-12-27T18:05:03.234241Z","slaState":"ON_TRACK","resolutionNote":"Switch yeniden baslatildi, 40 bilgisayar agda.","resolvedAt":"2026-12-27T14:05:02.962992Z","onHoldSince":null,"pausedSeconds":0,"reopenCount":1,"firstResponseDeadline":"2026-12-27T14:20:02.011860Z","firstResponseAt":"2026-12-27T14:05:02.498838Z","firstResponseLate":false,"escalatedAt":null}
+HTTP 200
+
+### 10h history#4
+GET /api/tickets/4/history [id= role=] 
+[{"oldStatus":"NEW","newStatus":"ASSIGNED","changedBy":"sup-1","changedAt":"2026-12-27T14:05:02.498838Z","reason":null},{"oldStatus":"ASSIGNED","newStatus":"IN_PROGRESS","changedBy":"tech-a","changedAt":"2026-12-27T14:05:02.724690Z","reason":null},{"oldStatus":"IN_PROGRESS","newStatus":"RESOLVED","changedBy":"tech-a","changedAt":"2026-12-27T14:05:02.962992Z","reason":null},{"oldStatus":"RESOLVED","newStatus":"REOPENED","changedBy":"demo-01","changedAt":"2026-12-27T14:05:03.234241Z","reason":null},{"oldStatus":"REOPENED","newStatus":"IN_PROGRESS","changedBy":"tech-a","changedAt":"2026-12-27T14:05:03.470478Z","reason":null}]
+HTTP 200
+
+{"id":2,"title":"Ogrenci isleri sunucusuna erisilemiyor","description":"Kayit ekrani acilmiyor, tum birim etkileniyor.","requesterId":"demo-02","assigneeId":"tech-a","category":"NETWORK","priority":"CRITICAL","status":"ASSIGNED","createdAt":"2026-12-27T14:03:01.465027Z","updatedAt":"2026-12-27T14:18:05.261059217Z","version":3,"resolutionDeadline":"2026-12-27T13:58:46.948613Z","slaState":"BREACHED","resolutionNote":null,"resolvedAt":null,"onHoldSince":null,"pausedSeconds":0,"reopenCount":0,"firstResponseDeadline":"2026-12-27T14:18:01.465027Z","firstResponseAt":"2026-12-27T14:18:05.261059217Z","firstResponseLate":true,"escalatedAt":"2026-12-27T14:04:29.998139Z"}
