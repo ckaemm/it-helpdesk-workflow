@@ -1,6 +1,6 @@
 # Final Report: IT Help Desk and Service Request Workflow
 
-> The numbers in this report were taken on 27 December 2026 (`main` at `188bcd4`). The test and release results belong to v0.2.0.
+> The numbers in this report were taken on 27 December 2026 (`main` at `188bcd4`). The final test runs on H2 and PostgreSQL and the check of the CI package belong to v0.2.0. The line coverage and the non-functional checks were measured on earlier commits, which are named in 6.2 and 6.3.
 
 | Item | Value |
 |---|---|
@@ -204,6 +204,8 @@ The [defect log](defect-log.md) has 10 defects, 9 major and 1 minor. All are ver
 
 ## 7. Delivery
 
+The README explains how to use the system: the [quick start](../README.md#quick-start), the [deployment and rollback of a packaged image](../README.md#deploy-or-roll-back-a-packaged-image), the [API calls for the ticket lifecycle](../README.md#ticket-lifecycle) and the [dashboard](../README.md#dashboard).
+
 ### 7.1 Continuous integration
 
 GitHub Actions runs `mvn clean verify` for each pull request and each push to `main`. A merge needs a green run and one approval.
@@ -220,7 +222,7 @@ The final release [v0.2.0](https://github.com/ckaemm/it-helpdesk-workflow/tree/v
 
 ### 7.3 External software and licenses
 
-The program uses open-source libraries. Most of them, for example Spring Boot, Tomcat and Jackson, have the Apache License 2.0. Hibernate has the LGPL 2.1, Logback the EPL 1.0 or LGPL, and the PostgreSQL driver the BSD 2-Clause license. The full list with versions is in [dependencies.md](dependencies.md). All data in the tests and trials is synthetic.
+The program uses open-source libraries. Most of them, for example Spring Boot, Tomcat and Jackson, have the Apache License 2.0. Hibernate has the LGPL 2.1, Logback the EPL 1.0 or LGPL, and the PostgreSQL driver the BSD 2-Clause license. A summary of the main dependencies with versions is in [dependencies.md](dependencies.md). All data in the tests and trials is synthetic.
 
 ## 8. Risks
 
@@ -285,6 +287,6 @@ Snapshot through merged PR #52 on 27 December 2026: 28 merged PRs. Review counts
 
 ## 13. Client check of the final version
 
-Recep Göktuğ Avcı reported acceptance on 27 December 2026 after a session from 17:00 to 17:20 Europe/Istanbul (UTC+3). He tried v0.2.0 at `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`, using the actual CI package without rebuilding, on Windows 11 with PostgreSQL 16.16. His [source comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/42#issuecomment-8122676211) records health, creation, classification, assignment, resolution, reopening, permissions, stale versions, history, first response and dashboard checks. For escalation he manually backdated a synthetic deadline and observed the scheduler; he did not wait four hours naturally.
+Recep Göktuğ Avcı reported acceptance on 27 December 2026 after a session from 17:00 to 17:20 Europe/Istanbul (UTC+3). Claude Code ran the trial of v0.2.0 at `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`, using the actual CI package without rebuilding, on Windows 11 with PostgreSQL 16.16. His [source comment](https://github.com/ckaemm/it-helpdesk-workflow/issues/42#issuecomment-8122676211) records health, creation, classification, assignment, resolution, reopening, permissions, stale versions, history, first response and dashboard checks. The tool-executed trial backdated a synthetic deadline; Göktuğ evaluated the results and made the acceptance decision. The trial did not wait four hours for a natural escalation.
 
-He accepted the release with two non-blocking future requests: allow a reopening reason (CH-015) and retain previous resolution notes (CH-016). Both remain proposed, not implemented. He did not repeat the old-database upgrade, expiry of the reopening window or automatic closure; the HIGH reopening deadline reset was inconclusive in his Sunday session. The 48-step transcript and three dashboard screenshots of the trial are in the [client trial files](evidence/release42/client-trial/README.md). The acceptance evidence is his comment, its linked [summary](release-42-validation.md#client-acceptance--27-december-2026) and these files. The trial was run with the help of Claude Code, see section 12.
+He accepted the release with two non-blocking future requests: allow a reopening reason (CH-015) and retain previous resolution notes (CH-016). Both remain proposed, not implemented. The trial did not repeat the old-database upgrade, expiry of the reopening window or automatic closure; the HIGH reopening deadline reset was inconclusive because the trial was on a Sunday. The 48-step transcript and three dashboard screenshots of the trial are in the [client trial files](evidence/release42/client-trial/README.md). The acceptance evidence is his comment, its linked [summary](release-42-validation.md#client-acceptance--27-december-2026) and these files. The use of Claude Code is described in section 12.
