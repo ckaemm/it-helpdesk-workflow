@@ -101,7 +101,7 @@ His report identified source `6ed2e8b696197b277ad26fe6fe6d6bc5670535d5`; Claude 
 
 The trial did not repeat the v0.1.0 database upgrade; the client relied on the package verification above. It did not test expiry of the three-business-day reopening window or automatic closure. The HIGH reopening deadline reset was inconclusive on Sunday because the old and new deadlines coincided. These are limits of this client session, not additional passing checks.
 
-He reports retaining a 48-step request/response transcript and three dashboard screenshots. They were not attached to the source comment and are not stored in this repository; the linked comment is the available client acceptance evidence.
+The 48-step request/response transcript and three dashboard screenshots were not attached to the source comment. They were added later with PR #54 and are in the [client trial files](evidence/release42/client-trial/README.md).
 
 ### Future-version requests
 

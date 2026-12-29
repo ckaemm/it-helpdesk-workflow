@@ -199,6 +199,7 @@ curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
 
 | Document | Purpose |
 |---|---|
+| [docs/final-report.md](docs/final-report.md) | Final report: scope, decisions, results, limits and what we learned |
 | [docs/proposal.md](docs/proposal.md) | Project proposal, scope, stakeholders, risks |
 | [docs/elicitation.md](docs/elicitation.md) | Client interview, workflow analysis and client decisions |
 | [docs/srs.md](docs/srs.md) | Software requirements specification: requirements, decision tables, scenarios |
@@ -210,6 +211,7 @@ curl -i -H 'X-User-Role: SUPERVISOR' http://localhost:8080/api/dashboard/summary
 | [docs/issue-8-independent-review.md](docs/issue-8-independent-review.md) | Independent requirement review of the ticket lifecycle |
 | [docs/tdd-evidence.md](docs/tdd-evidence.md) | Red-green-refactor evidence |
 | [docs/traceability-matrix.md](docs/traceability-matrix.md) | Requirement → design → code → test links |
+| [docs/dependencies.md](docs/dependencies.md) | External software and licenses |
 | [docs/evidence-index.md](docs/evidence-index.md) | Index of process and delivery evidence |
 
 ## Contributing
