@@ -137,6 +137,15 @@ The team decided on two improvements on 25 December (EV-008 in the [evidence ind
 
 These figures agree with the #26 update merged in PR #47. Four follow-up pull requests are too few to establish an improvement, and #46 shows that the same-day rule was not always followed. The recorded CI sample did not contain the overlap that caused the original cancellation. These are dated samples, not claims about every later CI run.
 
+Two further improvements came from defects found in review. Both lessons are recorded in the [defect log](defect-log.md) and were used again in a later feature, the escalation (REQ-16, PR #46):
+
+| Improvement | Before | After |
+|---|---|---|
+| DEF-008: run the script of a page in a test and change the order of the answers | On 21 December all 183 tests passed on `da32be2`, but none ran the page script. The review of PR #23 found the defect by hand | `DashboardPageScriptTest` runs the script. Two of its three tests fail at `tdd-red-20` and all three pass at `f296270`. On 25 December the same test class was extended before the escalation was added to the page (`tdd-red-36`, then `5929072`) |
+| DEF-010: test old tickets in every status when a new column is added | On 24 December all 237 tests passed on `30b2462`, but they used only new tickets. The upgrade check in the review of PR #34 found the missing deadline | Two upgrade tests fail at `tdd-red-29` and pass at `7e04a99`. For the new escalation column, tickets in all six statuses that a v0.1.0 ticket could reach were upgraded before the merge of PR #46 and again with the v0.2.0 CI image. All original fields and histories were kept |
+
+The before and after results show that the new checks find these two defects, which the earlier test suites missed. Each lesson was used again in one later feature, so this does not show a long-term trend.
+
 ### 5.4 Reviews
 
 All 28 pull requests merged through #52 have at least one APPROVED review by another member in GitHub. Twelve have at least one CHANGES_REQUESTED review. These counts describe review records, not an independent assessment of the substance of every review. Reviews found 9 of the 10 logged defects, before the code reached `main`.
